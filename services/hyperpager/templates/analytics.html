@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Incident analytics{% endblock %}
+{% block content %}
+<h1>Incident analytics</h1>
+<form class="card filters" method="GET" action="/analytics">
+    <label>Days <input name="days" type="number" min="1" max="365" value="30"></label>
+    <label>Group by
+        <select name="group_by">
+            <option value="service"{% if group_by == "service" %} selected{% endif %}>Service</option>
+            <option value="team"{% if group_by == "team" %} selected{% endif %}>Team</option>
+            <option value="urgency"{% if group_by == "urgency" %} selected{% endif %}>Urgency</option>
+        </select>
+    </label>
+    <button type="submit" class="btn">Show</button>
+</form>
+<p class="muted">From <time datetime="{{ since }}">{{ since }}</time> to <time datetime="{{ until }}">{{ until }}</time>. Medians with a 95% bootstrap interval; with fewer than 20 observed, counts only. Open incidents count through the Kaplan–Meier median.</p>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">{{ group_by }}</th><th scope="col">Incidents</th><th scope="col">MTTA median (95% CI)</th><th scope="col">MTTR median (95% CI)</th><th scope="col">Self-healed</th><th scope="col">Alerts per incident</th></tr></thead>
+        <tbody>
+        {% for row in groups %}
+        <tr>
+            <td>{{ row.group }}</td>
+            <td>{{ row.incidents }}</td>
+            <td>{% if row.mtta.median_seconds is not none %}{{ row.mtta.median_seconds | round(0) }} s ({{ row.mtta.ci95_seconds[0] | round(0) }}–{{ row.mtta.ci95_seconds[1] | round(0) }}){% else %}<span class="muted">{{ row.mtta.count }} — too few</span>{% endif %}</td>
+            <td>{% if row.mttr.median_seconds is not none %}{{ row.mttr.median_seconds | round(0) }} s ({{ row.mttr.ci95_seconds[0] | round(0) }}–{{ row.mttr.ci95_seconds[1] | round(0) }}){% else %}<span class="muted">{{ row.mttr.count }} — too few</span>{% endif %}</td>
+            <td>{{ row.self_healed }}</td>
+            <td>{{ row.alerts_per_incident }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No incident in the window.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h2>Load per person</h2>
+<p class="muted">How fairly pages fall: Jain {{ load.jain_pages }} (1 is even) and Gini {{ load.gini_pages }} (0 is even) over pages; Jain {{ load.jain_night_pages }} and Gini {{ load.gini_night_pages }} over night pages (before 06:00 in the person's own zone).</p>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Person</th><th scope="col">Pages</th><th scope="col">Night pages</th></tr></thead>
+        <tbody>
+        {% for person in load.people %}
+        <tr><td>{{ person.username }}</td><td>{{ person.pages }}</td><td>{{ person.night_pages }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">Nobody was paged in the window.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<h2>Flapping alerts</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Alert key</th><th scope="col">Triggers</th></tr></thead>
+        <tbody>
+        {% for flap in flapping %}
+        <tr><td>{{ flap.service }}</td><td><code>{{ flap.dedup_key }}</code></td><td>{{ flap.triggers }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">None triggered 3 or more times.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

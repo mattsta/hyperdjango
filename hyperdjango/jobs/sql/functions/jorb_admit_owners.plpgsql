@@ -1,0 +1,83 @@
+DECLARE
+    r       RECORD;
+    lim     INTEGER;
+    live    BIGINT;
+    saved   TEXT;
+    lock_id BIGINT;
+BEGIN
+    -- One entry per (queue, owner) the rows name, with how many rows each
+    -- adds, in the order the locks are taken: a fixed order, so two batches
+    -- naming the same owners queue behind each other instead of deadlocking.
+    FOR r IN
+        SELECT u.queue, u.owner, min(u.key) AS key, count(*) AS n
+          FROM unnest(p_queues, p_owners, p_keys) AS u(queue, owner, key)
+         WHERE u.owner IS NOT NULL
+         GROUP BY u.queue, u.owner
+         ORDER BY u.queue, u.owner
+    LOOP
+        -- The limit is the queue's row, read by every process alike. Read
+        -- before the lock: a limit changed concurrently applies from the next
+        -- enqueue, which is what changing a limit means.
+        SELECT max_pending_per_owner INTO lim FROM jorb_queue WHERE name = r.queue;
+        CONTINUE WHEN lim IS NULL;
+
+        -- THE COUNT BELOW IS EXACT ONLY AT READ COMMITTED. It relies on "a new
+        -- statement, a new snapshot": at REPEATABLE READ or SERIALIZABLE the
+        -- snapshot is the TRANSACTION's, taken before the lock was granted,
+        -- so an enqueue for this owner that committed while this one waited
+        -- is invisible to the count and both are admitted past the limit.
+        -- Refused by name, before any lock is taken (this is the first
+        -- limited owner), and nothing is written.
+        IF current_setting('transaction_isolation') <> 'read committed' THEN
+            RETURN ARRAY['isolation', r.queue, r.owner,
+                         current_setting('transaction_isolation')];
+        END IF;
+
+        -- The key is filled in by hyperdjango/jobs/models.py
+        -- (OWNER_LOCK_KEY_MARKER) from hyperdjango.locks.advisory_key_sql: the
+        -- lock locked_key("jorb_owner", queue, owner) takes, in the
+        -- install's schema. Held until the transaction ends.
+        --
+        -- THE WAIT IS BOUNDED. Another enqueue for this owner holds the lock
+        -- until ITS transaction ends, and a caller holding a transaction open
+        -- would otherwise stall every enqueue for the owner behind it. So:
+        -- the lock free, take it (no wait, no subtransaction: the common
+        -- case); held, wait for it under lock_timeout = p_lock_timeout_ms,
+        -- in a block of its own. A wait that runs out raises lock_not_available,
+        -- the block's subtransaction rolls back -- with it the lock_timeout it
+        -- set -- and the caller is answered by name, nothing written. A wait
+        -- that is granted restores the caller's lock_timeout before going on,
+        -- so the bound never reaches the caller's later statements: set_config
+        -- with is_local lasts to the end of the TRANSACTION, not of this
+        -- function, and a subtransaction that commits keeps it. A real lock
+        -- wait, not a pg_try_ loop: the lock manager queues the waiters and
+        -- grants the next one at the holder's commit, where a poll would wake
+        -- late and let a later arrival barge ahead.
+        lock_id := __OWNER_LOCK_KEY__;
+        IF NOT pg_try_advisory_xact_lock(lock_id) THEN
+            saved := current_setting('lock_timeout');
+            BEGIN
+                PERFORM set_config('lock_timeout', p_lock_timeout_ms || 'ms', true);
+                PERFORM pg_advisory_xact_lock(lock_id);
+                PERFORM set_config('lock_timeout', saved, true);
+            EXCEPTION WHEN lock_not_available THEN
+                RETURN ARRAY['timeout', r.queue, r.owner, p_lock_timeout_ms::text];
+            END;
+        END IF;
+
+        -- A NEW statement, so a new snapshot: it sees every enqueue for this
+        -- owner that committed before the lock was granted. The literal state
+        -- list is jorb_owner_live_idx's predicate (LIVE_STATES_MARKER), so the
+        -- count is an index-only scan of this owner's live jobs.
+        SELECT count(*) INTO live
+          FROM jorb
+         WHERE queue = r.queue
+           AND owner = r.owner
+           AND state IN (__LIVE_STATES__);
+
+        IF live + r.n > lim THEN
+            RETURN ARRAY['limit', r.queue, r.owner, lim::text, live::text, r.n::text];
+        END IF;
+    END LOOP;
+    RETURN NULL;
+END;

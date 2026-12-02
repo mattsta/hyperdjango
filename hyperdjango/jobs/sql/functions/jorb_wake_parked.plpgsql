@@ -1,0 +1,68 @@
+DECLARE
+    wake_thing TEXT;
+BEGIN
+    -- What was written, as the parker names what it waits on
+    -- (dxe.wake_lock_text spells the same texts).
+    IF TG_ARGV[0] = 'message' THEN
+        wake_thing := 'jorb_wake:message:' || NEW.dest_job_id;
+    ELSIF TG_ARGV[0] = 'event' THEN
+        wake_thing := 'jorb_wake:event:' || NEW.job_id || ':' || NEW.key;
+    ELSE
+        wake_thing := 'jorb_wake:' || TG_ARGV[0] || ':' || NEW.id;
+    END IF;
+
+    -- The writer's half of the park/wake handshake (dxe, "THE PARK AND THE
+    -- WAKE SERIALISE ON ONE LOCK"): shared, held to this transaction's commit.
+    -- A park in progress holds it exclusively, so this waits for that park to
+    -- commit and the UPDATE below -- a later statement, a fresh snapshot --
+    -- sees the parked row; a park that comes after waits for this commit, and
+    -- its own re-check sees what was written.
+    PERFORM pg_advisory_xact_lock_shared(__WAKE_LOCK_KEY__);
+
+    -- The jobs parked on what this statement wrote, moved to 'queued' now, in
+    -- the writer's transaction (the move fires jorb_enqueued_notify at its
+    -- commit). Each arm matches only rows still parked on exactly this thing.
+    IF TG_ARGV[0] = 'message' THEN
+        UPDATE jorb
+           SET state = 'queued',
+               run_at = now(),
+               wake_on = NULL,
+               wake_target = NULL,
+               wake_key = NULL,
+               wake_at = NULL,
+               pending_key = NULL,
+               updated_at = now()
+         WHERE id = NEW.dest_job_id
+           AND state = 'waiting'
+           AND wake_on = 'message'
+           AND (wake_key IS NULL OR wake_key = NEW.topic);
+    ELSIF TG_ARGV[0] = 'event' THEN
+        UPDATE jorb
+           SET state = 'queued',
+               run_at = now(),
+               wake_on = NULL,
+               wake_target = NULL,
+               wake_key = NULL,
+               wake_at = NULL,
+               pending_key = NULL,
+               updated_at = now()
+         WHERE state = 'waiting'
+           AND wake_on = 'event'
+           AND wake_target = NEW.job_id
+           AND wake_key = NEW.key;
+    ELSIF TG_ARGV[0] IN ('job', 'dag_run') THEN
+        UPDATE jorb
+           SET state = 'queued',
+               run_at = now(),
+               wake_on = NULL,
+               wake_target = NULL,
+               wake_key = NULL,
+               wake_at = NULL,
+               pending_key = NULL,
+               updated_at = now()
+         WHERE state = 'waiting'
+           AND wake_on = TG_ARGV[0]
+           AND wake_target = NEW.id;
+    END IF;
+    RETURN NULL;
+END;

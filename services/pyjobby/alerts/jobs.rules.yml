@@ -1,0 +1,190 @@
+# Prometheus alerting rules for the job engine (hyperdjango.jobs).
+#
+# Load these into the Prometheus that scrapes the application's /metrics
+# (mount_metrics) or a standalone `hyper jobs` server's. Every series named
+# here is one the engine exports; scripts/test_jobs_alert_rules.py holds them
+# to the code. Each alert's runbook is a section of
+# services/pyjobby/docs/OPERATIONS.md ("Alerting on the job engine" lists
+# them all). Thresholds are starting points: tune the `for:` and the numbers
+# to your traffic.
+groups:
+  - name: jobs.workers
+    rules:
+      # Nobody is claiming: a queue with work and no live worker runs nothing.
+      - alert: JobsNoLiveWorkers
+        expr: sum(hyperdjango_jobs_workers_live) == 0 and sum(hyperdjango_jobs_backlog_depth) > 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Jobs are queued and no worker is alive to claim them"
+          runbook: "OPERATIONS.md#runbook-lost-workers"
+      # A process fleet's workers die and are restarted: a crash loop.
+      - alert: JobsFleetWorkersDying
+        expr: sum(increase(hyperdjango_jobs_fleet_worker_deaths_total[15m])) > 3
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Worker processes keep dying (more than 3 in 15 minutes)"
+          runbook: "OPERATIONS.md#runbook-lost-workers"
+      # The monitor took work back from dead workers. A worker taking back its
+      # OWN lost claim is how="released" and does not count here.
+      - alert: JobsWorkReclaimed
+        expr: sum(increase(hyperdjango_jobs_claimed_total{how="reclaimed"}[15m])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The monitor reclaimed jobs from workers that stopped heartbeating"
+          runbook: "OPERATIONS.md#runbook-lost-workers"
+      # Jobs whose retries are spent: work that failed for good and waits
+      # for an operator (retry or purge).
+      - alert: JobsDeadLettered
+        expr: sum(increase(hyperdjango_jobs_attempts_total{outcome="dead_lettered"}[15m])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Jobs were dead-lettered: their retries are spent"
+          runbook: "OPERATIONS.md#runbook-dead-letters"
+      # A job stuck in flight past its timeout or grace.
+      - alert: JobsStuck
+        expr: sum(hyperdjango_jobs_stuck) > 0
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Jobs are stuck in flight"
+          runbook: "OPERATIONS.md#timeouts"
+
+  - name: jobs.backlog
+    rules:
+      - alert: JobsBacklogOld
+        expr: max(hyperdjango_jobs_backlog_oldest_age_seconds) > 3600
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The oldest queued job has waited more than an hour"
+          runbook: "OPERATIONS.md#queue-controls-live-no-restarts"
+      # A circuit is holding a failing job class: its jobs wait, they are not lost.
+      - alert: JobsCircuitOpen
+        expr: sum(hyperdjango_jobs_circuits_open) > 0
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A circuit breaker is holding a failing job class"
+          runbook: "OPERATIONS.md#runbook-a-circuit-is-open"
+      - alert: JobsOwnerAdmissionTimeouts
+        expr: sum(increase(hyperdjango_jobs_owner_admission_timeouts_total[15m])) by (queue) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Enqueues for one owner timed out waiting for the owner's admission lock"
+          runbook: "OPERATIONS.md#max_pending_per_owner-one-callers-share-of-a-queue"
+
+  - name: jobs.housekeeping
+    rules:
+      # The monitor's sweeps failing: dead-worker recovery, timeouts, retention.
+      - alert: JobsMonitorSweepFailing
+        expr: sum(increase(hyperdjango_jobs_monitor_sweep_failures_total[15m])) by (sweep) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A monitor sweep is failing"
+          runbook: "OPERATIONS.md#runbook-housekeeping-failing"
+      # An embedded fleet's housekeeping pass (the scheduler and the monitor
+      # in an application process) failing.
+      - alert: JobsHousekeepingFailing
+        expr: sum(increase(hyperdjango_jobs_housekeeping_pass_failures_total[15m])) by (pass) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "In-process housekeeping (scheduler or monitor) is failing"
+          runbook: "OPERATIONS.md#runbook-housekeeping-failing"
+      - alert: JobsScheduleFiringFailures
+        expr: sum(increase(hyperdjango_jobs_schedule_firing_failures_total[30m])) by (reason) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Schedules are failing to fire"
+          runbook: "OPERATIONS.md#runbook-a-schedule-stopped-firing"
+      # The engine disabled a schedule after consecutive failures: it fires no more.
+      - alert: JobsScheduleDisabled
+        expr: sum(increase(hyperdjango_jobs_schedules_disabled_total[1h])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "The engine disabled a schedule after repeated failures"
+          runbook: "OPERATIONS.md#runbook-a-schedule-stopped-firing"
+      - alert: JobsHookErrors
+        expr: sum(increase(hyperdjango_jobs_hook_errors_total[15m])) by (hook) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A job lifecycle hook is raising"
+          runbook: "OPERATIONS.md#runbook-hook-errors"
+
+  - name: jobs.dags
+    rules:
+      # A DAG run (or a node of it) was not finished by its SLA instant. Each
+      # miss is counted once, by the deadline that judged it; the DAG is the
+      # label (declared names, a bounded set).
+      - alert: JobsSlaMissed
+        expr: sum(increase(hyperdjango_jobs_sla_missed_total[15m])) by (dag) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: "A DAG run missed its SLA"
+          runbook: "OPERATIONS.md#runbook-a-dag-run-missed-its-sla"
+      # A DAG run passed its run timeout: failed, its live jobs cancelled.
+      - alert: JobsDagRunTimedOut
+        expr: sum(increase(hyperdjango_jobs_dag_runs_timed_out_total[15m])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A DAG run passed its run timeout and was failed"
+          runbook: "OPERATIONS.md#runbook-a-dag-run-missed-its-sla"
+      # A worker could not write an attempt's buffered log lines (the
+      # database refused or was unreachable): those lines are lost, the job
+      # is not. Counted by the worker that buffered them.
+      # An asset was not materialized within its freshness policy's max lag.
+      # Counted once per lateness by the deadline that judged it; per-asset
+      # detail is `hyper jobs assets freshness` (no asset label: assets are
+      # many, the series stays bounded).
+      - alert: JobsAssetFreshnessMissed
+        expr: sum(increase(hyperdjango_jobs_asset_freshness_missed_total[15m])) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: "An asset was not materialized within its freshness policy"
+          runbook: "OPERATIONS.md#runbook-an-asset-is-stale-or-late"
+      # A BLOCKING asset check failed: the materialization is held from its
+      # downstream and from automation until a re-run check passes.
+      - alert: JobsAssetCheckBlocked
+        expr: sum(increase(hyperdjango_jobs_asset_checks_total{outcome="blocked"}[15m])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A blocking asset check failed and holds its asset's downstream"
+          runbook: "OPERATIONS.md#runbook-a-blocking-asset-check-failed"
+      - alert: JobsAttemptLogsNotWritten
+        expr: sum(increase(hyperdjango_jobs_attempt_log_write_failures_total[15m])) > 0
+        for: 0m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A worker could not write a job's attempt log lines"
+          runbook: "OPERATIONS.md#runbook-attempt-logs-not-written"

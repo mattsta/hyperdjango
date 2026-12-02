@@ -1,0 +1,14 @@
+# HyperPager's built-in rules: the widest scope, under every organization's.
+# What the pager does when nobody configured anything; every rule here can be
+# overridden by an organization, team, service or person (none is locked).
+
+on page:
+  # Inside a person's quiet hours a low-urgency page waits until they end; a
+  # high-urgency one is delivered.
+  quiet_low: when incident.urgency == low then quiet hold
+  quiet_default: when always then quiet deliver
+
+on level:
+  # Everyone a level reached is quiet and chose escalate_through: page the
+  # next level now instead of waiting out this one's timeout.
+  quiet_level: when always then level proceed

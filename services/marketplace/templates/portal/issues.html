@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Issues{% endblock %}
+{% block content %}
+<h2>Issues</h2>
+<p class="muted">Disputes about your organization's own sales — opened by you, by the other party or by
+   the platform. Each move has one decider: the counterparty answers, the opener withdraws, the operator
+   accepts or rejects, and an issue nobody answered by its deadline goes to the operator.</p>
+{% for i in issues %}
+<div class="card issue" id="issue-{{ i.id }}">
+    <a href="/portal/issues/{{ i.id }}">{{ i.id }}</a>
+    <span class="pill">{{ i.state }}</span>
+    <span class="muted">{{ i.kind }} on {{ i.subject }} {{ i.subject_id }} · opened by {{ i.opened_by }}
+        {% if i.respond_by %}· answer by {{ i.respond_by }}{% endif %}</span>
+    <p>{{ i.detail }}</p>
+    {% for move in i.moves %}
+    {% if move == "answered" %}
+    <form method="POST" action="/portal/issues/{{ i.id }}/answer" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input name="note" placeholder="your side" required style="width:20rem">
+        <button type="submit" class="btn">Answer</button>
+    </form>
+    {% elif move == "withdrawn" %}
+    <form method="POST" action="/portal/issues/{{ i.id }}/withdraw" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input name="note" placeholder="why (optional)" style="width:14rem">
+        <button type="submit" class="btn quiet">Withdraw</button>
+    </form>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endfor %}
+{% if not issues %}<p class="muted">No issues.</p>{% endif %}
+
+{% if can_dispute %}
+<div class="card">
+    <h3>Open an issue</h3>
+    <p class="muted">On a request your organization bought or sold (its id), a batch it submitted, or a
+       line of one of its statements (the line's number).</p>
+    <form method="POST" action="/portal/issues" class="grid">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Subject <select name="subject">{% for s in subjects %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
+        <label>Its id <input name="id" required></label>
+        <label>Kind <select name="kind">{% for k in kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>
+        <label>What is wrong <input name="detail" required></label>
+        <label>Credit asked (optional) <input name="amount_claimed"></label>
+        <label>&nbsp;<button type="submit" class="btn">Open</button></label>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

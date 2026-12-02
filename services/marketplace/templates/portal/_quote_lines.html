@@ -1,0 +1,17 @@
+{% if refusal %}<div class="flash error">{{ refusal }}</div>{% endif %}
+{% if quote %}
+<div class="card">
+    <p class="muted">{{ quote.count }} offer(s) on sale at {{ quote.at }} · {{ quote.tokens_in }} in / {{ quote.tokens_out }} out · {{ quote.currency }}</p>
+    <table>
+        <tr><th>Provider</th><th>Offer</th><th>Card</th><th>Predicate</th><th class="num">List</th><th class="num">You pay</th></tr>
+        {% for line in quote.lines %}
+        <tr class="quote-line">
+            <td>{{ line.provider }}</td><td>#{{ line.offer_id }}</td><td>{{ line.card.name }}</td>
+            <td>{{ line.predicate }}</td><td class="num">{{ line.cost.amount }} {{ line.cost.currency }}</td>
+            <td class="num">{{ line.net }} {{ line.cost.currency }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not quote.lines %}<p class="muted">Nothing your organization may buy is on sale for this.</p>{% endif %}
+</div>
+{% endif %}

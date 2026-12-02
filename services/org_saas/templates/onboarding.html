@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Getting started{% endblock %}
+{% block content %}
+<h2>You belong to no organization yet</h2>
+<div class="card">
+    {% if invite_only %}
+    <p>This deployment is organization-first: you join by invitation. Ask an
+       administrator to invite <strong>{{ user.username }}</strong>, then accept the
+       token they send you.</p>
+    <p class="muted" style="margin-top:0.6rem;">
+        <code>POST /api/invites/accept</code> with <code>{"token": "..."}</code>
+    </p>
+    {% else %}
+    <p>Create a workspace and you are its owner.</p>
+    <p class="muted" style="margin-top:0.6rem;">
+        <code>POST /api/orgs/</code> with <code>{"slug": "acme", "name": "Acme"}</code>
+    </p>
+    {% endif %}
+</div>
+<p class="muted">
+    Until then every workspace query returns nothing — an unscoped tenant query is
+    empty by construction, not by a filter someone remembered to write.
+</p>
+{% endblock %}

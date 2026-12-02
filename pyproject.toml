@@ -1,0 +1,161 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hyperdjango"
+version = "20260917000653575"
+description = "Hypermodern web framework with native Zig performance — Django-inspired API, compiled HTTP server, SIMD validation, native PostgreSQL"
+requires-python = ">=3.15"
+license = "MIT"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    # hyperdjango.jobs.cron reads cron expressions with it until the platform
+    # cron replaces it
+    "croniter>=6.2.4",
+    "httpx>=0.28.1",
+    "hypothesis>=6.151.11",
+    "icalendar>=6",
+    "jsonpointer>=3.7",
+    "lark>=1.3.1",
+    "sortedcontainers>=2.4.0",
+]
+
+[project.scripts]
+hyper = "hyperdjango.cli:main"
+hyper-build = "hyperdjango.build:main"
+hyper-test = "hyperdjango.test_runner:main"
+hyper-bench = "benchmarks.http.run:main"
+
+[project.optional-dependencies]
+django = ["django>=5.0"]
+crypto = ["argon2-cffi>=21.0", "cryptography>=43"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-django",
+    # IANA zone database as a package: zoneinfo falls back to it for any key
+    # the HOST tzdata lacks. Newer Debian/Ubuntu split legacy aliases (US/*)
+    # into tzdata-legacy, so zone availability silently varies per machine —
+    # observed as a formats-suite failure on a minimal server that passed on
+    # macOS and CI. The package guarantees every key EXISTS; a key the host
+    # does have is still read from the host's edition (a test that needs one
+    # edition's rules pins it: hyperdjango.testkit.zonedata).
+    "tzdata",
+    "django>=5.0",
+    "argon2-cffi>=21.0",
+    "cryptography>=43",
+    "jinja2>=3.1",
+    "uvicorn>=0.30",
+    "black>=26.3.1",
+    "hatchling>=1.25",
+    "mkdocs-material>=9.5",
+    "py-spy>=0.4.1",
+    "ruff>=0.15.11",
+]
+
+# Deps for the websocket benchmark/interop-compare suite (benchmarks/websocket/) —
+# NOT platform dependencies, only needed to run comparisons against the `websockets`
+# PyPI library and to profile memory during those comparison runs.
+benchmark-comparison = [
+    "websockets>=16.0",
+    "psutil>=7.2.2",
+    "pympler>=1.1",
+    # HTTP framework comparison (FastAPI/uvicorn = async, Flask/gunicorn = sync)
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "flask>=3.1",
+    "gunicorn>=23.0",
+    # PostgreSQL driver comparison (scripts/bench_django_db.py,
+    # bench_insert_detail.py, bench_interface.py measure pg.zig against them).
+    # Comparison targets only: no framework or service path may import them.
+    "psycopg>=3.1",
+    "asyncpg>=0.29",
+    # Interactive benchmark dashboard (real charting lib, embedded inline in the
+    # HTML report — hover/zoom/legend-toggle/dropdown slicing/facets/log-scale).
+    "plotly>=5.24",
+]
+# The job engine's test plugins (hyperdjango/jobs, tested from
+# services/pyjobby/pyjobby_tests). Synced by default so its tests always run.
+pyjobby = [
+    "pytest-cov>=7.0.0",
+    "pytest-timeout>=2.2",
+    "pytest-xdist>=3.5",
+]
+# Release-wheel repair: copies libssl/libcrypto (OpenSSL 3) into the wheel so
+# an install needs no system OpenSSL (.github/workflows/release.yml,
+# scripts/check_wheel_vendoring.py). Not synced by default: a run that wants
+# it names it — `uv run --group wheel-repair hyper-test wheel_vendoring`.
+wheel-repair = [
+    "auditwheel>=6.4; sys_platform == 'linux'",
+    "delocate>=0.13; sys_platform == 'darwin'",
+]
+
+[tool.uv]
+default-groups = ["dev", "pyjobby"]
+
+# ── Build configuration ──────────────────────────────────────────────────
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "hyperdjango/",
+    "zig/src/",
+    "zig/build.zig",
+    "zig/build.zig.zon",
+    "zig/build_hyperdjango.py",
+    "hatch_build.py",
+    "tests/",
+    "scripts/",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["hyperdjango"]
+artifacts = ["hyperdjango/*.so", "hyperdjango/*.dylib", "hyperdjango/*.pyd"]
+
+# hatch_build.py: the wheel is a platform wheel (cp315-cp315t-<platform>), and
+# a standard wheel without the release extension is refused by name. The
+# release workflow then vendors OpenSSL into it (auditwheel / delocate).
+[tool.hatch.build.targets.wheel.hooks.custom]
+
+# ── Test configuration ───────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+asyncio_mode = "auto"
+filterwarnings = [
+    "ignore::pytest.PytestConfigWarning",
+]
+
+[tool.ruff]
+target-version = "py315"
+
+[tool.ruff.lint]
+# ruff 0.16 calls Python 3.15 support "under development" and warns on every
+# run unless preview is on; lint-only preview silences it and leaves the
+# formatter's stable style alone. Preview adds rules inside the selected
+# families, and the five ignored below argue against measured shapes or
+# deliberate code, each said why.
+preview = true
+select = ["F401", "F821", "SIM", "PTH", "I", "UP", "FURB", "PGH", "B006", "B039"]
+ignore = [
+    "SIM102",
+    "SIM110",
+    # repeated-append: the suggested `extend([...])` allocates a temporary list
+    # per call; consecutive appends read top to bottom and allocate nothing.
+    "FURB113",
+    # reimplemented-operator: swaps a plain function for an `operator` object,
+    # an interpreter-type instance whose sharing has to be measured (rule 7).
+    "FURB118",
+    # reimplemented-starmap: swaps a comprehension for an `itertools` object
+    # (the same reason).
+    "FURB140",
+    # math-constant: flags data literals such as 3.14 in tests and fixtures,
+    # where the value IS the literal; rewriting it to math.pi changes the data.
+    "FURB152",
+    # subclass-builtin: the dict/str subclasses are deliberate (native fast
+    # paths read them as dicts; UserDict is a different, slower type).
+    "FURB189",
+]

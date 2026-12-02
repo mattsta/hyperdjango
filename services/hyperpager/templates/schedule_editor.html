@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ schedule.name }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="/schedules">← Schedules</a></p>
+<h1>{{ schedule.name }}</h1>
+<p class="muted">{{ schedule.zone }} · version {{ schedule.version }} ·
+{% if schedule.coverage_days %}published: the next {{ schedule.coverage_days }} days must always be covered{% else %}draft{% endif %}</p>
+
+<div id="editor" data-schedule="{{ schedule.id }}" data-csrf="{{ csrf_token }}" data-published="{{ schedule.coverage_days }}">
+
+<h2>Layers in force</h2>
+{% for layer in layers %}
+<div class="card layer" data-layer='{{ layer.json }}'>
+    <strong>Position {{ layer.position }}{% if layer.name %} — {{ layer.name }}{% endif %}</strong>
+    <p class="muted">{{ layer.zone }} · from {{ layer.start_date }} · handoffs {{ layer.handoffs | join(", ") }} · {{ layer.boundaries_per_turn }} per turn · {{ layer.members | join(" → ") }}{% if layer.restricted %} · restricted{% endif %}</p>
+    <button type="button" class="btn" data-edit="{{ layer.position }}">Edit</button>
+</div>
+{% else %}
+<p class="muted">No layer yet: add one below.</p>
+{% endfor %}
+
+<h2>Edit a layer</h2>
+<form id="layer-form" class="card">
+    <div class="form-group"><label for="f-position">Position (0 is the bottom)</label>
+        <select id="f-position" name="position">{% for p in positions %}<option value="{{ p }}">{{ p }}</option>{% endfor %}</select></div>
+    <div class="form-group"><label for="f-name">Name</label><input id="f-name" name="name" maxlength="{{ name_max }}"></div>
+    <div class="form-group"><label for="f-zone">Zone</label><input id="f-zone" name="zone" value="{{ schedule.zone }}" required></div>
+    <div class="form-group"><label for="f-start">First day of the rotation</label><input id="f-start" name="start_date" type="date" required></div>
+    <div class="form-group"><label for="f-handoffs">Handoff times of the day (HH:MM, comma-separated)</label><input id="f-handoffs" name="handoffs" value="09:00" required></div>
+    <div class="form-group"><label for="f-turn">Handoffs per turn</label><input id="f-turn" name="boundaries_per_turn" type="number" min="1" value="1"></div>
+    <div class="form-group"><label for="f-index">Start at handoff number (0-based)</label><input id="f-index" name="start_index" type="number" min="0" value="0"></div>
+    <div class="form-group"><label for="f-members">Members, in turn order (usernames, comma-separated)</label>
+        <input id="f-members" name="members" list="members" required>
+        <datalist id="members">{% for member in members %}<option value="{{ member.name }}" data-id="{{ member.id }}"></option>{% endfor %}</datalist></div>
+    <div class="form-group"><label for="f-restrictions">Applies only in these spans of the week (minutes from Monday 00:00, START-END, comma-separated; empty: always)</label><input id="f-restrictions" name="restrictions"></div>
+    <div class="form-group"><label for="f-days">Preview the next</label>
+        <select id="f-days" name="days"><option value="7">1 week</option><option value="14" selected>2 weeks</option><option value="28">4 weeks</option></select></div>
+    <button type="button" class="btn" id="preview">Preview</button>
+    <button type="submit" class="btn">Save layer</button>
+</form>
+<div id="preview-result" class="card" aria-live="polite"></div>
+
+<h2>Publish</h2>
+<form id="publish-form" class="card">
+    <div class="form-group"><label for="f-coverage">Days ahead that must always be covered (0: draft)</label>
+        <input id="f-coverage" name="coverage_days" type="number" min="0" max="{{ coverage_max }}" value="{{ schedule.coverage_days }}"></div>
+    <button type="submit" class="btn">Publish</button>
+</form>
+<p id="editor-status" class="muted" role="status" aria-live="polite"></p>
+</div>
+<script src="/static/schedule.js"></script>
+{% endblock %}

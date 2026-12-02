@@ -1,0 +1,99 @@
+{
+  "_doc": "Ratcheting allowlist for scripts/check_native_bounds.py. Every entry is a native site that writes, casts, walks or discards on an external length without a bound the scanner can see and without a `// bounded:` / `// unreachable:` / `// checked:` justification. `exposure` is computed by a call-graph walk from the entry points declared in that scanner: high = reachable from bytes that enter the process, medium = from configuration or the database's catalogue, low = internal only. A HIGH site may NOT be listed here - the gate requires it fixed or justified. Entries only ever come OUT of this file. Every entry must carry a `reason` saying what bounds it in fact; the gate refuses an empty one, because the ratchet guarantees the list only shrinks and guarantees nothing about whether anyone has judged what is on it.",
+  "entries": {
+    "zig/src/batch_validator.zig::fixed_array::fuzz_validateEmailSIMD::var in_buf: [512]u8 = undefined;": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "fixed_array",
+      "file": "zig/src/batch_validator.zig",
+      "function": "fuzz_validateEmailSIMD",
+      "reason": "Fuzz scaffolding: fuzzInput fills at most this buffer's own length from the fuzzer's smith, and nothing outside the process reaches this function \u2014 it is only called by the fuzz harness."
+    },
+    "zig/src/metrics/metric.zig::unchecked_catch::write::else => unreachable,": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "unchecked_catch",
+      "file": "zig/src/metrics/metric.zig",
+      "function": "write",
+      "reason": "The same comptime type gate as serializeValue \u2014 the arm is over label types validateLabelType has already refused."
+    },
+    "zig/src/metrics/span_ring.zig::size_cast::encodeHandle::return (@as(u64, @intCast(slot_idx)) << SLOT_SHIFT) | (gen & GEN_MASK);": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "size_cast",
+      "file": "zig/src/metrics/span_ring.zig",
+      "function": "encodeHandle",
+      "reason": "The slot index is masked with ring_mask = capacity - 1 before it reaches here and configure refuses a capacity above MAX_RING_CAPACITY, from which SLOT_BITS is derived \u2014 so the index is at most MAX_SLOT_INDEX and fits the handle's slot field, which the assert on the line above states."
+    },
+    "zig/src/model_validator.zig::fixed_array::setFieldsSet::const set_indices = [_]usize{ 0, 1, 63, 64, 65, 127, 128, 199 };": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "fixed_array",
+      "file": "zig/src/model_validator.zig",
+      "function": "setFieldsSet",
+      "reason": "A test fixture: a literal list of indices inside a `test` block, sized by the literal itself."
+    },
+    "zig/src/py.zig::fixed_array::expectIpv6::fn expectIpv6(expected: []const u8, bytes: [16]u8) !void {": {
+      "count": 1,
+      "exposure": "low",
+      "category": "fixed_array",
+      "file": "zig/src/py.zig",
+      "function": "expectIpv6",
+      "reason": "A test helper taking a literal sixteen-byte IPv6 address; the parameter's size is the address's fixed width and the only callers are `test` blocks in this file."
+    },
+    "zig/src/py.zig::fixed_array::expectIpv6::var buf: [MAX_IP_TEXT_LEN]u8 = undefined;": {
+      "count": 1,
+      "exposure": "low",
+      "category": "fixed_array",
+      "file": "zig/src/py.zig",
+      "function": "expectIpv6",
+      "reason": "MAX_IP_TEXT_LEN is the widest textual IPv6 form and formatIpv6 refuses rather than writing past the slice; the only callers are `test` blocks in this file."
+    },
+    "zig/src/test_locks.zig::fixed_array::runStress::var threads: [MAX_THREADS]std.Thread = undefined;": {
+      "count": 1,
+      "exposure": "low",
+      "category": "fixed_array",
+      "file": "zig/src/test_locks.zig",
+      "function": "runStress",
+      "reason": "Test scaffolding: the thread count is clamped to MAX_THREADS by the caller in the same file, and nothing outside the process reaches it."
+    },
+    "zig/src/where_compiler.zig::fixed_array::formatPlaceholder::var digits: [10]u8 = undefined;": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "fixed_array",
+      "file": "zig/src/where_compiler.zig",
+      "function": "formatPlaceholder",
+      "reason": "A u32 has at most ten decimal digits, which is exactly this buffer's length; the loop writes one digit per division and stops when the quotient reaches zero."
+    },
+    "zig/src/where_compiler.zig::fixed_array::renderTemplate::var num_buf: [12]u8 = undefined;": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "fixed_array",
+      "file": "zig/src/where_compiler.zig",
+      "function": "renderTemplate",
+      "reason": "A dollar sign plus the ten decimal digits of a u32 is eleven bytes, inside this buffer; formatPlaceholder takes it as a *[12]u8, so the width is part of the type."
+    },
+    "zig/src/where_compiler.zig::size_cast::formatPlaceholder::digits[d] = '0' + @as(u8, @intCast(n % 10));": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "size_cast",
+      "file": "zig/src/where_compiler.zig",
+      "function": "formatPlaceholder",
+      "reason": "A remainder modulo ten is in 0..9, which fits a u8 with room for the ASCII zero added to it."
+    },
+    "zig/src/where_compiler.zig::write_into_fixed::renderTemplate::try sql.appendSlice(gpa, formatPlaceholder(&num_buf, idx));": {
+      "count": 1,
+      "exposure": "medium",
+      "category": "write_into_fixed",
+      "file": "zig/src/where_compiler.zig",
+      "function": "renderTemplate",
+      "reason": "The destination is a growable ArrayList, not the fixed buffer the scanner matched on the line: num_buf is the SOURCE, and formatPlaceholder returns a slice of it that is at most eleven bytes."
+    }
+  },
+  "proofs": {
+    "total": 1403,
+    "naming_a_constant": 254,
+    "exercised": 52,
+    "unverified": 202
+  }
+}

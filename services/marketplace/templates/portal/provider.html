@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Listings{% endblock %}
+{% block content %}
+<h2>{{ provider.slug }} <span class="pill">{{ provider.state }}</span></h2>
+<p class="muted">A listing is a catalog model you serve. A draft is submitted for the operator's
+   review (in_review) and goes on sale when the operator approves it — or comes back a draft with
+   the operator's reason; you pause and resume it once it is on sale; retired is final. Every move
+   re-routes its offers. Your state is the operator's.</p>
+
+{% for listing in provider.listings %}
+<div class="card" id="listing-{{ listing.id }}">
+    <strong>{{ listing.display_name or "listing" }}</strong>
+    <span class="muted">#{{ listing.id }} · model {{ listing.model_id }}</span>
+    <span class="pill">{{ listing.state }}</span>
+    {% if listing.review %}<p class="muted" id="review-{{ listing.id }}">Review: {{ listing.review.action }} {{ listing.review.at }}{% if listing.review.reason %} — {{ listing.review.reason }}{% endif %}</p>{% endif %}
+    {% if listing.moves %}
+    <form method="POST" action="/portal/provider/listings/{{ listing.id }}/state" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <select name="state" style="width:auto">
+            {% for s in listing.moves %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+        <input name="reason" placeholder="a note for the operator (optional)" style="width:14rem">
+        <button type="submit" class="btn quiet">Move</button>
+    </form>
+    {% endif %}
+    <h3>Deployments</h3>
+    <table>
+        <tr><th>Id</th><th>Region</th><th>Quantization</th><th class="num">Seats declared</th><th class="num">Reserved now</th><th class="num">Free now</th><th>Declare seats (only grows)</th></tr>
+        {% for d in listing.deployments %}
+        {% set cap = capacity[d.id] %}
+        <tr>
+            <td>{{ d.id }}</td><td>{{ d.region }}</td><td>{{ d.quantization }}</td>
+            <td class="num">{{ cap.seats }}</td><td class="num">{{ cap.reserved }}</td><td class="num">{{ cap.free }}</td>
+            <td>
+                <form method="POST" action="/portal/provider/deployments/{{ d.id }}/capacity" class="inline">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <input type="number" name="seats" min="1" value="{{ cap.seats or 1 }}" style="width:6rem">
+                    <button type="submit" class="btn quiet">Declare</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <form method="POST" action="/portal/provider/listings/{{ listing.id }}/deployments" class="grid" style="margin-top:0.6rem">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Region <input name="region" required></label>
+        <label>Quantization <input name="quantization"></label>
+        <label>Base URL <input name="base_url"></label>
+        <label>&nbsp;<button type="submit" class="btn">Add deployment</button></label>
+    </form>
+</div>
+{% endfor %}
+{% if not provider.listings %}<p class="muted">No listings yet.</p>{% endif %}
+
+<div class="card">
+    <h3>List a catalog model</h3>
+    <form method="POST" action="/portal/provider/listings" class="grid">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Model
+            <select name="model">{% for m in catalog.models %}<option value="{{ m.slug }}">{{ m.slug }}</option>{% endfor %}</select>
+        </label>
+        <label>Display name <input name="display_name"></label>
+        <label>Your reference <input name="provider_ref"></label>
+        <label>&nbsp;<button type="submit" class="btn">Create draft</button></label>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Windows</h3>
+    <table>
+        <tr><th>Id</th><th>Name</th><th>Zone</th><th>Dated exceptions to come</th></tr>
+        {% for w in provider.windows %}<tr id="window-{{ w.id }}"><td>{{ w.id }}</td><td>{{ w.name }}</td><td>{{ w.zone }}</td>
+            <td>{% for d in w.days %}<div id="day-{{ w.id }}-{{ d.local_date }}">{{ d.local_date }} {{ d.kind }}{% for s in d.spans %} {{ s.start }}–{{ s.end }}{% endfor %}
+                <form method="POST" action="/portal/provider/window-days/end" class="inline">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <input type="hidden" name="local_date" value="{{ d.local_date }}">
+                    <input type="hidden" name="window_id" value="{{ w.id }}">
+                    <input name="window_id_2" placeholder="and window #" style="width:7rem">
+                    <button type="submit" class="btn quiet">End</button>
+                </form></div>{% endfor %}{% if not w.days %}<span class="muted">none</span>{% endif %}</td></tr>{% endfor %}
+    </table>
+    <p class="muted">A window (a named weekly schedule in an IANA zone) is created with
+       <code>POST /api/provider/windows</code> and chosen by a card. A dated exception overrides one local
+       date — closed, extra spans on top of the week, or exactly the spans given — set and ended before the
+       date begins; windows that partition an offer's week change together (a holiday: peak closed,
+       off-peak 00:00–24:00), so every minute keeps exactly one price.</p>
+    {% if provider.windows %}
+    <form method="POST" action="/portal/provider/window-days" class="grid">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Date <input name="local_date" placeholder="YYYY-MM-DD" required></label>
+        <label>Window <select name="window_id">{% for w in provider.windows %}<option value="{{ w.id }}">#{{ w.id }} {{ w.name }}</option>{% endfor %}</select></label>
+        <label>Kind <select name="kind"><option value="closed">closed</option><option value="open_extra">open extra</option><option value="replace">replace</option></select></label>
+        <label>Spans <input name="spans" placeholder="09:00-12:00, 13:00-24:00"></label>
+        <label>With window <select name="window_id_2"><option value="">—</option>{% for w in provider.windows %}<option value="{{ w.id }}">#{{ w.id }} {{ w.name }}</option>{% endfor %}</select></label>
+        <label>Its kind <select name="kind_2"><option value="closed">closed</option><option value="open_extra">open extra</option><option value="replace">replace</option></select></label>
+        <label>Its spans <input name="spans_2" placeholder="00:00-24:00"></label>
+        <label>&nbsp;<button type="submit" class="btn">Set exception</button></label>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

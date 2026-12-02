@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Provider analytics{% endblock %}
+{% block content %}
+<h2>Your listings' performance</h2>
+<p class="muted">Your own listings over the last 24 hours, as the marketplace's router measured them.
+   Customers are counted, never named; your rank among the providers of a model is its position only.</p>
+
+<h3>Rank per model</h3>
+<table id="ranks">
+    <tr><th>Model</th><th>By</th><th class="num">Position</th></tr>
+    {% for r in ranks %}
+    <tr><td>{{ r.model }}</td><td>{{ r.by }}</td><td class="num">{{ r.position }} of {{ r.of }}</td></tr>
+    {% endfor %}
+</table>
+{% if not ranks %}<p class="muted">No measured traffic in the window yet.</p>{% endif %}
+
+<h3>By model and deployment</h3>
+<table id="groups">
+    <tr><th>Model</th><th>Deployment</th><th>Currency</th><th class="num">Requests</th>
+        <th class="num">Customers</th><th class="num">p50 TTFT (µs)</th><th class="num">p95 e2e (µs)</th>
+        <th class="num">Error rate</th><th class="num">Sales</th></tr>
+    {% for item in results %}
+    <tr>
+        <td>{{ item.group.model }}</td>
+        <td>{{ item.group.deployment or "—" }}</td>
+        <td>{{ item.group.currency }}</td>
+        <td class="num">{{ item.rates.requests }}</td>
+        <td class="num">{% if item.customers.at_least %}≥ {% endif %}{{ item.customers.count }}</td>
+        <td class="num">{{ item.latency.ttft_us.p50 or "—" }}</td>
+        <td class="num">{{ item.latency.e2e_us.p95 or "—" }}</td>
+        <td class="num">{{ item.rates.error_rate or "—" }}</td>
+        <td class="num">{{ item.usage.amount }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p class="muted">The API: <code>/api/provider/analytics</code>.</p>
+{% endblock %}

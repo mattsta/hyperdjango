@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h2>Analytics</h2>
+<p class="muted">Your organization's traffic over the last 30 days (usage and cost) and 24 hours (latency),
+   read from the analytics rollups. Every percentile is shown with the number of attempts it is of.
+   {{ note }}</p>
+
+{% if unattributed_share is not none %}
+<div class="card" id="unattributed">
+    <h3>Unattributed traffic</h3>
+    <p><strong>{{ unattributed_share }}</strong> of your requests named no registered application
+       (no bound key, no <code>X-Client-App</code>, no matching Referer).
+       <a href="/portal/apps">Register or bind an application</a> to see it by app.</p>
+</div>
+{% endif %}
+
+<h3>Cost by model and provider</h3>
+<table id="usage">
+    <tr><th>Model</th><th>Provider</th><th>Currency</th><th class="num">Requests</th>
+        <th class="num">Input</th><th class="num">Output</th><th class="num">Amount</th>
+        <th class="num">Blended 3:1 / 1M</th><th class="num">Avg request</th></tr>
+    {% for item in usage["results"] %}
+    <tr>
+        <td>{% if item.group.other %}other{% else %}{{ item.group.model }}{% endif %}</td>
+        <td>{{ item.group.provider or "" }}</td>
+        <td>{{ item.group.currency }}</td>
+        <td class="num">{{ item.usage.requests }}</td>
+        <td class="num">{{ item.usage.input_tokens }}</td>
+        <td class="num">{{ item.usage.output_tokens }}</td>
+        <td class="num">{{ item.usage.amount }}</td>
+        <td class="num">{{ item.prices.blended_3_1.price or "—" }}</td>
+        <td class="num">{{ item.prices.average_request_cost or "—" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% if not usage["results"] %}<p class="muted">No traffic in the window yet.</p>{% endif %}
+
+<h3>Cache</h3>
+<table id="cache">
+    <tr><th>Model</th><th>Provider</th><th>Currency</th><th class="num">Hit ratio</th>
+        <th class="num">Effective input / 1M</th><th class="num">Savings</th></tr>
+    {% for item in usage["results"] %}
+    <tr>
+        <td>{% if item.group.other %}other{% else %}{{ item.group.model }}{% endif %}</td>
+        <td>{{ item.group.provider or "" }}</td>
+        <td>{{ item.group.currency }}</td>
+        <td class="num">{{ item.usage.cache_hit_ratio or "—" }}</td>
+        <td class="num">{{ item.prices.effective_input_per_million or "—" }}</td>
+        <td class="num">{{ item.prices.cache_savings or "—" }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>By application</h3>
+<table id="apps">
+    <tr><th>Application</th><th>Currency</th><th class="num">Requests</th><th class="num">Amount</th></tr>
+    {% for item in apps["results"] %}
+    <tr>
+        <td>{% if item.group.other %}other{% elif item.group.app %}{{ item.group.app }}{% else %}unattributed{% endif %}</td>
+        <td>{{ item.group.currency }}</td>
+        <td class="num">{{ item.usage.requests }}</td>
+        <td class="num">{{ item.usage.amount }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h3>Latency, last 24 hours</h3>
+<table id="latency">
+    <tr><th>Provider</th><th class="num">Your p50 TTFT (µs)</th><th class="num">Market p50 TTFT (µs)</th>
+        <th class="num">Your p95 e2e (µs)</th><th class="num">Attempts</th><th class="num">Error rate</th></tr>
+    {% for item in performance["results"] %}
+    <tr>
+        <td>{% if item.group.other %}other{% else %}{{ item.group.provider or "" }}{% endif %}</td>
+        <td class="num">{% if item.yours %}{{ item.yours.latency.ttft_us.p50 or "—" }}{% endif %}</td>
+        <td class="num">{% if item.market and item.market.published %}{{ item.market.latency.ttft_us.p50 or "—" }}{% elif item.market %}<span class="muted">too few other customers</span>{% endif %}</td>
+        <td class="num">{% if item.yours %}{{ item.yours.latency.e2e_us.p95 or "—" }}{% endif %}</td>
+        <td class="num">{% if item.yours %}{{ item.yours.rates.attempts }}{% endif %}</td>
+        <td class="num">{% if item.yours %}{{ item.yours.rates.error_rate or "—" }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p class="muted">The API: <code>/api/v1/analytics/usage</code>, <code>/api/v1/analytics/performance</code>,
+   <code>/api/v1/analytics/export</code> (CSV).</p>
+{% endblock %}

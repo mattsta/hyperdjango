@@ -1,0 +1,34 @@
+# OrgSaaS site configuration
+# Copy to site.toml and edit. Every value is optional; the defaults are what a
+# fresh checkout runs as. Environment variables override this file:
+#   ORG_SAAS_MEMBERSHIP=single ORG_SAAS_NAME="Acme Workspaces"
+
+# The product shape — the one flag that matters.
+#   "multi"  open signup, a personal organization per user, switching
+#   "single" invitation-only, exactly one organization per user, no switching
+membership = "multi"
+
+name = "OrgSaaS"
+tagline = "Workspaces, members and plans"
+footer_text = "Powered by HyperDjango"
+font_family = "Inter, system-ui, sans-serif"
+base_font_size = "15px"
+
+# Requests per window granted by each plan's rate tier.
+rate_limit_window_seconds = 60
+rate_limit_free = 600
+rate_limit_team = 6000
+rate_limit_business = 60000
+
+[theme]
+primary = "#4f46e5"
+primary_dark = "#4338ca"
+background = "#f6f7fb"
+surface = "#ffffff"
+text = "#111827"
+text_secondary = "#6b7280"
+border = "#e5e7eb"
+success = "#16a34a"
+warning = "#d97706"
+danger = "#dc2626"
+link = "#4f46e5"

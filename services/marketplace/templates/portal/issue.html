@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ issue.id }}{% endblock %}
+{% block content %}
+<h2>{{ issue.id }} <span class="pill">{{ issue.state }}</span></h2>
+<p class="muted">{{ issue.kind }} on {{ issue.subject }} {{ issue.subject_id }} · opened by {{ issue.opened_by }}
+   {% if issue.amount_claimed %}· claims {{ issue.amount_claimed }} {{ issue.currency }}{% endif %}</p>
+<div class="card"><p>{{ issue.detail }}</p></div>
+<div class="card">
+    <h3>History</h3>
+    <table>
+        <tr><th>State</th><th>Decider</th><th>From</th><th>Until</th><th>Note</th></tr>
+        {% for s in issue.history %}
+        <tr><td>{{ s.state }}</td><td>{{ s.decider }}</td><td class="muted">{{ s.from }}</td>
+            <td class="muted">{{ s.until or "" }}</td><td>{{ s.note }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% for move in issue.moves %}
+{% if move == "answered" %}
+<form method="POST" action="/portal/issues/{{ issue.id }}/answer" class="card">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <label>Your side <input name="note" required></label><p></p>
+    <button type="submit" class="btn">Answer</button>
+</form>
+{% elif move == "withdrawn" %}
+<form method="POST" action="/portal/issues/{{ issue.id }}/withdraw" class="card">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    <label>Why (optional) <input name="note"></label><p></p>
+    <button type="submit" class="btn quiet">Withdraw</button>
+</form>
+{% endif %}
+{% endfor %}
+{% endblock %}

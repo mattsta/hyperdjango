@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Statements{% endblock %}
+{% block content %}
+<h2>Statements</h2>
+<p class="muted">What each closed settlement period says about your organization, one book per
+   currency: a customer's invoice, a provider's settlement — issued from the same lines as every other
+   party's, reconciled to zero, never edited (a later correction is an adjustment of a later period).
+   What is not closed yet is on your running account.</p>
+{% for g in groups %}
+<div class="card period" id="period-{{ g.period }}-{{ g.currency }}">
+    <h3>{{ g.period }} · {{ g.currency }}</h3>
+    <table>
+        <tr><th>Statement</th><th>View</th><th class="num">Requests</th><th class="num">Reservations</th><th class="num">Total</th></tr>
+        {% for s in g.statements %}
+        <tr><td><a href="/portal/statements/{{ s.id }}">{{ s.id }}</a></td><td>{{ s.view }}</td>
+            <td class="num">{{ s.requests }}</td><td class="num">{{ s.reservations }}</td>
+            <td class="num statement-total" data-statement="{{ s.id }}">{{ s.total }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+{% if not groups %}<p class="muted">No period has been closed yet.</p>{% endif %}
+{% endblock %}

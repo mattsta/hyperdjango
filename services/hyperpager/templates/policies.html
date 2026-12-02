@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Escalation policies{% endblock %}
+{% block content %}
+<h1>Escalation policies</h1>
+<p><a class="btn" href="/policies/new">New policy</a></p>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Policy</th><th scope="col">Version</th></tr></thead>
+        <tbody>
+        {% for policy in policies %}
+        <tr><td><a href="/policies/{{ policy.id }}">{{ policy.name }}</a></td><td>{{ policy.version }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" class="muted">No policy yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

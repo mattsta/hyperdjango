@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Quotas{% endblock %}
+{% block content %}
+<h2>Quotas and reservations</h2>
+<p class="muted">Limits the operator put in force for your organization, each read now. A request past
+   the most specific full bucket is refused 429 naming that bucket.</p>
+<div class="card">
+    <h3>Pools</h3>
+    <table>
+        <tr><th>Pool</th><th class="num">In flight</th><th class="num">Organization limit</th></tr>
+        {% for p in quotas.pools %}<tr><td>{{ p.pool }}</td><td class="num">{{ p.in_flight }}</td><td class="num">{% if p.max_in_flight is none %}none{% else %}{{ p.max_in_flight }}{% endif %}</td></tr>{% endfor %}
+    </table>
+</div>
+<div class="card">
+    <h3>Grants</h3>
+    <table>
+        <tr><th>Plan</th><th>Pool</th><th>Scope</th><th>Limit</th><th class="num">Allowed</th><th class="num">Used</th><th class="num">Remaining</th></tr>
+        {% for g in quotas.grants %}{% for l in g.limits %}
+        <tr><td>{{ g.plan }}</td><td>{{ g.pool }}</td><td>{{ g.scope }}</td><td>{{ l.limit }}</td>
+            <td class="num">{{ l.allowed }}</td><td class="num">{{ l.used }}</td><td class="num">{{ l.remaining }}</td></tr>
+        {% endfor %}{% endfor %}
+    </table>
+    {% if not quotas.grants %}<p class="muted">No grants: no limit beyond the platform's.</p>{% endif %}
+</div>
+<div class="card">
+    <h3>Reserved concurrency</h3>
+    <table>
+        <tr><th>Reservation</th><th>Offer</th><th class="num">Seats</th><th>From</th><th>Until</th><th class="num">Billed</th><th></th></tr>
+        {% for r in reservations %}
+        <tr id="reservation-{{ r.id }}"><td>{{ r.id }}</td><td>#{{ r.offer_id }}</td><td class="num">{{ r.seats }}</td>
+            <td class="muted">{{ r.valid_from }}</td><td class="muted">{{ r.valid_until }}{% if r.ended_at %} (cancelled{% if r.reason %}: {{ r.reason }}{% endif %}){% endif %}</td>
+            <td class="num">{{ r.billed }} {{ r.currency }}</td>
+            <td>{% if not r.ended_at %}<form method="POST" action="/portal/reservations/{{ r.id }}/cancel" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input name="reason" placeholder="why (optional)" style="width:10rem">
+                <button type="submit" class="btn quiet">Cancel</button>
+            </form>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not reservations %}<p class="muted">No reservations.</p>{% endif %}
+</div>
+{% endblock %}

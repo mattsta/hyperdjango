@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{#
+  One DAG run: the fragment (fragments/dag_run.html) is its graph, its gantt,
+  one page of its jobs and -- for an operator -- the actions, refreshed every
+  few seconds and swapped in whole by every action the page takes.
+#}
+{% block content %}
+        <h1>DAG run {{ run.dag_id | int }}{% if run.name %} of <a href="/dags/{{ run.name | urlpath }}">{{ run.name }}</a>{% endif %}</h1>
+        <div id="run-detail" hx-get="/api/dag-runs/{{ run.dag_id | int }}?format=html&offset={{ offset | int }}&limit={{ limit | int }}" hx-trigger="load, every 5s" hx-swap="innerHTML">
+            <div class="loading">Loading run...</div>
+        </div>
+{% endblock %}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Portal{% endblock %} · Marketplace</title>
+    <script src="/static/htmx.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, sans-serif; font-size: 15px; background: #f6f7fb; color: #111827; line-height: 1.55; }
+        a { color: #4338ca; }
+        nav { background: #111827; padding: 0.6rem 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        nav a { color: #e5e7eb; text-decoration: none; font-size: 0.9rem; }
+        nav a:hover { color: #fff; }
+        .brand { font-weight: 700; color: #fff !important; }
+        .spacer { flex: 1; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1rem; }
+        .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem; margin-bottom: 0.9rem; }
+        .btn { padding: 0.35rem 0.8rem; background: #4f46e5; color: #fff; border: none; border-radius: 7px; cursor: pointer; font-size: 0.85rem; }
+        .btn.quiet { background: #e5e7eb; color: #111827; }
+        .pill { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; font-size: 0.75rem; background: #f3f4f6; border: 1px solid #e5e7eb; color: #4b5563; }
+        .muted { color: #6b7280; font-size: 0.85rem; }
+        .flash { padding: 0.6rem 0.8rem; border-radius: 8px; margin-bottom: 0.8rem; }
+        .flash.success { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+        .flash.error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.35rem 0.4rem; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem; vertical-align: top; }
+        th { color: #6b7280; font-weight: 600; }
+        td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        form.inline { display: inline; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.6rem; }
+        label { display: block; font-size: 0.8rem; color: #374151; }
+        input, select, textarea { padding: 0.35rem 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.85rem; width: 100%; }
+        h2 { margin-bottom: 0.8rem; }
+        h3 { margin: 1.1rem 0 0.5rem; font-size: 1rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/portal/" class="brand">Marketplace</a>
+    {% if user %}
+    {% if can_publish %}
+    <a href="/portal/provider">Listings</a>
+    <a href="/portal/provider/offers">Offers</a>
+    <a href="/portal/provider/promotions">Promotions</a>
+    <a href="/portal/provider/usage">Payable</a>
+    <a href="/portal/provider/contract">Contract</a>
+    <a href="/portal/provider/analytics">Performance</a>
+    {% endif %}
+    <a href="/portal/quote">Quote</a>
+    <a href="/portal/requests">Requests</a>
+    <a href="/portal/batches">Batches</a>
+    <a href="/portal/bids">Bids</a>
+    <a href="/portal/watches">Watches</a>
+    <a href="/portal/apps">Apps</a>
+    {% if can_view_analytics %}<a href="/portal/analytics">Analytics</a>{% endif %}
+    <a href="/portal/account">Receivable</a>
+    <a href="/portal/credit">Credit</a>
+    <a href="/portal/quotas">Quotas</a>
+    <a href="/portal/issues">Issues</a>
+    <a href="/portal/statements">Statements</a>
+    {% if can_admin_org %}<a href="/portal/webhooks">Webhooks</a>{% endif %}
+    {% if can_review %}<a href="/portal/operator/reviews">Reviews</a>{% endif %}
+    <span class="spacer"></span>
+    <span class="muted">{{ user.username }}</span>
+    <form method="POST" action="/logout" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit" class="btn quiet">Sign out</button>
+    </form>
+    {% else %}
+    <span class="spacer"></span>
+    <a href="/login">Sign in</a>
+    {% endif %}
+</nav>
+<div class="container">
+    {% for msg in messages %}
+    <div class="flash {{ msg.tag }}">{{ msg.text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</div>
+</body>
+</html>

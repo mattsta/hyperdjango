@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+        <h1>DAGs</h1>
+        <p class="hint">The declared DAGs, as their queues last wrote them. A DAG's page shows its runs against its nodes.</p>
+        <div hx-get="/api/dags?format=html" hx-trigger="load, every 10s" hx-swap="innerHTML">
+            <div class="loading">Loading DAGs...</div>
+        </div>
+{% endblock %}

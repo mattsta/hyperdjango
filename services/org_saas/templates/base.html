@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site.name }}{% endblock %} · {{ site.name }}</title>
+    <style>
+        {{ site_css }}
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-family, system-ui, sans-serif); font-size: var(--base-font-size, 15px); background: var(--background, #f6f7fb); color: var(--text, #111827); line-height: 1.6; }
+        a { color: var(--link, #4f46e5); }
+        nav { background: var(--text, #111827); padding: 0.6rem 1rem; display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+        nav a { color: #e5e7eb; text-decoration: none; font-size: 0.9rem; }
+        nav a:hover { color: #fff; }
+        .brand { font-weight: 700; color: #fff !important; }
+        .spacer { flex: 1; }
+        .container { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem; }
+        .card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+        .btn { padding: 0.45rem 0.9rem; background: var(--primary, #4f46e5); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9rem; text-decoration: none; display: inline-block; }
+        .btn:hover { background: var(--primary-dark, #4338ca); }
+        .pill { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; background: var(--background, #f6f7fb); border: 1px solid var(--border, #e5e7eb); color: var(--text-secondary, #6b7280); }
+        .muted { color: var(--text-secondary, #6b7280); font-size: 0.85rem; }
+        .error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; padding: 0.7rem; border-radius: 8px; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--border, #e5e7eb); font-size: 0.9rem; }
+        th { color: var(--text-secondary, #6b7280); font-weight: 600; }
+        .form-group { margin-bottom: 0.9rem; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 0.25rem; font-size: 0.9rem; }
+        input, select { padding: 0.45rem 0.7rem; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; font-size: 0.95rem; width: 100%; }
+        h2 { margin-bottom: 0.9rem; }
+        h3 { margin: 1.4rem 0 0.6rem; font-size: 1.05rem; }
+        footer { text-align: center; padding: 1.5rem 0; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/" class="brand">{{ site.name }}</a>
+    {% if user and user.is_authenticated %}
+    <a href="/members">Members</a>
+    <a href="/usage">Usage</a>
+    <a href="/plan">Plan</a>
+    <a href="/keys">API keys</a>
+    <a href="/admin/">Admin</a>
+    <span class="spacer"></span>
+    <span class="muted">{{ user.username }} · {{ shape }}</span>
+    <form method="POST" action="/logout" style="display:inline">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn">Log out</button>
+    </form>
+    {% else %}
+    <span class="spacer"></span>
+    <a href="/login">Log in</a>
+    <a href="/register">Sign up</a>
+    {% endif %}
+</nav>
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+<footer class="muted">{{ site.footer_text }}</footer>
+</body>
+</html>

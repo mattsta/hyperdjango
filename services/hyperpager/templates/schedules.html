@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Schedules{% endblock %}
+{% block content %}
+<h1>Schedules</h1>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Schedule</th><th scope="col">Zone</th><th scope="col">Published</th></tr></thead>
+        <tbody>
+        {% for schedule in schedules %}
+        <tr>
+            <td><a href="/schedules/{{ schedule.id }}">{{ schedule.name }}</a></td>
+            <td>{{ schedule.zone }}</td>
+            <td>{% if schedule.coverage_days %}<span class="pill">{{ schedule.coverage_days }} days covered</span>{% else %}<span class="pill">draft</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No schedule yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

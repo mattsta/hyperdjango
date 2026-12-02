@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Incident #{{ incident.id }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="/incidents">← Incidents</a></p>
+<h1>#{{ incident.id }} {{ incident.title }}</h1>
+<p id="live-status" role="status" aria-live="polite" hidden></p>
+<p>
+    <span class="pill state-{{ incident.state }}" id="incident-state">{{ incident.state }}</span>
+    <span class="pill">{{ incident.urgency }}</span>
+    <span class="muted">{{ incident.service }} · {{ incident.alert_count }} alert(s) · triggered <time datetime="{{ incident.triggered_at }}">{{ incident.triggered_at }}</time></span>
+</p>
+
+<div class="card" id="actions" data-incident="{{ incident.id }}" data-csrf="{{ csrf_token }}">
+    <h2>Actions</h2>
+    <p>
+        {% if incident.state == "triggered" %}
+        <button type="button" class="btn" data-action="acknowledge">Acknowledge</button>
+        {% endif %}
+        {% if incident.state != "resolved" %}
+        <button type="button" class="btn" data-action="resolve">Resolve</button>
+        {% endif %}
+    </p>
+    {% if incident.state == "acknowledged" %}
+    <form id="snooze" class="form-group">
+        <label for="snooze-minutes">Snooze for minutes (1–{{ snooze_max_minutes }})</label>
+        <input id="snooze-minutes" name="minutes" type="number" min="1" max="{{ snooze_max_minutes }}" value="30" required>
+        <button type="submit" class="btn">Snooze</button>
+    </form>
+    {% endif %}
+    {% if incident.state != "resolved" %}
+    <form id="reassign" class="form-group">
+        <label for="reassign-user">Reassign to</label>
+        <select id="reassign-user" name="user_id" required>
+            {% for member in members %}
+            <option value="{{ member.id }}">{{ member.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Reassign</button>
+    </form>
+    {% endif %}
+    <form id="note" class="form-group">
+        <label for="note-body">Add a note</label>
+        <textarea id="note-body" name="body" maxlength="{{ note_max }}" rows="3" required></textarea>
+        <button type="submit" class="btn">Add note</button>
+    </form>
+    <p id="action-status" class="muted" role="status" aria-live="polite"></p>
+</div>
+
+<p><a href="/incidents/{{ incident.id }}/postmortem">Postmortem</a></p>
+
+<h2>Timeline</h2>
+<div class="card">
+    <ol class="timeline" aria-label="Timeline">
+        {% for entry in timeline %}
+        <li class="timeline-{{ entry.kind }}"><time datetime="{{ entry.at }}" class="muted">{{ entry.at }}</time> <span class="pill">{{ entry.kind }}</span> {{ entry.text }}</li>
+        {% else %}
+        <li class="muted">Nothing yet.</li>
+        {% endfor %}
+    </ol>
+</div>
+
+<h2>Responders</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Person</th><th scope="col">Paged</th><th scope="col">Newest message</th></tr></thead>
+        <tbody>
+        {% for responder in responders %}
+        <tr><td>{{ responder.name }}</td><td class="muted">{{ responder.paged_at }}</td><td><span class="pill">{{ responder.message }}</span></td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">Nobody has been paged.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Alerts</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Summary</th><th scope="col">Source</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Events</th></tr></thead>
+        <tbody>
+        {% for alert in alerts %}
+        <tr><td>{{ alert.id }}</td><td>{{ alert.summary }}</td><td>{{ alert.source }}</td><td>{{ alert.severity }}</td><td><span class="pill">{{ alert.state }}</span></td><td>{{ alert.events }}</td></tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No alerts.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<script src="/static/live.js"></script>
+<script src="/static/incident.js"></script>
+{% endblock %}

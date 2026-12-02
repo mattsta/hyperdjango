@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - HyperAI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <h1 class="auth-logo">HyperAI</h1>
+            <h2>Create Account</h2>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ urls.register }}" class="auth-form">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           value="{{ form.get('username', '') }}" required autofocus>
+                    <small class="form-hint">Letters, digits, hyphens and underscores</small>
+                    {% for message in errors.get('username', []) %}<small class="form-error">{{ message }}</small>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ form.get('email', '') }}" required>
+                    {% for message in errors.get('email', []) %}<small class="form-error">{{ message }}</small>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    {% for message in errors.get('password', []) %}<small class="form-error">{{ message }}</small>{% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+
+            <p class="auth-link">
+                Already have an account? <a href="{{ urls.login }}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

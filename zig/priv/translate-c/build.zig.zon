@@ -1,0 +1,28 @@
+.{
+    .name = .translate_c,
+
+    .version = "2.0.1",
+
+    .fingerprint = 0x1c84f6455a54f043, // Changing this has security and trust implications.
+
+    .minimum_zig_version = "0.17.0",
+
+    // Vendored: arocc lives under deps/ (a path dependency may not escape the
+    // package root). See VENDORED.md.
+    .dependencies = .{
+        .aro = .{ .path = "deps/arocc" },
+    },
+
+    .paths = .{
+        "build",
+        "build.zig",
+        "build.zig.zon",
+        "deps",
+        "src",
+        "lib",
+        "test/cases.zig",
+        "LICENSE",
+        "README.md",
+        "VENDORED.md",
+    },
+}

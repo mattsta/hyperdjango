@@ -1,0 +1,164 @@
+DECLARE
+    threshold  INTEGER;
+    v_window   INTEGER;
+    v_state    TEXT;
+    v_seq      BIGINT;
+    v_floor    BIGINT;
+    v_target   BIGINT;
+    v_opening  BOOLEAN;
+BEGIN
+    -- Fired only for an attempt the circuit-aware claim admitted
+    -- (jorb.circuit_guarded) leaving claimed/running with an outcome; the
+    -- trigger's WHEN says which (hyperdjango/jobs/models.py, Job.Meta.triggers).
+
+    IF NEW.state = 'finished' THEN
+        -- A success proves the class works: close the circuit and start the
+        -- consecutive count again, whether this was the probe or an attempt
+        -- that was in flight when the circuit opened. Closing a circuit that
+        -- was not closed also raises its window floor: the failures that
+        -- opened it have been answered, and never count toward opening it
+        -- again. A success while closed leaves the window alone -- that is
+        -- what a rolling window means. A circuit with nothing to undo is not
+        -- rewritten.
+        UPDATE jorb_circuit
+           SET state = 'closed',
+               failure_count = 0,
+               window_floor_seq = CASE WHEN state <> 'closed'
+                                       THEN failure_seq ELSE window_floor_seq END,
+               opened_at = NULL,
+               probe_job_id = NULL,
+               probe_expires_at = NULL,
+               updated_at = now()
+         WHERE queue = NEW.queue
+           AND job_name = NEW.job_name
+           AND (state <> 'closed' OR failure_count > 0);
+        RETURN NULL;
+    END IF;
+
+    IF NEW.state = 'cancelled' THEN
+        -- Not an outcome of the class: nothing is counted. A cancelled probe
+        -- decided nothing, so it hands the probe back.
+        UPDATE jorb_circuit
+           SET probe_job_id = NULL,
+               probe_expires_at = NULL,
+               updated_at = now()
+         WHERE queue = NEW.queue
+           AND job_name = NEW.job_name
+           AND probe_job_id = NEW.id;
+        RETURN NULL;
+    END IF;
+
+    -- A failed attempt (error_count raised). One that will be RETRIED and was
+    -- the probe has not decided anything yet: it hands the probe back, the
+    -- circuit stays half-open, and the next claim of the class may probe
+    -- again (this row, once its backoff is due, or another held one).
+    IF NEW.state <> 'dead_lettered' THEN
+        UPDATE jorb_circuit
+           SET probe_job_id = NULL,
+               probe_expires_at = NULL,
+               updated_at = now()
+         WHERE queue = NEW.queue
+           AND job_name = NEW.job_name
+           AND probe_job_id = NEW.id;
+        IF FOUND THEN
+            RETURN NULL;
+        END IF;
+    END IF;
+
+    SELECT circuit_failure_threshold, circuit_failure_window_seconds
+      INTO threshold, v_window
+      FROM jorb_queue WHERE name = NEW.queue;
+    IF threshold IS NULL THEN
+        -- The breaker was switched off after this attempt was admitted.
+        RETURN NULL;
+    END IF;
+
+    IF v_window IS NULL THEN
+        -- CONSECUTIVE counting. Reaching the threshold opens a closed circuit;
+        -- any failure of a half-open one (the probe dead-lettered, or an
+        -- attempt admitted before the circuit opened) re-opens it and
+        -- restarts the recovery window; an open one stays open and keeps the
+        -- window it opened with. Opening clears the probe, which only a
+        -- half-open circuit holds.
+        INSERT INTO jorb_circuit AS c
+            (queue, job_name, state, failure_count, last_failure_at, opened_at)
+        VALUES (NEW.queue, NEW.job_name,
+                CASE WHEN 1 >= threshold THEN 'open' ELSE 'closed' END,
+                1, now(),
+                CASE WHEN 1 >= threshold THEN now() END)
+        ON CONFLICT (queue, job_name) DO UPDATE SET
+            failure_count = c.failure_count + 1,
+            state = CASE
+                WHEN c.state <> 'closed' OR c.failure_count + 1 >= threshold
+                THEN 'open' ELSE 'closed' END,
+            opened_at = CASE
+                WHEN c.state = 'open' THEN c.opened_at
+                WHEN c.state = 'half_open' OR c.failure_count + 1 >= threshold
+                THEN now()
+                ELSE c.opened_at END,
+            probe_job_id = NULL,
+            probe_expires_at = NULL,
+            last_failure_at = now(),
+            updated_at = now();
+        RETURN NULL;
+    END IF;
+
+    -- A ROLLING WINDOW: a closed circuit opens when `threshold` failures of
+    -- the class happened inside the last `v_window` seconds, successes
+    -- between them notwithstanding. At most four statements, each O(1) on a
+    -- primary key and bounded by the threshold however many failures the
+    -- class has (models.JobCircuitFailure says why one slot answers it).
+    --
+    -- 1. Number this failure. The upsert row-locks the circuit, so failures
+    --    of one class are numbered -- and judged -- one at a time, every
+    --    process alike; RETURNING reads the state the circuit is in now.
+    INSERT INTO jorb_circuit AS c
+        (queue, job_name, state, failure_count, failure_seq, last_failure_at)
+    VALUES (NEW.queue, NEW.job_name, 'closed', 1, 1, now())
+    ON CONFLICT (queue, job_name) DO UPDATE SET
+        failure_count = c.failure_count + 1,
+        failure_seq = c.failure_seq + 1,
+        last_failure_at = now(),
+        updated_at = now()
+    RETURNING c.state, c.failure_seq, c.window_floor_seq
+         INTO v_state, v_seq, v_floor;
+
+    -- 2. Record its time in the ring, over the slot of the failure
+    --    `threshold` before it.
+    INSERT INTO jorb_circuit_failure AS f (queue, job_name, slot, seq, failed_at)
+    VALUES (NEW.queue, NEW.job_name, (v_seq % threshold)::integer, v_seq, now())
+    ON CONFLICT (queue, job_name, slot) DO UPDATE SET
+        seq = EXCLUDED.seq,
+        failed_at = EXCLUDED.failed_at,
+        updated_at = now();
+
+    -- 3. A closed circuit opens when the threshold-th most recent failure --
+    --    this one, counting back -- is inside the window, and came after the
+    --    circuit last closed. Its slot is trusted only if it holds THAT
+    --    failure (a ring written under another threshold holds others).
+    --    Not closed: a half-open one re-opens and an open one stays open,
+    --    exactly as under consecutive counting.
+    IF v_state = 'closed' THEN
+        v_target := v_seq - threshold + 1;
+        v_opening := v_target > v_floor AND EXISTS (
+            SELECT 1 FROM jorb_circuit_failure
+             WHERE queue = NEW.queue
+               AND job_name = NEW.job_name
+               AND slot = (v_target % threshold)::integer
+               AND jorb_circuit_failure.seq = v_target
+               AND failed_at > now() - make_interval(secs => v_window));
+        IF NOT v_opening THEN
+            RETURN NULL;
+        END IF;
+    END IF;
+
+    UPDATE jorb_circuit
+       SET state = 'open',
+           opened_at = CASE WHEN v_state = 'open' THEN opened_at ELSE now() END,
+           probe_job_id = NULL,
+           probe_expires_at = NULL,
+           updated_at = now()
+     WHERE queue = NEW.queue
+       AND job_name = NEW.job_name;
+    RETURN NULL;
+END;

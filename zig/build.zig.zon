@@ -1,0 +1,15 @@
+.{
+    .name = .hyperdjango,
+    .version = "0.1.0",
+    // The one statement of the Zig the native extension is written against;
+    // build_hyperdjango.py, the bootstrap script and the doctor read their
+    // floor from here.
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        // The C-to-Zig translator for the CPython headers
+        // (priv/translate-c/VENDORED.md).
+        .translate_c = .{ .path = "priv/translate-c" },
+    },
+    .paths = .{""},
+    .fingerprint = 0xee16118e42d228f8,
+}

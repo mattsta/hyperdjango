@@ -1,0 +1,70 @@
+{#
+  htmx target #schedules-table: the recurring schedule registry.
+
+  BACKFILL IS A COLUMN, not a detail behind a click: it is the setting that
+  decides what a schedule does after the scheduler was down, and the two
+  answers ("nothing came back" and "N ticks came back at once") look like
+  bugs to whoever did not know which one was configured. Worded rather than
+  printed as a bare integer, for the reason `hyper jobs schedules show` words it
+  (cli.py): 0 is the default and reads as "off", and the number alone does
+  not say whether it counts ticks that WILL be fired or ticks dropped.
+#}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Timing</th>
+            <th>Queue</th>
+            <th>Next Run</th>
+            <th>Backfill</th>
+            <th>Stats</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for s in schedules %}
+{% set attempts = s["fired_count"] + s["failed_count"] %}
+        <tr>
+            <td><strong>{{ s["name"] }}</strong><br><small>{{ s.get("description") or "" }}</small></td>
+            <td>
+{% if s["enabled"] %}
+                <span class="badge badge-enabled">Enabled</span>
+{% else %}
+                <span class="badge badge-disabled">Disabled</span>
+{% endif %}
+            </td>
+{% if s["cron"] %}
+            <td><code>{{ s["cron"] }}</code></td>
+{% else %}
+            <td title="ticks counted from {{ s["anchor"] }}">every {{ s["every_seconds"] }}s</td>
+{% endif %}
+            <td>{{ s["queue"] }}</td>
+            <td>{{ s["next_run_at"].strftime("%Y-%m-%d %H:%M") if s.get("next_run_at") else "-" }}</td>
+{% set backfill = s.get("backfill_limit") | default(0, true) | int %}
+            <td title="what this schedule does with ticks missed while the scheduler was down">
+{% if backfill > 0 %}
+                {{ backfill }} missed tick(s)
+{% else %}
+                skipped
+{% endif %}
+            </td>
+            <td>
+                {{ s["run_count"] | int }} runs<br>
+{% if attempts > 0 %}
+{% set success_rate = s["fired_count"] / attempts * 100 %}
+                <span class="badge {{ "badge-success" if success_rate >= 95 else "badge-warning" }}">{{ "%.1f" | format(success_rate) }}% success</span>
+{% endif %}
+            </td>
+            <td>
+{% if s["enabled"] %}
+                <button class="btn btn-danger" hx-post="/api/schedules/{{ s["name"] | urlencode }}/disable?format=html" hx-target="#schedules-table" hx-swap="innerHTML">Disable</button>
+{% else %}
+                <button class="btn btn-success" hx-post="/api/schedules/{{ s["name"] | urlencode }}/enable?format=html" hx-target="#schedules-table" hx-swap="innerHTML">Enable</button>
+{% endif %}
+                <button class="btn btn-danger" hx-delete="/api/schedules/{{ s["name"] | urlencode }}?format=html" hx-confirm="Delete schedule {{ s["name"] }}?" hx-target="#schedules-table" hx-swap="innerHTML">Delete</button>
+            </td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>

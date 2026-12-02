@@ -1,0 +1,35 @@
+{# htmx target on /assets: every declared asset (AdminAPI.list_assets). #}
+{% if not assets %}
+<p class="empty">No assets declared</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Asset</th>
+            <th>Group</th>
+            <th>Partitions</th>
+            <th>Materialized</th>
+            <th>Last materialized</th>
+            <th>Freshness</th>
+            <th>Stale</th>
+            <th>Checks</th>
+            <th>Automation</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for a in assets %}
+        <tr>
+            <td><a href="/assets/{{ a.key | urlpath }}"><strong>{{ a.key }}</strong></a>{% if a.external %} <small>(external)</small>{% endif %}<br><small>{{ a.description or "" }}</small></td>
+            <td>{{ a.group or "-" }}</td>
+            <td><small>{{ a.partitions or "unpartitioned" }}</small></td>
+            <td>{{ a.partitions_materialized | int }}/{{ a.partitions_total | int }}{% if a.materializing %} <span class="badge running">{{ a.materializing | int }} running</span>{% endif %}</td>
+            <td><small>{{ a.last_materialized_at.isoformat()[:19] if a.last_materialized_at is not none else "never" }}</small></td>
+            <td>{% if a.freshness is none %}-{% elif a.freshness.fresh %}<span class="badge finished">fresh</span>{% else %}<span class="badge dead_lettered">late</span>{% endif %}</td>
+            <td>{% if a.stale %}<span class="badge waiting" title="{{ a.stale_causes | join('; ') }}">stale</span>{% else %}-{% endif %}</td>
+            <td>{% if a.checks_failed %}<span class="badge dead_lettered">{{ a.checks_failed | int }} failed</span>{% elif a.checks_pending %}<span class="badge queued">{{ a.checks_pending | int }} pending</span>{% else %}-{% endif %}</td>
+            <td><small>{{ a.automation or "-" }}</small></td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

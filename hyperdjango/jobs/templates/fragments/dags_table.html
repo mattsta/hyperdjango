@@ -1,0 +1,33 @@
+{# htmx target on /dags: every declared DAG (AdminAPI.list_dag_definitions). #}
+{% if not dags %}
+<p class="empty">No DAGs declared</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Queue</th>
+            <th>Nodes</th>
+            <th>Version</th>
+            <th>Max Runs</th>
+            <th>Max Jobs</th>
+            <th>Running</th>
+            <th>Queued</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for d in dags %}
+        <tr>
+            <td><a href="/dags/{{ d["name"] | urlpath }}"><strong>{{ d["name"] }}</strong></a><br><small>{{ d["description"] or "" }}</small></td>
+            <td>{{ d["queue"] }}</td>
+            <td>{{ d["nodes"] | int }}</td>
+            <td><code>{{ d["spec_hash"][:12] }}</code></td>
+            <td>{{ d["max_active_runs"] if d["max_active_runs"] is not none else "-" }}</td>
+            <td>{{ d["max_active_jobs"] if d["max_active_jobs"] is not none else "-" }}</td>
+            <td>{{ d["runs_running"] | int }}</td>
+            <td>{{ d["runs_queued"] | int }}</td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

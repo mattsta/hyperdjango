@@ -1,0 +1,120 @@
+# The PyJobby service's test and tool configuration. The engine itself is the
+# platform package hyperdjango.jobs (moved from services/pyjobby/pyjobby
+# 2026-11-05); its commands and doctor category are the root project's entry
+# points. Nothing here is built or installed.
+
+[dependency-groups]
+test = [
+    "pytest>=9.0.1",
+    "pytest-asyncio>=1.3.0",
+    "pytest-cov>=7.0.0",
+    "pytest-timeout>=2.2",
+    "pytest-xdist>=3.5",
+    "hypothesis>=6.148.2",
+]
+dev = [
+    { include-group = "test" },
+    "mypy>=1.8",
+    "ruff>=0.14.5",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["pyjobby_tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    # Throughput assertions cannot share a machine with the rest of the
+    # suite. Run under `-n 4`, they measure the contention between xdist
+    # workers rather than the code -- the notify-gate benchmark reported
+    # 1.24x for a change that measures 2.63x on an idle box. A performance
+    # test that fails because the machine is busy trains everyone to ignore
+    # performance tests. Run them deliberately, alone:
+    #     uv run hyper-test pytest:pyjobby:test_performance_benchmarks
+    # Disruptive tests restart the machine's shared PostgreSQL instance --
+    # every other database on it included -- so they too run deliberately,
+    # alone:    uv run hyper-test pytest:pyjobby:ops_test_disruptive
+    # Soak runs hold sustained load for minutes to hours (duration and rate
+    # from PYJOBBY_SOAK_SECONDS / PYJOBBY_SOAK_RATE) and measure what
+    # accumulates; they share nothing well:  uv run hyper-test pytest:pyjobby:ops_test_soak
+    "-m",
+    "not performance and not disruptive and not soak",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "concurrency: marks tests as concurrency tests",
+    "stress: marks tests as stress tests (high load scenarios)",
+    "hypothesis: marks tests as property-based tests using Hypothesis",
+    "ops: process-level operational validation -- spawns real `hyper jobs ...` processes and holds OPERATIONS.md / TROUBLESHOOTING.md to their word",
+    "disruptive: restarts the host's PostgreSQL instance; excluded by default, run alone with `pytest -m disruptive`",
+    "soak: sustained-load accumulation run (PYJOBBY_SOAK_SECONDS, default 180); excluded by default, run alone with `pytest -m soak`",
+    # Comparisons between configurations only. A test marked here never runs
+    # in CI, so an invariant asserted only inside one is never checked against
+    # any commit -- see docs/TESTING.md, "The performance marker".
+    "performance: throughput measurements; excluded by default, see addopts",
+]
+timeout = 300
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["hyperdjango.jobs"]
+omit = ["*/pyjobby_tests/*", "*/test_*.py"]
+
+[tool.coverage.report]
+# A FLOOR, not a target: it stops coverage from silently rotting. Raise it
+# when real behavioral coverage lands; never write tests just to move it.
+# (See docs/TESTING.md — this project has shipped 97%-covered modules that
+# had no entry point and 99%-covered modules that were total no-ops.)
+fail_under = 89
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+[tool.mypy]
+python_version = "3.15"
+pretty = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+strict_equality = true
+
+[tool.ruff]
+target-version = "py315"
+# Python 3.15 support in ruff is behind preview: lint-only, as in the root
+# config, so the formatter keeps its stable style.
+lint.preview = true
+# A rule that is not in this list is not enforced, and an unenforced rule
+# drifts back in. PTH and PGH were both cleaned up by hand once and both
+# regrew, so they live here now rather than in someone's shell history.
+lint.select = [
+    "I",    # import sorting
+    "F401", # imported and unused
+    "C4",   # comprehensions over list()/dict() calls
+    "SIM",  # simplifiable branches, contextlib.suppress, ternaries
+    "UP",   # syntax that 3.14 made obsolete
+    "FURB", # modern stdlib idioms
+    "PTH",  # pathlib over os.path (see the note at pj.py source_mtime)
+    "PGH",  # no BLANKET `# type: ignore` / `# noqa`; name the code
+]
+# No SIM102/SIM110 exemptions: the tree is clean of both, so a suppression
+# here would only license the next collapsible `if` nobody had to write.

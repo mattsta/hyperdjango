@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ r.id }}{% endblock %}
+{% block content %}
+<h2>{{ r.id }} <span class="pill">{{ r.state }}</span></h2>
+{% if r.snapshot %}
+<div class="card">
+    <h3>Sold under (frozen at accept)</h3>
+    <p>Offer #{{ r.snapshot.offer_id }} · listing {{ r.snapshot.listing_id }} · card #{{ r.snapshot.rate_card_id }}
+       · contract #{{ r.snapshot.contract_id }} · {{ r.snapshot.currency }}</p>
+    <p class="muted">priced at {{ r.snapshot.priced_at }} · usage final by {{ r.snapshot.report_due_at }}</p>
+</div>
+{% endif %}
+<div class="card">
+    <h3>Usage</h3>
+    <table>
+        <tr><th>Record</th><th>Source</th><th>Finality</th><th>Metrics</th></tr>
+        {% for u in r.usage %}
+        <tr><td>{{ u.id }}</td><td>{{ u.source }}</td><td>{{ u.finality }}</td>
+            <td>{% for code, q in u.metrics.items() %}{{ code }} {{ q }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+        {% endfor %}
+    </table>
+    {% if r.unpriced %}<p class="muted">Recorded, not sold on this card (rated at nothing): {{ r.unpriced | join(", ") }}</p>{% endif %}
+</div>
+<div class="card">
+    <h3>Your lines</h3>
+    <table>
+        <tr><th>Metric</th><th class="num">Quantity</th><th class="num">Unit price</th><th>Side</th><th class="num">Amount</th><th>Reverses</th></tr>
+        {% for e in r.ledger %}
+        <tr><td>{{ e.metric_code }}</td><td class="num">{{ e.quantity }}</td><td class="num">{{ e.unit_price }}</td>
+            <td>{{ e.side }}</td><td class="num">{{ e.amount }}</td><td>{{ e.reverses or "" }}</td></tr>
+        {% endfor %}
+        <tr><th colspan="4">Net</th><th class="num" id="net">{{ r.net }}</th><th></th></tr>
+    </table>
+</div>
+{% if r.issues %}
+<div class="card">
+    <h3>Issues</h3>
+    {% for i in r.issues %}<p><a href="/portal/issues/{{ i.id }}">{{ i.id }}</a> {{ i.kind }} <span class="pill">{{ i.state }}</span></p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{#
+  htmx target #queues-table: queue depths plus the pause/resume controls.
+
+  "QUEUED" AND "SCHEDULED" ARE TWO COLUMNS, and folding them into one is the
+  mistake every other aggregate surface in the platform carries a comment
+  against (db.QUEUE_STATS_SQL, metrics.PROM_SQL_LIVE_STATES,
+  live_feed.SNAPSHOT_SQL): "queued" is claimable RIGHT NOW and is the
+  number an operator pages on, while "scheduled" is deliberately parked in
+  the future (retry backoff, an enqueue-at, a batch for next week) and is not
+  a backlog. AdminAPI.queue_stats has always reported them apart; this table
+  showed only the first, so a retry storm or a scheduled campaign was simply
+  invisible on the page named after queue depth.
+
+  THE "/lane" SUFFIX IS LOAD-BEARING. On a queue with lane_limits both
+  limits are counted PER jorb.lane, so a bare "5" against a queue
+  running 40 jobs reads as a broken limit -- it is 5 per lane across eight
+  lanes, working exactly as configured. The scope is printed ON each limit
+  and not as a column of its own for the reason `hyper jobs queues show` prints
+  it that way (see _echo_queue_control in cli.py): an operator reading one
+  number must never have to look elsewhere on the screen to learn which of
+  the two things it means.
+#}
+{% if not stats %}
+<p class="empty">No queue data</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Queue</th>
+            <th>Queued</th>
+            <th>Scheduled</th>
+            <th>Running</th>
+            <th>Dead-lettered</th>
+            <th>Status</th>
+            <th>Max Active Jobs</th>
+            <th>Rate Limit</th>
+            <th>Max Pending/Owner</th>
+            <th>Breaker</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for s in stats %}
+{% set paused = s.get("paused") | default(false, true) %}
+{% set max_active_jobs = s.get("max_active_jobs") %}
+{% set rate_limit = s.get("rate_limit") %}
+{% set lane_limited = s.get("lane_limits") | default(false, true) %}
+{# Captured as a block so the markup is written once and both limit cells
+   carry the identical marker; empty on a queue whose limits are queue-wide. #}
+{% set scope %}
+{%- if lane_limited %}<span class="scope" title="counted per jorb.lane -- one lane per tenant, not per queue"> /lane</span>{% endif -%}
+{% endset %}
+        <tr>
+            <td><strong>{{ s["queue"] }}</strong></td>
+            <td>{{ s["queued"] | int }}</td>
+            <td>{{ s["scheduled"] | int }}</td>
+            <td>{{ s["running"] | int }}</td>
+            <td>{{ s["dead_lettered"] | int }}</td>
+            <td>
+{% if paused %}
+                <span class="badge paused">paused</span>
+{% else %}
+                <span class="badge running">active</span>
+{% endif %}
+            </td>
+            <td>
+{% if max_active_jobs is not none %}
+                {{ max_active_jobs | int }}{{ scope }}
+{% else %}
+                unlimited
+{% endif %}
+            </td>
+            <td>
+{% if rate_limit is not none %}
+                {{ rate_limit | int }}/{{ "%g" | format(s.get("rate_period_seconds") or 60) }}s{{ scope }}
+{% else %}
+                unlimited
+{% endif %}
+            </td>
+            <td>
+{% if s.get("max_pending_per_owner") is not none %}
+                {{ s["max_pending_per_owner"] | int }}
+{% else %}
+                unlimited
+{% endif %}
+            </td>
+            <td>
+{% if s.get("circuit_failure_threshold") is not none %}
+                after {{ s["circuit_failure_threshold"] | int }} failures
+{% if s.get("circuit_failure_window_seconds") is not none %}
+                within {{ s["circuit_failure_window_seconds"] | int }}s
+{% endif %}
+{% else %}
+                off
+{% endif %}
+            </td>
+            <td>
+{% if paused %}
+                <button class="btn btn-success"
+                        hx-post="/api/queues/{{ s["queue"] | urlpath }}/resume?format=html"
+                        hx-target="#queues-table" hx-swap="innerHTML">Resume</button>
+{% else %}
+                <button class="btn btn-danger"
+                        hx-post="/api/queues/{{ s["queue"] | urlpath }}/pause?format=html"
+                        hx-target="#queues-table" hx-swap="innerHTML">Pause</button>
+{% endif %}
+            </td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

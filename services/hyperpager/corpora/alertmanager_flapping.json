@@ -1,0 +1,17 @@
+{
+  "about": "One Prometheus alert flapping: it fires, is notified again while firing, resolves, fires again, resolves, and fires a third time. Times are relative to epoch; a replay shifts them by (its own base - epoch). received_after_s is Alertmanager's delay from the alert's own time to the notification.",
+  "epoch": "2026-01-01T00:00:00+00:00",
+  "received_after_s": 10,
+  "fingerprint": "5c0f1e2d3a4b6978",
+  "deliveries": [
+    {"status": "firing", "startsAt": "2026-01-01T00:00:00+00:00", "endsAt": "0001-01-01T00:00:00+00:00", "at": "2026-01-01T00:00:00+00:00"},
+    {"status": "firing", "startsAt": "2026-01-01T00:00:00+00:00", "endsAt": "0001-01-01T00:00:00+00:00", "at": "2026-01-01T00:01:00+00:00"},
+    {"status": "resolved", "startsAt": "2026-01-01T00:00:00+00:00", "endsAt": "2026-01-01T00:05:00+00:00", "at": "2026-01-01T00:05:00+00:00"},
+    {"status": "firing", "startsAt": "2026-01-01T00:07:00+00:00", "endsAt": "0001-01-01T00:00:00+00:00", "at": "2026-01-01T00:07:00+00:00"},
+    {"status": "resolved", "startsAt": "2026-01-01T00:07:00+00:00", "endsAt": "2026-01-01T00:09:00+00:00", "at": "2026-01-01T00:09:00+00:00"},
+    {"status": "firing", "startsAt": "2026-01-01T00:12:00+00:00", "endsAt": "0001-01-01T00:00:00+00:00", "at": "2026-01-01T00:12:00+00:00"}
+  ],
+  "labels": {"alertname": "DiskFull", "instance": "db-7:9100", "job": "node", "severity": "critical"},
+  "annotations": {"summary": "Disk almost full on db-7", "runbook_url": "https://runbooks.example/disk"},
+  "expected": {"lifetimes": ["resolved", "resolved", "triggered"]}
+}

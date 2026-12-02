@@ -1,0 +1,64 @@
+DECLARE
+    event jorb_asset_event%ROWTYPE;
+    status text;
+BEGIN
+    -- THE EVENT ROW IS LOCKED FIRST. Two blocking checks of one materialization
+    -- answering in concurrent transactions would otherwise each count the
+    -- other's answer as missing (each statement's snapshot predates the other's
+    -- commit) and neither would ever set 'passed'. With the lock the second
+    -- waits, and its counting statement below -- a new statement, a new
+    -- snapshot under READ COMMITTED -- sees the first one's answer.
+    SELECT * INTO event FROM jorb_asset_event WHERE id = p_event_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN NULL;
+    END IF;
+
+    INSERT INTO jorb_asset_check_result (
+        event_id, asset_key, asset_partition, check_name, job_id, passed,
+        blocking, severity, description, metadata, created_at, updated_at)
+    VALUES (
+        event.id, event.asset_key, event.asset_partition, p_check, p_job_id,
+        p_passed, p_blocking, p_severity, p_description, p_metadata, now(), now());
+
+    -- The status from every blocking check's NEWEST answer for this event: one
+    -- failed is 'failed', all passed is 'passed', otherwise still 'pending'. A
+    -- re-run check that passes after failing brings the event back to passed.
+    SELECT CASE
+             WHEN count(*) = 0 THEN 'none'
+             WHEN bool_or(latest.passed IS FALSE) THEN 'failed'
+             WHEN bool_and(latest.passed IS TRUE) THEN 'passed'
+             ELSE 'pending'
+           END
+      INTO status
+      FROM jorb_asset_check c
+      LEFT JOIN LATERAL (
+          SELECT r.passed
+            FROM jorb_asset_check_result r
+           WHERE r.event_id = event.id AND r.check_name = c.name
+           ORDER BY r.id DESC
+           LIMIT 1
+      ) latest ON TRUE
+     WHERE c.asset_key = event.asset_key AND c.blocking;
+
+    IF status IS DISTINCT FROM event.check_status THEN
+        UPDATE jorb_asset_event
+           SET check_status = status, updated_at = now()
+         WHERE id = event.id;
+        -- The (asset, partition)'s latest row carries its newest
+        -- materialization's status: brought along when this is that one.
+        -- By its unique index (an unpartitioned asset's row is its own).
+        IF event.asset_partition IS NULL THEN
+            UPDATE jorb_asset_latest
+               SET check_status = status, updated_at = now()
+             WHERE asset_key = event.asset_key AND asset_partition IS NULL
+               AND last_materialization_id = event.id;
+        ELSE
+            UPDATE jorb_asset_latest
+               SET check_status = status, updated_at = now()
+             WHERE asset_key = event.asset_key
+               AND asset_partition = event.asset_partition
+               AND last_materialization_id = event.id;
+        END IF;
+    END IF;
+    RETURN status;
+END;

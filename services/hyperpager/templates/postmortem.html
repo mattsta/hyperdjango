@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Postmortem #{{ incident_id }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="/incidents/{{ incident_id }}">← Incident #{{ incident_id }}</a></p>
+<h1>Postmortem: #{{ incident_id }} {{ title }}</h1>
+<p class="muted">{% if saved %}Saved {{ updated_at }}.{% else %}A draft written from the incident's record — nothing is saved until you save it.{% endif %}
+ · <a href="/api/incidents/{{ incident_id }}/postmortem.md">Export as Markdown</a></p>
+<form id="postmortem" class="card" data-incident="{{ incident_id }}" data-csrf="{{ csrf_token }}">
+    <label for="pm-body">The postmortem (Markdown)</label>
+    <textarea id="pm-body" name="body" rows="30" maxlength="{{ max }}" required>{{ body }}</textarea>
+    <p><button type="submit" class="btn">Save</button></p>
+    <p id="pm-status" class="muted" role="status" aria-live="polite"></p>
+</form>
+<script src="/static/postmortem.js"></script>
+{% endblock %}

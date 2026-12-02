@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{#
+  One asset: its detail (lineage up and down, checks, newest events, why
+  automation did or did not run it), its partition grid (paged, newest first)
+  and -- for an operator -- the materialize and backfill forms. The forms post
+  JSON (a selection is a list) with the CSRF header the page's htmx sends.
+#}
+{% block content %}
+        <h1>Asset {{ asset.key }}{% if asset.external %} <small>(external)</small>{% endif %}</h1>
+        <p class="hint">{{ asset.description or "" }}</p>
+        <div id="asset-detail" hx-get="/api/assets/{{ asset.key | urlpath }}?format=html" hx-trigger="load, every 10s" hx-swap="innerHTML">
+            <div class="loading">Loading the asset...</div>
+        </div>
+
+{% if can_operate and not asset.external %}
+        <div class="card" style="margin-top: 1rem;">
+            <h2>Materialize</h2>
+            <form id="materialize-form" onsubmit="return materialize(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Partition{% if asset.partitions %} ({{ asset.partitions }}){% else %} (unpartitioned: leave empty){% endif %}</label>
+                        <input type="text" name="partition" placeholder="{{ "2026-11-01" if asset.partitions else "" }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Materialize</button>
+                <span id="materialize-result"></span>
+            </form>
+        </div>
+{% if asset.partitions %}
+        <div class="card" style="margin-top: 1rem;">
+            <h2>Backfill</h2>
+            <form id="backfill-form" onsubmit="return backfill(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>From (ISO 8601 with its offset; empty with To empty: every partition)</label>
+                        <input type="text" name="start" placeholder="2026-01-01T00:00:00+00:00">
+                    </div>
+                    <div class="form-group">
+                        <label>To</label>
+                        <input type="text" name="end" placeholder="2026-11-01T00:00:00+00:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Live runs at most</label>
+                        <input type="number" name="max_active_runs" value="4" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Which</label>
+                        <select name="only">
+                            <option value="">every partition</option>
+                            <option value="missing">missing only</option>
+                            <option value="stale">stale (or missing) only</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Backfill</button>
+                <span id="backfill-result"></span>
+            </form>
+        </div>
+{% endif %}
+{% endif %}
+
+        <div class="card" style="margin-top: 1rem;">
+            <h2>Partitions</h2>
+            <div id="asset-partitions" hx-get="/api/assets/{{ asset.key | urlpath }}/partitions?format=html&offset=0&limit=500" hx-trigger="load, every 10s" hx-swap="innerHTML">
+                <div class="loading">Loading partitions...</div>
+            </div>
+        </div>
+{% endblock %}
+{% block scripts %}
+{% if can_operate and not asset.external %}
+    <script>
+        const ASSET = {{ asset.key | tojson }};
+        async function post(path, body, out) {
+            const headers = JSON.parse(document.body.getAttribute('hx-headers'));
+            headers['Content-Type'] = 'application/json';
+            const response = await fetch(path, {
+                method: 'POST', headers: headers, credentials: 'same-origin',
+                body: JSON.stringify(body),
+            });
+            const answer = await response.json();
+            out.textContent = response.ok ? answer.message : answer.detail;
+            return [response.ok, answer];
+        }
+        async function materialize(event) {
+            event.preventDefault();
+            const partition = event.target.partition.value.trim();
+            const out = document.getElementById('materialize-result');
+            const [ok, answer] = await post('/api/assets/materialize', {keys: [ASSET], partition: partition || null}, out);
+            if (ok) { out.innerHTML = 'run <a href="/dag-runs/' + answer.dag_id + '">' + answer.dag_id + '</a> started'; }
+            htmx.trigger('#asset-detail', 'load');
+            return false;
+        }
+        async function backfill(event) {
+            event.preventDefault();
+            const form = event.target;
+            const out = document.getElementById('backfill-result');
+            const [ok, answer] = await post('/api/assets/backfills', {
+                keys: [ASSET],
+                start: form.start.value.trim() || null,
+                end: form.end.value.trim() || null,
+                max_active_runs: parseInt(form.max_active_runs.value, 10),
+                missing_only: form.only.value === 'missing',
+                stale_only: form.only.value === 'stale',
+            }, out);
+            if (ok) { out.innerHTML = 'backfill <a href="/backfills">' + answer.id + '</a>: ' + answer.total + ' partition(s)'; }
+            return false;
+        }
+    </script>
+{% endif %}
+{% endblock %}

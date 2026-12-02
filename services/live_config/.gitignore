@@ -1,0 +1,4 @@
+# What `hyper service run live_config` records about the run in progress (the
+# ports it bound). The companions keep their seeded tokens and KEK files in
+# their own services/<name>/.runtime/.
+.runtime/

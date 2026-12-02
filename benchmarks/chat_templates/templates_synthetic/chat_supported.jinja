@@ -1,0 +1,57 @@
+{%- set ns = namespace(seen_system=false) -%}
+{%- macro render_content(content) -%}
+    {%- if content is string -%}
+        {{- content -}}
+    {%- elif content is mapping -%}
+        {{- content.text -}}
+    {%- else -%}
+        {%- for item in content -%}
+            {%- if item.type == 'text' -%}
+                {{- item.text -}}
+            {%- elif item.type == 'image' -%}
+                {{- '<|vision_start|><|image_pad|><|vision_end|>' -}}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endmacro -%}
+{%- if tools -%}
+    {{- '<|im_start|>system\n' -}}
+    {{- 'You may call these tools:\n' -}}
+    {%- for tool in tools -%}
+        {{- tool.function.name ~ ': ' ~ tool.function.description ~ '\n' -}}
+    {%- endfor -%}
+    {{- '<|im_end|>\n' -}}
+{%- endif -%}
+{%- for message in messages -%}
+    {%- if message.role == 'system' -%}
+        {%- set ns.seen_system = true -%}
+        {{- '<|im_start|>system\n' -}}
+        {{- render_content(message.content) -}}
+        {{- '<|im_end|>\n' -}}
+    {%- elif message.role == 'user' -%}
+        {{- '<|im_start|>user\n' -}}
+        {{- render_content(message.content) -}}
+        {{- '<|im_end|>\n' -}}
+    {%- elif message.role == 'assistant' -%}
+        {{- '<|im_start|>assistant\n' -}}
+        {%- if message.reasoning_content -%}
+            {{- '<think>' ~ message.reasoning_content ~ '</think>' -}}
+        {%- endif -%}
+        {{- render_content(message.content) -}}
+        {%- if message.tool_calls -%}
+            {%- for call in message.tool_calls -%}
+                {{- '<tool_call>' -}}
+                {{- call.function.name -}}
+                {{- '</tool_call>' -}}
+            {%- endfor -%}
+        {%- endif -%}
+        {{- '<|im_end|>\n' -}}
+    {%- elif message.role == 'tool' -%}
+        {{- '<|im_start|>tool\n' -}}
+        {{- render_content(message.content) -}}
+        {{- '<|im_end|>\n' -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    {{- '<|im_start|>assistant\n' -}}
+{%- endif -%}

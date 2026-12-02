@@ -1,0 +1,172 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Release wheels VENDOR OpenSSL. The native extension links OpenSSL 3
+# (libssl, libcrypto) for TLS to PostgreSQL; each wheel job builds the
+# extension --relocatable (no runtime path into the build host), builds the
+# wheel, then a repair tool copies libssl/libcrypto into the wheel and points
+# the extension at the copies -- auditwheel on Linux, delocate on macOS (the
+# `wheel-repair` dependency group). An install needs no system OpenSSL, and an
+# OpenSSL security update ships as a new wheel. Every repaired wheel is then
+# checked by reading it (scripts/check_wheel_vendoring.py) and by importing it
+# from a fresh venv with no loader variables (scripts/wheel_import_probe.py);
+# scripts/test_wheel_vendoring.py runs the macOS path locally.
+#
+# --relocatable also names the target instead of taking the runner's
+# (hyperdjango/_release_target.py): x86_64 wheels are compiled for x86_64_v3,
+# aarch64 wheels for Zig's baseline (generic on Linux, apple_m1 on macOS), and
+# the macOS extension states the runner's major release .0 as its minimum,
+# matching the macosx_<major>_0 tag. The checker refuses an extension above
+# its architecture's CPU level (read from the record it carries,
+# zig/src/build_target.zig) or a minimum above the tag.
+
+jobs:
+  build-wheels-linux:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+
+    runs-on: ${{ matrix.runner }}
+    # Built inside the manylinux_2_34 image (AlmaLinux 9: glibc 2.34,
+    # OpenSSL 3 from openssl-devel, patchelf): the extension links against
+    # that glibc, and auditwheel bundles that image's libssl.so.3 and
+    # libcrypto.so.3, so the repaired wheel installs on any Linux with
+    # glibc >= 2.34 and no OpenSSL of its own.
+    container: quay.io/pypa/manylinux_2_34_${{ matrix.arch }}
+    env:
+      MANYLINUX_POLICY: manylinux_2_34_${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v6
+
+      # Same composite CI uses — wheels ship from the exact toolchain
+      # (Zig pin, Python, deps) that the test matrix validated.
+      - name: Toolchain (Zig + uv + Python 3.15t + relocatable native build)
+        uses: ./.github/actions/setup-toolchain
+        with:
+          relocatable: "true"
+
+      - name: Build wheel (includes native .so)
+        run: uv build --wheel --out-dir dist/raw
+
+      - name: What the wheel links before the repair
+        run: uv run --group wheel-repair auditwheel show dist/raw/*.whl
+
+      # --plat names the image's policy: a wheel that cannot meet it (a newer
+      # glibc symbol, a library that cannot be bundled) fails here.
+      - name: Vendor OpenSSL into the wheel (auditwheel repair)
+        run: uv run --group wheel-repair auditwheel repair --plat "$MANYLINUX_POLICY" -w dist dist/raw/*.whl
+
+      - name: What the repaired wheel links
+        run: uv run --group wheel-repair auditwheel show dist/*.whl
+
+      - name: Check the wheel vendors OpenSSL
+        run: uv run --no-sync python scripts/check_wheel_vendoring.py dist/*.whl --json logs/wheel_vendoring/report.json
+
+      - name: Import the repaired wheel from a fresh venv
+        run: |
+          set -euo pipefail
+          uv venv --python 3.15t logs/wheel_vendoring/venv
+          uv pip install --python logs/wheel_vendoring/venv/bin/python --no-deps dist/*.whl
+          env -i PATH=/usr/bin:/bin HOME="$HOME" logs/wheel_vendoring/venv/bin/python -I scripts/wheel_import_probe.py
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-linux-${{ matrix.arch }}
+          path: dist/*.whl
+
+  build-wheels-macos:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-latest
+            arch: arm64
+
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Toolchain (Zig + uv + Python 3.15t + relocatable native build)
+        uses: ./.github/actions/setup-toolchain
+        with:
+          relocatable: "true"
+
+      - name: Build wheel (includes native .so)
+        run: uv build --wheel --out-dir dist/raw
+
+      - name: What the wheel links before the repair
+        run: uv run --group wheel-repair delocate-listdeps --all dist/raw/*.whl
+
+      # Copies Homebrew's openssl@3 dylibs into hyperdjango/.dylibs, rewrites
+      # the load commands to @loader_path, drops every absolute rpath, re-signs,
+      # and refuses a library without the matrix architecture.
+      - name: Vendor OpenSSL into the wheel (delocate)
+        run: uv run --group wheel-repair delocate-wheel --require-archs ${{ matrix.arch }} -w dist -v dist/raw/*.whl
+
+      - name: What the repaired wheel links
+        run: uv run --group wheel-repair delocate-listdeps --all dist/*.whl
+
+      - name: Check the wheel vendors OpenSSL
+        run: uv run --no-sync python scripts/check_wheel_vendoring.py dist/*.whl --json logs/wheel_vendoring/report.json
+
+      - name: Import the repaired wheel from a fresh venv
+        run: |
+          set -euo pipefail
+          uv venv --python 3.15t logs/wheel_vendoring/venv
+          uv pip install --python logs/wheel_vendoring/venv/bin/python --no-deps dist/*.whl
+          env -i PATH=/usr/bin:/bin HOME="$HOME" logs/wheel_vendoring/venv/bin/python -I scripts/wheel_import_probe.py
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-macos-${{ matrix.arch }}
+          path: dist/*.whl
+
+  build-sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+
+      - name: Install Python 3.15t
+        run: uv python install 3.15t
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Build sdist
+        run: uv build --sdist
+
+      - name: Upload sdist
+        uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  publish:
+    needs: [build-wheels-linux, build-wheels-macos, build-sdist]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      id-token: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist/
+          merge-multiple: true
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

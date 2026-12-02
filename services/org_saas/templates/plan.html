@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Plan{% endblock %}
+{% block content %}
+<h2>Plan — {{ org.name }}</h2>
+<p class="muted">
+    A plan is declared in code and never stored; the subscription row only names
+    one. Changing it moves the seat count, the entitlements, the metered caps and
+    the rate tier in one write.
+</p>
+
+<div class="card">
+    <table>
+        <tr><th>Plan</th><th>Seats</th><th>Entitlements</th><th>Rate tier</th><th></th></tr>
+        {% for p in plans %}
+        <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{% if p.seats %}{{ p.seats }}{% else %}unlimited{% endif %}</td>
+            <td class="muted">{{ p.entitlements | sort | join(", ") }}</td>
+            <td class="muted">{{ p.rate_tier }}</td>
+            <td>{% if p.name == plan.name %}<span class="pill">current</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card muted">
+    {% if can_change %}
+    <p>You may change this organization's plan:</p>
+    <p><code>PUT /api/orgs/{{ org.slug }}/plan</code> with <code>{"plan": "team"}</code></p>
+    {% else %}
+    <p>Changing the plan needs the <code>subscription.change</code> permission in
+       this organization — an owner or a billing role.</p>
+    {% endif %}
+</div>
+{% endblock %}

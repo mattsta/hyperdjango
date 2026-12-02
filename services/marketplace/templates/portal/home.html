@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ me.org }}{% endblock %}
+{% block content %}
+<h2>{{ me.org }}
+    {% if me.provider %}<span class="pill">provider {{ me.provider.slug }} · {{ me.provider.state }}</span>
+    {% else %}<span class="pill">customer</span>{% endif %}</h2>
+<p class="muted" id="roles">Signed in as {{ user.username }} — roles: {{ me.org_roles | join(", ") }}.</p>
+
+{% if me.provider %}
+<div class="card">
+    <h3>Selling</h3>
+    {% if can_publish %}
+    <p><a href="/portal/provider">Listings, deployments and reserved capacity</a> ·
+       <a href="/portal/provider/offers">Offers and rate cards</a> ·
+       <a href="/portal/provider/promotions">Promotions you fund</a> ·
+       <a href="/portal/provider/usage">Usage and payable</a> ·
+       <a href="/portal/provider/contract">Your terms</a></p>
+    {% else %}
+    <p class="muted">Publishing takes the <code>publisher</code> role.</p>
+    {% endif %}
+    {% if "reporter" in me.org_roles %}
+    <p class="muted">Your organization reports its own usage with a key minted by a
+       <code>reporter</code>: <code>POST /api/provider/reports</code>. Issues about your
+       sales are on <a href="/portal/issues">Issues</a>.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Buying and settling</h3>
+    <p><a href="/portal/quote">Quote</a> · <a href="/portal/requests">Requests</a> ·
+       <a href="/portal/batches">Batches</a> · <a href="/portal/account">Receivable</a> ·
+       <a href="/portal/quotas">Quotas and reservations</a> ·
+       <a href="/portal/issues">Issues</a> · <a href="/portal/statements">Statements</a>
+       {% if can_admin_org %}· <a href="/portal/webhooks">Webhooks</a>{% endif %}</p>
+    {% if "buyer" in me.org_roles %}
+    <p class="muted">Requests are sent with an organization key: <code>POST /api/v1/requests</code>.</p>
+    {% endif %}
+</div>
+{% endblock %}

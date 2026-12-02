@@ -1,0 +1,57 @@
+{#
+  htmx target on /backfills: backfills with their progress
+  (backfills.list_backfills) -- the ticks walked of the range's ticks as a
+  bar, the runs by state -- and, for an operator, cancel on a running one.
+#}
+{% if not backfills %}
+<p class="empty">No backfills</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Of</th>
+            <th>State</th>
+            <th>Range</th>
+            <th>Progress</th>
+            <th>Live</th>
+            <th>Finished</th>
+            <th>Failed</th>
+{% if can_operate %}
+            <th>Actions</th>
+{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+{% for b in backfills %}
+{% set pct = (100 * b["walked"] / b["total"]) if b["total"] else 100 %}
+        <tr>
+            <td>{{ b["id"] | int }}</td>
+{% if b["target"] == "asset" %}
+            <td>assets {% for key in b["asset_keys"] %}<a href="/assets/{{ key | urlpath }}">{{ key }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% if b["missing_only"] %} <small>(missing only)</small>{% elif b["stale_only"] %} <small>(stale only)</small>{% endif %}</td>
+{% else %}
+            <td><a href="/dags/{{ b["dag_name"] | urlpath }}">{{ b["dag_name"] }}</a></td>
+{% endif %}
+            <td><span class="badge st-{{ b["state"] }}">{{ b["state"] }}</span></td>
+            <td><small>{% if b["range_start"] is not none %}{{ b["range_start"].isoformat()[:16] }} .. {{ b["range_end"].isoformat()[:16] }}{% else %}{{ b["total"] | int }} partition(s){% endif %}</small></td>
+            <td title="{{ b["walked"] | int }} of {{ b["total"] | int }} {{ "partitions" if b["target"] == "asset" else "ticks" }} walked">
+                <div class="progress"><span class="st-running" style="width: {{ "%.1f" | format(pct) }}%;"></span></div>
+                <small>{{ b["walked"] | int }}/{{ b["total"] | int }} {{ "partitions" if b["target"] == "asset" else "ticks" }}, {{ b["runs_created"] | int }} runs created</small>
+            </td>
+            <td>{{ (b["runs_queued"] + b["runs_running"]) | int }}</td>
+            <td>{{ b["runs_finished"] | int }}</td>
+            <td>{{ (b["runs_failed"] + b["runs_cancelled"]) | int }}</td>
+{% if can_operate %}
+            <td>
+{% if b["state"] == "running" %}
+                <form class="inline" hx-post="/api/backfills/{{ b["id"] | int }}/cancel" hx-swap="none" hx-confirm="Cancel this backfill and its live runs?">
+                    <button class="btn btn-small btn-danger" type="submit">Cancel</button>
+                </form>
+{% endif %}
+            </td>
+{% endif %}
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

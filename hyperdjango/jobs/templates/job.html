@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{#
+  One job: its detail and history (fragments/job_detail.html, with an
+  operator's actions) and what its attempts logged (fragments/job_logs.html,
+  which re-polls the attempt it shows).
+#}
+{% block content %}
+        <h1>Job {{ job_id | int }}</h1>
+        <div id="job-detail" hx-get="/api/jobs/{{ job_id | int }}/detail" hx-trigger="load, every 5s" hx-swap="innerHTML">
+            <div class="loading">Loading job...</div>
+        </div>
+        <h2 style="margin-top: 1.5rem;">Logs</h2>
+        <div hx-get="/api/jobs/{{ job_id | int }}/logs?format=html" hx-trigger="load" hx-swap="outerHTML">
+            <div class="loading">Loading logs...</div>
+        </div>
+{% endblock %}

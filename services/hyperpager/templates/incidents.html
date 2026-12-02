@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Incidents{% endblock %}
+{% block content %}
+<h1>Incidents</h1>
+<p id="live-status" role="status" aria-live="polite" hidden></p>
+<form id="filters" class="card filters" method="GET" action="/incidents"
+      hx-get="/incidents/rows" hx-target="#rows" hx-trigger="change" hx-push-url="false">
+    <label>Service
+        <select name="service_id" id="filter-service">
+            <option value="">All</option>
+            {% for service in services %}
+            <option value="{{ service.id }}"{% if query.service_id == service.id %} selected{% endif %}>{{ service.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Urgency
+        <select name="urgency">
+            <option value="">All</option>
+            {% for urgency in urgencies %}
+            <option value="{{ urgency }}"{% if query.urgency and query.urgency.value == urgency %} selected{% endif %}>{{ urgency }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Status
+        <select name="state">
+            <option value="">All</option>
+            {% for state in states %}
+            <option value="{{ state }}"{% if query.state and query.state.value == state %} selected{% endif %}>{{ state }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <noscript><button type="submit" class="btn">Filter</button></noscript>
+</form>
+<div class="card">
+    <p class="muted" id="bulk-bar">
+        <button type="button" class="btn" data-bulk="acknowledge">Acknowledge selected (a)</button>
+        <button type="button" class="btn" data-bulk="resolve">Resolve selected (r)</button>
+        <span id="bulk-status" role="status" aria-live="polite"></span>
+    </p>
+    <table aria-describedby="keys">
+        <thead>
+            <tr>
+                <th scope="col"><span class="muted">Select</span></th>
+                <th scope="col">#</th>
+                <th scope="col">Title</th>
+                <th scope="col">Service</th>
+                <th scope="col">Urgency</th>
+                <th scope="col">Status</th>
+                <th scope="col">Alerts</th>
+                <th scope="col">Triggered</th>
+            </tr>
+        </thead>
+        <tbody id="rows" data-csrf="{{ csrf_token }}">
+            {% include "_partials/incident_rows.html" %}
+        </tbody>
+    </table>
+    <p class="muted" id="keys">Keys: j / k move, x select, a acknowledge, r resolve, / filter. The list refreshes itself as incidents move.</p>
+</div>
+<script src="/static/htmx.min.js"></script>
+<script src="/static/live.js"></script>
+<script src="/static/dashboard.js"></script>
+{% endblock %}

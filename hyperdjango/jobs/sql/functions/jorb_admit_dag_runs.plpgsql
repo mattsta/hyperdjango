@@ -1,0 +1,48 @@
+DECLARE
+    cap       INTEGER;
+    room      BIGINT;
+    admitted  INTEGER := 0;
+    queued    RECORD;
+BEGIN
+    -- The definition row first: two admissions of one DAG (two runs ending
+    -- at once, a run ending beside a trigger) serialise here and count each
+    -- other's committed runs.
+    SELECT max_active_runs INTO cap
+      FROM jorb_dag_definition
+     WHERE id = p_definition_id
+       FOR NO KEY UPDATE;
+    IF NOT FOUND THEN
+        RETURN 0;
+    END IF;
+
+    IF cap IS NOT NULL THEN
+        SELECT cap - count(*) INTO room
+          FROM jorb_dag
+         WHERE definition_id = p_definition_id
+           AND state = 'running';
+        IF room <= 0 THEN
+            RETURN 0;
+        END IF;
+    END IF;
+
+    -- Oldest logical instant first: a backfill's runs go in date order, and a
+    -- run queued behind the cap is admitted before one queued after it.
+    FOR queued IN
+        SELECT id
+          FROM jorb_dag
+         WHERE definition_id = p_definition_id
+           AND state = 'queued'
+         ORDER BY logical_at, id
+         LIMIT room
+           FOR UPDATE SKIP LOCKED
+    LOOP
+        UPDATE jorb_dag
+           SET state = 'running',
+               started_at = COALESCE(started_at, now()),
+               updated_at = now()
+         WHERE id = queued.id;
+        PERFORM jorb_release_dag(queued.id);
+        admitted := admitted + 1;
+    END LOOP;
+    RETURN admitted;
+END;

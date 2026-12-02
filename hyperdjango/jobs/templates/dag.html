@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{#
+  One declared DAG: its definition, its grid of runs x nodes (each cell the
+  node's state in that run, a link to the run), and -- for an operator -- the
+  trigger form. The trigger posts JSON (a run's params are a JSON object, which
+  a form cannot carry) with the CSRF header the page's htmx sends.
+#}
+{% block content %}
+        <h1>DAG {{ dag["name"] }}</h1>
+        <p class="hint">{{ dag["description"] or "" }}</p>
+        <div class="card">
+            <div class="stats-grid">
+                <div class="stat-item"><span>Queue</span><strong>{{ dag["queue"] }}</strong></div>
+                <div class="stat-item"><span>Version</span><code>{{ dag["spec_hash"][:12] }}</code></div>
+                <div class="stat-item"><span>Max runs</span><strong>{{ dag["max_active_runs"] if dag["max_active_runs"] is not none else "unlimited" }}</strong></div>
+                <div class="stat-item"><span>Max jobs per run</span><strong>{{ dag["max_active_jobs"] if dag["max_active_jobs"] is not none else "unlimited" }}</strong></div>
+                <div class="stat-item"><span>SLA</span><strong>{{ (dag["sla_seconds"] ~ "s from " ~ dag["sla_anchor"]) if dag["sla_seconds"] is not none else "-" }}</strong></div>
+                <div class="stat-item"><span>Run timeout</span><strong>{{ (dag["run_timeout_seconds"] ~ "s") if dag["run_timeout_seconds"] is not none else "-" }}</strong></div>
+            </div>
+        </div>
+
+{% if can_operate %}
+        <div class="card" style="margin-top: 1rem;">
+            <h2>Trigger a run</h2>
+            <form id="trigger-form" onsubmit="return triggerDag(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Params (a JSON object)</label>
+                        <textarea name="params" rows="3">{}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Logical date (ISO 8601 with its offset; empty: now)</label>
+                        <input type="text" name="logical_at" placeholder="2026-11-01T02:00:00+00:00">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Trigger</button>
+                <span id="trigger-result"></span>
+            </form>
+        </div>
+{% endif %}
+
+        <div class="card" style="margin-top: 1rem;">
+            <h2>Runs</h2>
+            <div id="dag-grid" hx-get="/api/dags/{{ dag["name"] | urlpath }}/grid?format=html" hx-trigger="load, every 5s" hx-swap="innerHTML">
+                <div class="loading">Loading runs...</div>
+            </div>
+        </div>
+{% endblock %}
+{% block scripts %}
+{% if can_operate %}
+    <script>
+        async function triggerDag(event) {
+            event.preventDefault();
+            const form = event.target;
+            const out = document.getElementById('trigger-result');
+            let params;
+            try {
+                params = JSON.parse(form.params.value || '{}');
+            } catch (e) {
+                out.textContent = 'params is not JSON: ' + e.message;
+                return false;
+            }
+            const headers = JSON.parse(document.body.getAttribute('hx-headers'));
+            headers['Content-Type'] = 'application/json';
+            const response = await fetch(window.location.pathname.replace('/dags/', '/api/dags/') + '/trigger', {
+                method: 'POST',
+                headers: headers,
+                credentials: 'same-origin',
+                body: JSON.stringify({params: params, logical_at: form.logical_at.value}),
+            });
+            const answer = await response.json();
+            out.textContent = response.ok
+                ? (answer.created ? 'run ' + answer.dag_id + ' started' : 'run ' + answer.dag_id + ' already exists')
+                : answer.detail;
+            htmx.trigger('#dag-grid', 'load');
+            return false;
+        }
+    </script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+BEGIN
+    -- Fired for a job a schedule made (jorb.schedule_id set) as it ends dead-
+    -- lettered or finished, and for a DAG run a schedule started
+    -- (jorb_dag.schedule_id set) as it fails or finishes; each trigger's WHEN
+    -- says which (hyperdjango/jobs/models.py). Every writer that ends
+    -- an attempt -- the worker, the monitor's timeout and lost-worker sweeps,
+    -- an operator -- moves jorb.state, so counting here means none of them
+    -- can forget to.
+    --
+    -- A dead letter is the schedule's WORK failing: it counts toward the
+    -- schedule's disable_after_failures, which the scheduler checks at the
+    -- next firing -- so a schedule whose jobs always crash stops instead of
+    -- filling the dead letters on a timer. A finished job proves the work
+    -- succeeds and starts the count again (a row with nothing to reset is not
+    -- rewritten). jorb.schedule_id carries no foreign key: a schedule deleted
+    -- since its job was made matches no row, and nothing is counted.
+    IF NEW.state IN ('dead_lettered', 'failed') THEN
+        UPDATE jorb_schedule
+           SET consecutive_job_failures = consecutive_job_failures + 1,
+               updated_at = now()
+         WHERE id = NEW.schedule_id;
+    ELSE
+        UPDATE jorb_schedule
+           SET consecutive_job_failures = 0,
+               updated_at = now()
+         WHERE id = NEW.schedule_id
+           AND consecutive_job_failures <> 0;
+    END IF;
+    RETURN NULL;
+END;

@@ -1,0 +1,155 @@
+# Prometheus alerting rules for HyperPager watching ITSELF (plan row H8).
+#
+# Route these through an Alertmanager whose receivers are NOT this HyperPager
+# — a second pager, a phone tree, email to the on-call alias — so a broken
+# HyperPager still reaches somebody. See services/hyperpager/OPERATIONS.md,
+# "Alerting on HyperPager itself". Every series named here is one HyperPager
+# or the platform exports; scripts/test_hyperpager_alert_rules.py holds them
+# to the code.
+#
+# Thresholds assume the defaults (i10_objective_per_mille = 990, a 1% error
+# budget); change both together.
+groups:
+  - name: hyperpager.slo
+    rules:
+      # I10 — an intake's first page enqueued within i10_budget_ms. The
+      # one-hour fast burn: at 14.4x the budget is gone in ~2 days.
+      - alert: HyperPagerIngestToPageFastBurn
+        expr: |
+          (
+            sum(rate(hyperdjango_pager_i10_intakes_total{result="over"}[1h]))
+            /
+            sum(rate(hyperdjango_pager_i10_intakes_total[1h]))
+          ) / 0.01 > 14.4
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "HyperPager is slow to page (I10 fast burn)"
+          runbook: "OPERATIONS.md#ingest_to_page_slo"
+      - alert: HyperPagerIngestToPageSlowBurn
+        expr: |
+          (
+            sum(rate(hyperdjango_pager_i10_intakes_total{result="over"}[6h]))
+            /
+            sum(rate(hyperdjango_pager_i10_intakes_total[6h]))
+          ) / 0.01 > 6
+        for: 30m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "HyperPager's ingest-to-page latency is eating its budget"
+          runbook: "OPERATIONS.md#ingest_to_page_slo"
+
+  - name: hyperpager.escalation
+    rules:
+      # A level's step fired late: the deadline sweeper is behind or down.
+      - alert: HyperPagerEscalationStepsLate
+        expr: |
+          histogram_quantile(
+            0.99, sum(rate(hyperdjango_pager_escalation_step_lag_seconds_bucket[10m])) by (le)
+          ) > 30
+        for: 10m
+        labels:
+          severity: page
+        annotations:
+          summary: "Escalation steps fire more than 30s late"
+          runbook: "OPERATIONS.md#stuck_escalations"
+      - alert: HyperPagerDeadlinesBehind
+        expr: max(hyperdjango_deadlines_lag_seconds) > 60
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "The oldest due deadline has waited over a minute"
+          runbook: "OPERATIONS.md#stuck_escalations"
+      - alert: HyperPagerDeadlineSweepsFailing
+        expr: increase(hyperdjango_deadlines_sweeps_failed_total[10m]) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "Deadline sweeps are failing"
+          runbook: "OPERATIONS.md#stuck_escalations"
+
+  - name: hyperpager.delivery
+    rules:
+      # A provider out of rotation: its channel's next provider carries the
+      # pages, or — the only one — nobody does.
+      - alert: HyperPagerProviderOutOfRotation
+        expr: hyperdjango_message_provider_healthy == 0
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "Message provider {{ $labels.channel }}/{{ $labels.provider }} keeps failing"
+          runbook: "OPERATIONS.md#undelivered_pages"
+      - alert: HyperPagerMessagesRefused
+        expr: |
+          sum by (channel) (rate(hyperdjango_message_attempts_total{outcome=~"permanent|error|timeout"}[15m]))
+          /
+          sum by (channel) (rate(hyperdjango_message_attempts_total[15m])) > 0.2
+        for: 15m
+        labels:
+          severity: page
+        annotations:
+          summary: "Over 20% of {{ $labels.channel }} sends fail"
+          runbook: "OPERATIONS.md#undelivered_pages"
+      - alert: HyperPagerIncidentsUnrouted
+        expr: increase(hyperdjango_pager_unrouted_total[15m]) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: "An incident opened on a service with no escalation policy: nobody was paged"
+          runbook: "OPERATIONS.md#unrouted-incidents"
+      - alert: HyperPagerIngestCeilingRefusing
+        expr: increase(hyperdjango_pager_ingest_ceiling_refused_total[10m]) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A service is past its ingest ceiling: its events are refused with 429 until the source backs off"
+          runbook: "OPERATIONS.md#storms"
+      - alert: HyperPagerPagesWithNoRoute
+        expr: increase(hyperdjango_pager_page_messages_total{outcome="no_route"}[1h]) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A page found no verified contact for a rule"
+          runbook: "OPERATIONS.md#unreachable_people"
+      # A worker was lost mid-job: the monitor took its job back (requeued,
+      # or dead-lettered when not idempotent). Fires on the first reclaim; the
+      # stuck alert below covers the minutes before the monitor finds it.
+      - alert: HyperPagerJobsReclaimed
+        expr: sum(increase(hyperdjango_jobs_claimed_total{how="reclaimed"}[15m])) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A job worker was lost mid-job and the monitor took its job back (a send may repeat)"
+          runbook: "OPERATIONS.md#stuck_pages"
+      - alert: HyperPagerJobsStuck
+        expr: max(hyperdjango_jobs_stuck) > 0
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A queued send has been in flight with no progress (a worker may be lost; its job is retried once the monitor finds it)"
+          runbook: "OPERATIONS.md#stuck_pages"
+
+  - name: hyperpager.liveness
+    rules:
+      - alert: HyperPagerDown
+        expr: up{job="hyperpager"} == 0
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "A HyperPager replica cannot be scraped"
+          runbook: "OPERATIONS.md#alerting-on-hyperpager-itself"
+      # Always firing. Route it to an EXTERNAL dead-man's switch (a heartbeat
+      # service that pages when it STOPS arriving): it proves the whole path
+      # — Prometheus, its rules, Alertmanager — is alive.
+      - alert: HyperPagerWatchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Dead-man's switch for HyperPager's own alerting path"

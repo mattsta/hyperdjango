@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Quote{% endblock %}
+{% block content %}
+<h2>Quote</h2>
+<p class="muted">Declared tokens priced against every offer on sale now that your organization may
+   buy, in your billing currency, cheapest first — the card in force this minute, exactly.</p>
+<form method="GET" action="/portal/quote" class="card grid"
+      hx-get="/portal/quote" hx-target="#quote-lines" hx-swap="innerHTML">
+    <label>Model
+        <select name="model">{% for m in catalog.models %}<option value="{{ m.slug }}"{% if m.slug == asked.model %} selected{% endif %}>{{ m.slug }}</option>{% endfor %}</select>
+    </label>
+    <label>Mode <select name="mode">{% for m in catalog.modes %}<option value="{{ m.code }}"{% if m.code == asked.mode %} selected{% endif %}>{{ m.code }}</option>{% endfor %}</select></label>
+    <label>Tier <select name="tier">{% for t in catalog.tiers %}<option value="{{ t.code }}"{% if t.code == asked.tier %} selected{% endif %}>{{ t.code }}</option>{% endfor %}</select></label>
+    <label>Currency <input name="currency" value="{{ asked.currency }}" maxlength="3"></label>
+    <label>Tokens in <input name="tokens_in" value="{{ asked.tokens_in }}"></label>
+    <label>Tokens out <input name="tokens_out" value="{{ asked.tokens_out }}"></label>
+    <label>&nbsp;<button type="submit" class="btn">Quote</button></label>
+</form>
+<div id="quote-lines">{% include "portal/_quote_lines.html" %}</div>
+{% endblock %}

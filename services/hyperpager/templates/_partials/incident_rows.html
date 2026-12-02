@@ -1,0 +1,14 @@
+{% for incident in rows %}
+<tr data-incident="{{ incident.id }}" tabindex="-1">
+    <td><input type="checkbox" name="incident_ids" value="{{ incident.id }}" aria-label="Select incident {{ incident.id }}"></td>
+    <td><a href="/incidents/{{ incident.id }}">{{ incident.id }}</a></td>
+    <td>{{ incident.title }}</td>
+    <td>{{ incident.service }}</td>
+    <td><span class="pill">{{ incident.urgency }}</span></td>
+    <td><span class="pill state-{{ incident.state }}">{{ incident.state }}</span></td>
+    <td>{{ incident.alert_count }}</td>
+    <td class="muted"><time datetime="{{ incident.triggered_at }}">{{ incident.triggered_at }}</time></td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="muted">No incident matches.</td></tr>
+{% endfor %}

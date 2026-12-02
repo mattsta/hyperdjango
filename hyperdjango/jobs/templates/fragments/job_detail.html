@@ -1,0 +1,64 @@
+{#
+  htmx target #job-detail on /jobs/{id}: the job (AdminAPI.get_job), its
+  history -- transitions and edits of its claim gates -- with who acted (jorb_history.actor_via[:actor_id] --
+  how an operator acted and, when an account is named, its id -- on a
+  cancel, retry, rerun, clear, mark, re-prioritise, re-pin, fork or enqueue; "-" the engine), and -- for an operator --
+  rerun, cancel and mark. The mark swaps this fragment back in; rerun and
+  cancel answer JSON, and the next refresh shows what they did.
+#}
+<div class="card">
+    <div class="stats-grid">
+        <div class="stat-item"><span>State</span><span class="badge {{ job["state"] }}">{{ job["state"] }}</span></div>
+        <div class="stat-item"><span>Job</span><code>{{ job["job_name"] }}</code></div>
+        <div class="stat-item"><span>Queue</span><strong>{{ job["queue"] }}</strong></div>
+        <div class="stat-item"><span>Attempts</span><strong>{{ job["attempts"] | int }} ({{ job["error_count"] | int }} failed)</strong></div>
+{% if job["dag_id"] is not none %}
+        <div class="stat-item"><span>DAG run</span><a href="/dag-runs/{{ job["dag_id"] | int }}">{{ job["dag_id"] | int }}</a>{% if job["dag_node"] %}, node <code>{{ job["dag_node"] }}{% if job["map_index"] is not none %}[{{ job["map_index"] | int }}]{% endif %}</code>{% endif %}</div>
+{% endif %}
+        <div class="stat-item"><span>Created</span><span>{{ (job["created_at"] or "")[:19] }}</span></div>
+        <div class="stat-item"><span>Started</span><span>{{ (job["started_at"] or "-")[:19] }}</span></div>
+        <div class="stat-item"><span>Finished</span><span>{{ (job["finished_at"] or "-")[:19] }}</span></div>
+    </div>
+{% if job["error_message"] %}
+    <p class="hint">Error: <code>{{ job["error_message"] }}</code></p>
+{% endif %}
+{% if job["result_stored"] %}
+    <p class="hint">Result: stored{% for stored in job["result_stored"] %}{% if not loop.first %},{% endif %} in <code>{{ stored["store"] }}</code> at <code>{{ stored["path"] }}</code> ({{ stored["size_bytes"] | int }} bytes, sha256 <code>{{ stored["sha256"][:12] }}</code>){% endfor %} &middot; <a href="/api/jobs/{{ job["id"] | int }}/result">read it</a></p>
+{% elif job["result"] is not none %}
+    <p class="hint">Result: <code>{{ job["result"] | tojson }}</code></p>
+{% endif %}
+{% if can_operate %}
+    <div class="actions" style="margin: 1rem 0 0;">
+        <form class="inline" hx-post="/api/jobs/{{ job["id"] | int }}/rerun" hx-swap="none" hx-confirm="Run this job again (fresh)?">
+            <button class="btn" type="submit">Rerun</button>
+        </form>
+        <form class="inline" hx-post="/api/jobs/{{ job["id"] | int }}/cancel" hx-swap="none" hx-confirm="Cancel this job?">
+            <button class="btn btn-danger" type="submit">Cancel</button>
+        </form>
+        <form class="inline" hx-post="/api/jobs/{{ job["id"] | int }}/mark?format=html" hx-target="#job-detail" hx-swap="innerHTML" hx-confirm="Set this job's outcome by hand?">
+{% for state in markable %}
+            <button class="btn btn-small" type="submit" name="state" value="{{ state }}">Mark {{ state }}</button>
+{% endfor %}
+        </form>
+    </div>
+{% endif %}
+</div>
+
+<h2 style="margin-top: 1.5rem;">History</h2>
+<table>
+    <thead><tr><th>At</th><th>Event</th><th>From</th><th>Attempts</th><th>Worker</th><th>By</th><th>Note</th></tr></thead>
+    <tbody>
+{% for h in history %}
+{% set detail = h["detail"] or {} %}
+        <tr>
+            <td>{{ h["created_at"][:19] }}</td>
+            <td><span class="badge {{ h["event"] }}">{{ h["event"] }}</span></td>
+            <td>{% if "to" in detail %}{{ detail.get("from") }} -&gt; {{ detail.get("to") }}{% else %}{{ detail.get("from") or "-" }}{% endif %}</td>
+            <td>{{ detail.get("attempts", "-") }}</td>
+            <td>{{ (detail.get("worker_host") ~ ":" ~ detail.get("worker_pid")) if detail.get("worker_host") else "-" }}</td>
+            <td>{% if h["actor_via"] %}{{ h["actor_via"] }}{% if h["actor_id"] %}:{{ h["actor_id"] }}{% endif %}{% else %}-{% endif %}</td>
+            <td><small>{{ detail.get("error") or detail.get("reason") or "" }}</small></td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>

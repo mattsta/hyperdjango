@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<h2>Members of {{ org.name }}</h2>
+<p class="muted">
+    {{ active_members }} active on the <strong>{{ plan.name }}</strong> plan
+    ({% if plan.seats %}{{ plan.seats }} seats{% else %}unlimited seats{% endif %}) —
+    {% if seat_available %}a seat is free{% else %}every seat is taken{% endif %}.
+</p>
+
+<div class="card">
+    <table>
+        <tr><th>Member</th><th>Status</th><th>Roles in this organization</th></tr>
+        {% for m in members %}
+        <tr>
+            <td>{{ m.username }}</td>
+            <td><span class="pill">{{ m.state }}</span></td>
+            <td class="muted">{{ m.roles | join(", ") or "—" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<h3>Invite someone</h3>
+<div class="card muted">
+    <p>Invitations are issued by the organization API and carry a one-time token,
+       of which only a hash is stored:</p>
+    <p><code>POST /api/orgs/{{ org.slug }}/invites</code> with
+       <code>{"email": "new@example.test", "roles": ["member"]}</code></p>
+    <p>The invitee accepts with <code>POST /api/invites/accept</code>.</p>
+</div>
+{% endblock %}

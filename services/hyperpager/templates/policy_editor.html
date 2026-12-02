@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% if policy %}{{ policy.name }}{% else %}New policy{% endif %}{% endblock %}
+{% block content %}
+<p class="muted"><a href="/policies">← Escalation policies</a></p>
+<h1>{% if policy %}{{ policy.name }} <span class="pill">version {{ policy.version }}</span>{% else %}New policy{% endif %}</h1>
+
+{% if reach %}
+<h2>Reach over the next {{ reach_days }} days</h2>
+<div class="card" id="reach">
+    {% if reach.reachable %}<p>Every level reaches somebody throughout.</p>{% endif %}
+    <ul>
+        {% for level in reach.levels %}
+        <li><strong>{{ level.label }}</strong>:
+            {% if level.unreachable %}<span class="gap">reaches nobody {{ level.unreachable | join("; ") }}</span>{% else %}reaches somebody throughout{% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form id="policy-form" class="card" data-policy="{% if policy %}{{ policy.id }}{% endif %}" data-csrf="{{ csrf_token }}" data-definition='{{ definition }}' data-max-levels="{{ max_levels }}">
+    <div class="form-group"><label for="p-name">Name</label><input id="p-name" name="name" required></div>
+    <div class="form-group"><label for="p-description">Description</label><input id="p-description" name="description"></div>
+    <div class="form-group"><label for="p-repeat">Rounds repeated before the fallback (0–{{ repeat_max }})</label><input id="p-repeat" name="repeat_count" type="number" min="0" max="{{ repeat_max }}" value="0"></div>
+    <div id="levels"></div>
+    <p><button type="button" class="btn" id="add-level">Add a level</button></p>
+    <div class="form-group"><label for="p-fallback">Fallback — paged once every level and round is exhausted</label>
+        <select id="p-fallback" name="fallback" multiple size="6" required>
+            {% for choice in choices %}<option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}
+        </select></div>
+    <button type="submit" class="btn">Save policy</button>
+    <p id="policy-status" class="muted" role="status" aria-live="polite"></p>
+</form>
+
+<template id="level-template">
+    <fieldset class="card level">
+        <legend>Level</legend>
+        <div class="form-group"><label>Escalate after minutes without an acknowledgement (1–{{ timeout_max }})
+            <input name="timeout_minutes" type="number" min="1" max="{{ timeout_max }}" value="15" required></label></div>
+        <div class="form-group"><label>Page
+            <select name="targets" multiple size="6" required>
+                {% for choice in choices %}<option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}
+            </select></label></div>
+        <button type="button" class="btn" data-remove>Remove this level</button>
+    </fieldset>
+</template>
+<script src="/static/policy.js"></script>
+{% endblock %}

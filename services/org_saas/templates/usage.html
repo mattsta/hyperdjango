@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Usage{% endblock %}
+{% block content %}
+<h2>Usage — {{ org.name }}</h2>
+<p class="muted">
+    Requests recorded this {{ report.period }} period, from {{ report.start }}.
+    Every member's account is parented to the organization's, so the total is one
+    query over the subtree and the split below is the same total, per member.
+</p>
+
+<div class="card">
+    <h3 style="margin-top:0;">Organization total</h3>
+    <p style="font-size:2rem; font-weight:700;" id="org-total">{{ report.usage.requests }}</p>
+    {% if limit %}
+    <p class="muted">Plan <strong>{{ plan.name }}</strong> meters {{ limit }} requests per month.</p>
+    {% endif %}
+</div>
+
+<h3>Per member</h3>
+<div class="card">
+    <table>
+        <tr><th>Member</th><th>Requests</th></tr>
+        {% for m in report.members %}
+        <tr><td>{{ m.username }}</td><td>{{ m.usage.requests }}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not report.members %}<p class="muted">No member usage recorded yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Bids{% endblock %}
+{% block content %}
+<h2>Bids</h2>
+<p class="muted">A resting bid is a standing request that is never sent: the book judges it with the same stages an
+   accept runs, and tells your webhook endpoints (<code>book.own_order</code>) when it crosses. An indicative bid buys
+   nothing; a FIRM bid on a reserved-capacity book buys its seats when it crosses, behind a credit hold of the most it
+   can bill (see <a href="/portal/credit">Credit</a>).</p>
+<div class="card">
+    <table>
+        <tr><th>Bid</th><th>Instrument</th><th>Kind</th><th>State</th><th class="num">Priority</th><th>Crossing</th>
+            <th>Best</th><th class="num">Filled</th><th>Valid until</th><th></th></tr>
+        {% for b in bids %}
+        <tr><td><code>{{ b.id }}</code></td><td class="num">{{ b.instrument }}</td>
+            <td><span class="pill">{{ b.kind }}</span></td>
+            <td><span class="pill">{{ b.state }}</span>{% if b.reason %} <span class="muted">{{ b.reason }}</span>{% endif %}</td>
+            <td class="num">{{ b.priority }}</td><td>{% if b.crossing %}yes{% else %}no{% endif %}</td>
+            <td class="num">{% if b.best %}{{ b.best.price }}{% endif %}</td>
+            <td class="num">{{ b.filled }}{% for r in b.reservations %} <code>{{ r }}</code>{% endfor %}</td>
+            <td class="muted">{{ b.valid_until }}</td>
+            <td>{% if b.state == "open" or b.state == "suspended" %}<form method="POST" action="/portal/bids/{{ b.id }}/cancel" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <button type="submit">Cancel</button>
+            </form>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not bids %}<p class="muted">No bids yet.</p>{% endif %}
+</div>
+<div class="card">
+    <h3>Place a bid</h3>
+    <form method="POST" action="/portal/bids">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Book <select name="instrument">
+            {% for i in instruments %}<option value="{{ i.id }}">{{ i.id }} — {{ i.model }} {{ i.mode }}/{{ i.tier }} {{ i.class }}{% if i.class == "capacity" %} {{ i.term_hours }} h{% endif %} ({{ i.currency }})</option>{% endfor %}
+        </select></label>
+        <label>Kind <select name="kind"><option value="indicative">indicative</option><option value="firm">firm (capacity)</option></select></label>
+        <label>Valid for (hours) <input name="valid_hours" value="24" inputmode="numeric"></label>
+        <label>Amends bid <input name="replaces" placeholder="a resting bid's id (optional)"></label>
+        <fieldset><legend>Capacity</legend>
+            <label>Seats <input name="seats" inputmode="numeric"></label>
+            <label>At least <input name="min_fill" inputmode="numeric"></label>
+            <label>Seat-hour limit <input name="seat_hour_limit" inputmode="decimal"></label>
+        </fieldset>
+        <fieldset><legend>Rate</legend>
+            <label>Tokens in <input name="tokens_in" inputmode="numeric"></label>
+            <label>Max tokens out <input name="max_tokens_out" inputmode="numeric"></label>
+            <label>Cap per million output tokens <input name="out_per_million" inputmode="decimal"></label>
+        </fieldset>
+        <button type="submit">Place</button>
+    </form>
+</div>
+{% endblock %}

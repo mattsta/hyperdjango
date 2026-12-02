@@ -1,0 +1,53 @@
+{
+  "_doc": "Ratcheting allowlist for scripts/check_python_bounds.py. Every entry is a place where a request-derived number or size drives an allocation, a loop, a regex or a query plan with no ceiling the scanner can see and no `# bounded: <why>` justification. `exposure` is computed by a call-graph walk from the entry points declared in that scanner: high = reachable from a request, medium = from configuration, the CLI or the database's catalogue, low = internal only. A HIGH site may NOT be listed here - the gate requires it fixed or justified. Entries only ever come OUT of this file. Every entry must carry a `reason` saying what bounds it in fact; the gate refuses an empty one, because the ratchet guarantees the list only shrinks and guarantees nothing about whether anyone has judged what is on it.",
+  "entries": {
+    "hyperdjango/orgs/cli.py::unbounded_collection::_cmd_set_roles::names = [part.strip() for part in request.roles.split(\",\") if part.strip()]": {
+      "count": 2,
+      "exposure": "medium",
+      "category": "unbounded_collection",
+      "file": "hyperdjango/orgs/cli.py",
+      "function": "_cmd_set_roles",
+      "reason": "The roles come from an operator's own command line, whose length the shell already bounds, and each name is checked against the role table before anything is written."
+    }
+  },
+  "proofs": {
+    "total": 166,
+    "naming_a_constant": 74,
+    "exercised": 43,
+    "unverified": 31
+  },
+  "one_hop": {
+    "_doc": "Unsatisfied sites found only by following a request-derived value one call hop into a parameter. Reported, not yet refused: turning these into a gate failure means each one carrying a bound or a `# bounded:` proof first. The number shrinks; it never silently goes away.",
+    "unsatisfied": 82,
+    "by_file": {
+      "hyperdjango/admin/__init__.py": 14,
+      "hyperdjango/rest.py": 7,
+      "hyperdjango/admin/utils.py": 6,
+      "hyperdjango/orgs/admin.py": 6,
+      "hyperdjango/standalone_middleware.py": 6,
+      "hyperdjango/cache_adapters.py": 3,
+      "hyperdjango/idempotency/__init__.py": 3,
+      "hyperdjango/orgs/service.py": 3,
+      "hyperdjango/serializers.py": 3,
+      "hyperdjango/app.py": 2,
+      "hyperdjango/auth/permissions.py": 2,
+      "hyperdjango/cachecontrol.py": 2,
+      "hyperdjango/client_ip.py": 2,
+      "hyperdjango/conf.py": 2,
+      "hyperdjango/i18n.py": 2,
+      "hyperdjango/logging/_logger.py": 2,
+      "hyperdjango/messaging.py": 2,
+      "hyperdjango/ratelimit.py": 2,
+      "hyperdjango/response.py": 2,
+      "hyperdjango/staticfiles.py": 2,
+      "hyperdjango/telemetry/w3c.py": 2,
+      "hyperdjango/auth/oauth2.py": 1,
+      "hyperdjango/auth/sessions.py": 1,
+      "hyperdjango/keybuilder.py": 1,
+      "hyperdjango/native/_crypto.py": 1,
+      "hyperdjango/orgs/metering.py": 1,
+      "hyperdjango/orgs/resolver.py": 1,
+      "hyperdjango/query.py": 1
+    }
+  }
+}

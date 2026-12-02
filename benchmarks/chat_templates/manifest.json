@@ -1,0 +1,30 @@
+[
+  {
+    "model": "Qwen/Qwen3.8-Flash-Next",
+    "filename": "Qwen_Qwen3.8-Flash-Next.jinja",
+    "source": "chat_template.jinja",
+    "bytes": 8952,
+    "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+  },
+  {
+    "model": "zai-org/GLM-5.3-Flash",
+    "filename": "zai-org_GLM-5.3-Flash.jinja",
+    "source": "chat_template.jinja",
+    "bytes": 10644,
+    "sha256": "34d5ee66b12fa6446cdae131c352b8f68cd85369e0e6fda115583805fada3891"
+  },
+  {
+    "model": "tencent/Hy4-preview",
+    "filename": "tencent_Hy4-preview.jinja",
+    "source": "chat_template.jinja",
+    "bytes": 14674,
+    "sha256": "8a9925228e1c72edc6806b985ba06a4df2cc4ff803b4710a6d6e25d0ac03fae2"
+  },
+  {
+    "model": "ornith-ai/Ornith-1.5-35B-A3B",
+    "filename": "ornith-ai_Ornith-1.5-35B-A3B.jinja",
+    "source": "chat_template.jinja",
+    "bytes": 7536,
+    "sha256": "182e77dd83bd8e9ca818b240b82e28f243762cd5dda32e6eef327df7b1cd107e"
+  }
+]

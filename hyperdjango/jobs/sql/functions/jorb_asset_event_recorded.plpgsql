@@ -1,0 +1,69 @@
+DECLARE
+    materialized boolean := NEW.kind = 'materialization';
+BEGIN
+    -- The (asset, partition)'s latest row points at the event just recorded:
+    -- its newest event of either kind, and -- for a materialization -- its
+    -- newest materialization, its versions and its check status. One row per
+    -- (asset, partition), so its upsert names the partial unique index that
+    -- holds the row: an unpartitioned asset's (partition NULL) is its own.
+    -- Two recordings committing out of id order never move the row backwards:
+    -- each field is taken from the newer event only.
+    IF NEW.asset_partition IS NULL THEN
+        INSERT INTO jorb_asset_latest AS l (
+            asset_key, asset_partition, last_event_id, last_materialization_id,
+            last_materialized_at, materializations, data_version, code_version,
+            check_status, created_at, updated_at)
+        VALUES (
+            NEW.asset_key, NULL, NEW.id,
+            CASE WHEN materialized THEN NEW.id END,
+            CASE WHEN materialized THEN NEW.created_at END,
+            CASE WHEN materialized THEN 1 ELSE 0 END,
+            NEW.data_version,
+            CASE WHEN materialized THEN NEW.code_version END,
+            CASE WHEN materialized THEN NEW.check_status ELSE 'none' END,
+            now(), now())
+        ON CONFLICT (asset_key) WHERE asset_partition IS NULL DO UPDATE
+           SET last_event_id = GREATEST(l.last_event_id, NEW.id),
+               data_version = CASE WHEN NEW.id > l.last_event_id
+                                   THEN NEW.data_version ELSE l.data_version END,
+               materializations = l.materializations + CASE WHEN materialized THEN 1 ELSE 0 END,
+               last_materialization_id = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                              THEN NEW.id ELSE l.last_materialization_id END,
+               last_materialized_at = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                           THEN NEW.created_at ELSE l.last_materialized_at END,
+               code_version = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                   THEN NEW.code_version ELSE l.code_version END,
+               check_status = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                   THEN NEW.check_status ELSE l.check_status END,
+               updated_at = now();
+    ELSE
+        INSERT INTO jorb_asset_latest AS l (
+            asset_key, asset_partition, last_event_id, last_materialization_id,
+            last_materialized_at, materializations, data_version, code_version,
+            check_status, created_at, updated_at)
+        VALUES (
+            NEW.asset_key, NEW.asset_partition, NEW.id,
+            CASE WHEN materialized THEN NEW.id END,
+            CASE WHEN materialized THEN NEW.created_at END,
+            CASE WHEN materialized THEN 1 ELSE 0 END,
+            NEW.data_version,
+            CASE WHEN materialized THEN NEW.code_version END,
+            CASE WHEN materialized THEN NEW.check_status ELSE 'none' END,
+            now(), now())
+        ON CONFLICT (asset_key, asset_partition) WHERE asset_partition IS NOT NULL DO UPDATE
+           SET last_event_id = GREATEST(l.last_event_id, NEW.id),
+               data_version = CASE WHEN NEW.id > l.last_event_id
+                                   THEN NEW.data_version ELSE l.data_version END,
+               materializations = l.materializations + CASE WHEN materialized THEN 1 ELSE 0 END,
+               last_materialization_id = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                              THEN NEW.id ELSE l.last_materialization_id END,
+               last_materialized_at = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                           THEN NEW.created_at ELSE l.last_materialized_at END,
+               code_version = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                   THEN NEW.code_version ELSE l.code_version END,
+               check_status = CASE WHEN materialized AND NEW.id > COALESCE(l.last_materialization_id, 0)
+                                   THEN NEW.check_status ELSE l.check_status END,
+               updated_at = now();
+    END IF;
+    RETURN NULL;
+END;

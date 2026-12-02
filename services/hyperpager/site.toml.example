@@ -1,0 +1,65 @@
+# HyperPager site configuration
+# Copy to site.toml and edit. Every value is optional; the defaults are what a
+# fresh checkout runs as. Environment variables override this file:
+#   HYPERPAGER_NAME="Acme On-call" HYPERPAGER_RATE_LIMIT_TEAM=120000
+# Every key, its unit and range: README.md "Configuration". A value may read
+# an environment variable: manager_token = "${PAGER_HUB_TOKEN}".
+
+name = "HyperPager"
+tagline = "On-call, incidents and escalation"
+footer_text = "Powered by HyperDjango"
+font_family = "Inter, system-ui, sans-serif"
+base_font_size = "15px"
+
+# Requests per window granted by each plan's rate tier.
+rate_limit_window_seconds = 60
+rate_limit_free = 1200
+rate_limit_team = 60000
+
+# Events one service may send per minute before ingest answers 429, and the
+# most events one open alert stores (past it its settled events are
+# compacted; 64 to 1048576). The bound holds while alert_history_max exceeds
+# 10 x ingest_ceiling_per_minute + 6 — the events one key can hold unsettled
+# at the ceiling (hyper doctor's pager/alert_history checks it).
+ingest_ceiling_per_minute = 6000
+alert_history_max = 65536
+
+# The address people reach this deployment at: with it, a page's messages
+# carry acknowledge / resolve links and chat posts their buttons.
+# public_url = "https://pager.example.com"
+
+# Automated moves that may lead to an event before it ends a loop (1 to 16).
+origin_hops_max = 3
+
+# A HyperManager hub to announce every transition to (empty: none), and the
+# token of an identity with a publish grant on pager/ (a secret: prefer the
+# HYPERPAGER_MANAGER_TOKEN environment variable or a ${VAR} reference).
+# manager_url = "https://hub.internal"
+# manager_token = "${PAGER_HUB_TOKEN}"
+
+# I10: intake to first page enqueued within this many ms (1 to 60000) for
+# this share of paging intakes, per mille (1 to 999); the doctor passes no
+# verdict on fewer intakes an hour than i10_min_sample (1 to 10000).
+i10_budget_ms = 100
+i10_objective_per_mille = 990
+i10_min_sample = 20
+
+# Live dashboard streams (/incidents/events): each holds a worker thread while
+# open. Per person per replica; workers a replica never gives to streams;
+# seconds between an open stream's session and membership re-checks.
+dashboard_streams_per_person = 4
+dashboard_stream_worker_reserve = 8
+dashboard_reauthorize_seconds = 30
+
+[theme]
+primary = "#0f766e"
+primary_dark = "#115e59"
+background = "#f5f7f8"
+surface = "#ffffff"
+text = "#0f172a"
+text_secondary = "#64748b"
+border = "#e2e8f0"
+success = "#15803d"
+warning = "#b45309"
+danger = "#b91c1c"
+link = "#0f766e"

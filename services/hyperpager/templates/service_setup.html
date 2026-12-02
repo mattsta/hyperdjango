@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} — integrations{% endblock %}
+{% block content %}
+<p class="muted"><a href="/services">← Services</a></p>
+<h1>{{ service.name }}</h1>
+<div id="setup" data-service="{{ service.id }}" data-csrf="{{ csrf_token }}">
+
+<h2>Where to send events</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">URL</th><th scope="col">For</th><th scope="col"><span class="muted">Copy</span></th></tr></thead>
+        <tbody>
+        {% for source in sources %}
+        <tr><td><code>{{ source.url }}</code></td><td class="muted">{{ source.what }}</td><td><button type="button" class="btn" data-copy="{{ source.url }}">Copy</button></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Integration keys</h2>
+<div class="card">
+    <form id="mint" class="form-group">
+        <label for="key-name">A new key, named</label>
+        <input id="key-name" name="name" maxlength="100" required>
+        <button type="submit" class="btn">Create key</button>
+    </form>
+    <p id="minted" class="card" hidden>The new key — copy it now, it is not shown again: <code id="minted-key"></code> <button type="button" class="btn" id="copy-minted">Copy</button></p>
+    <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Key</th><th scope="col">State</th><th scope="col">Last received</th><th scope="col">Last refused</th></tr></thead>
+        <tbody>
+        {% for key in keys %}
+        <tr>
+            <td>{{ key.name }}</td>
+            <td><code>{{ key.key_prefix }}…</code></td>
+            <td>{% if key.is_active %}<span class="pill">active</span>{% else %}<span class="pill">revoked</span>{% endif %}</td>
+            <td>{% if key.last_used_at %}<time datetime="{{ key.last_used_at }}">{{ key.last_used_at }}</time>{% else %}<span class="pill">never — not verified yet</span>{% endif %}</td>
+            <td>{% if key.last_refused_at %}<span class="gap">{{ key.last_refused_at }}: {{ key.last_refusal }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">No key yet: create one, then point a source at a URL above.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>Test</h2>
+<div class="card">
+    <p class="muted">Records a real trigger for this service: it opens an incident and pages by the service's policy.</p>
+    <button type="button" class="btn" id="test-event">Send a test event</button>
+    <p id="setup-status" class="muted" role="status" aria-live="polite"></p>
+</div>
+
+<h2>Last received</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Received</th><th scope="col">Action</th><th scope="col">Summary</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+        {% for event in events %}
+        <tr><td class="muted"><time datetime="{{ event.received_at }}">{{ event.received_at }}</time></td><td><span class="pill">{{ event.action }}</span></td><td>{{ event.summary }}</td><td>{{ event.source }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">Nothing received yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+</div>
+<script src="/static/service.js"></script>
+{% endblock %}

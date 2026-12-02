@@ -1,0 +1,87 @@
+DECLARE
+    run          jorb_dag%ROWTYPE;
+    child        RECORD;
+    outer_guard  TEXT;
+    touched      INTEGER := 0;
+    moved        INTEGER;
+BEGIN
+    -- The run row first, as every settling of the run takes it.
+    SELECT * INTO run FROM jorb_dag WHERE id = p_dag_id FOR NO KEY UPDATE;
+    IF NOT FOUND THEN
+        RETURN 0;
+    END IF;
+    IF run.timed_out_at IS NULL THEN
+        -- Only a run still going is timed out: one that reached its outcome
+        -- first kept its deadline. (A queued run is timed out only as the
+        -- child of one that is: its own deadline counts from its start.)
+        IF run.state NOT IN ('queued', 'running') THEN
+            RETURN 0;
+        END IF;
+        UPDATE jorb_dag
+           SET timed_out_at = now(), updated_at = now()
+         WHERE id = p_dag_id;
+    END IF;
+
+    -- The jobs this call moves do not each settle the run again: this call
+    -- settles it once, at the end (jorb_complete_dag reads the mark).
+    outer_guard := current_setting('jorb.settling_dag', true);
+    PERFORM set_config('jorb.settling_dag', p_dag_id::text, true);
+
+    -- Its child runs go with it.
+    FOR child IN
+        SELECT id FROM jorb_dag
+         WHERE parent_dag_id = p_dag_id AND state IN ('queued', 'running')
+         ORDER BY id
+    LOOP
+        touched := touched + jorb_time_out_dag_run(child.id);
+    END LOOP;
+
+    -- Queued and waiting jobs: cancelled. Rows another transaction holds are
+    -- skipped, never waited on (a worker finishing a job holds its row and
+    -- then reaches for this run's, which this call holds): the monitor's
+    -- sweep_timed_out_runs finishes what was skipped.
+    UPDATE jorb j
+       SET state = 'cancelled',
+           run_epoch = run_epoch + 1,
+           error_message = CASE
+               WHEN run.run_timeout_seconds IS NULL THEN format(
+                   'cancelled: DAG run %s timed out with its parent run %s',
+                   p_dag_id, run.parent_dag_id)
+               ELSE format(
+                   'cancelled: DAG run %s passed its run timeout of %s seconds',
+                   p_dag_id, run.run_timeout_seconds)
+           END,
+           upstream_failed = FALSE,
+           wake_on = NULL,
+           wake_target = NULL,
+           wake_key = NULL,
+           wake_at = NULL,
+           finished_at = now(),
+           updated_at = now()
+     WHERE j.id IN (
+               SELECT id FROM jorb
+                WHERE dag_id = p_dag_id AND state IN ('queued', 'waiting')
+                  FOR UPDATE SKIP LOCKED);
+    GET DIAGNOSTICS moved = ROW_COUNT;
+    touched := touched + moved;
+
+    -- Claimed and running jobs: asked to cancel, as an operator's cancel
+    -- asks (the executing worker hears jorb_cancel and records 'cancelled').
+    UPDATE jorb j
+       SET cancel_requested = TRUE,
+           updated_at = now()
+     WHERE j.id IN (
+               SELECT id FROM jorb
+                WHERE dag_id = p_dag_id
+                  AND state IN ('claimed', 'running')
+                  AND NOT cancel_requested
+                  FOR UPDATE SKIP LOCKED);
+    GET DIAGNOSTICS moved = ROW_COUNT;
+    touched := touched + moved;
+
+    -- Settled once: a timed-out run's outcome is FAILED.
+    PERFORM jorb_release_dag(p_dag_id);
+
+    PERFORM set_config('jorb.settling_dag', COALESCE(outer_guard, ''), true);
+    RETURN touched;
+END;

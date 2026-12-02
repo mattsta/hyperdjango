@@ -1,0 +1,133 @@
+name: Run test suite
+description: >
+  Provision PostgreSQL, gate on environment diagnostics, and run the full
+  hyperdjango test suite against whatever native build the toolchain already
+  installed. Factored out so every rung of the progressive ladder (ReleaseSafe
+  gate, ReleaseFast production, and any deeper instrumented tier) runs the
+  IDENTICAL suite and only the build mode differs — no per-tier drift.
+
+inputs:
+  artifact-suffix:
+    description: Suffix for the failure-log artifact name (keep unique per job)
+    required: true
+  stage:
+    description: >
+      'suite' (default) runs every file but the exclusive lane; 'exclusive'
+      runs only the exclusive lane (files that measure the machine, one at a
+      time with the whole host). CI runs the two as separate jobs side by
+      side, so the lane no longer runs serially in front of the suite.
+    required: false
+    default: suite
+  shard:
+    description: >
+      'K/N' runs part K of N of the stage's files (hyper-test --shard=K/N:
+      deterministic, disjoint, balanced by each file's time budget), so CI
+      runs one stage across N runners; '' (default) runs the whole stage.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: PostgreSQL 18 + pgvector
+      uses: ./.github/actions/setup-postgres
+
+    # Enable every extension declared in hyperdjango.db_extensions.REGISTRY in
+    # hyperdjango_test (the database the doctor gate diagnoses). NOT template1:
+    # the runner makes its databases from template0 (testkit/dbslots.py) and
+    # every test that needs an extension creates it -- what a developer's host
+    # has. Single source of truth: a feature needing a new extension updates
+    # db_extensions.py and CI picks it up with no workflow change.
+    - name: Ensure required PostgreSQL extensions
+      shell: bash
+      run: |
+        DATABASE_URL=postgres://postgres@localhost:5432/hyperdjango_test \
+          uv run hyper db extensions ensure
+
+    # `hyper doctor --ci` hard-fails on ANY non-PASS security check (by design).
+    # Give the gate the production-shaped config a real deployment would have.
+    # CI-only throwaway values; the secrets guard nothing here (checks require
+    # >= 32 chars). Scoped to THIS step — never exported job-wide, so it can't
+    # leak into the test subprocesses (the runner controls their DB env).
+    - name: Doctor gate (environment diagnostics)
+      shell: bash
+      env:
+        # Explicit DB selection, step-scoped: job-level PGDATABASE is banned
+        # (check_ci_env_contract) because it leaks into test subprocesses;
+        # doctor still needs to know which database to diagnose.
+        DATABASE_URL: postgres://postgres@localhost:5432/hyperdjango_test
+        HYPER_SECRET_KEY: ci-only-secret-key-0123456789abcdef0123456789
+        HYPER_CSRF_SECRET: ci-only-csrf-secret-0123456789abcdef01234567
+        HYPER_SESSION_SECRET: ci-only-session-secret-0123456789abcdef012
+        HYPER_ADMIN_SECRET: ci-only-admin-secret-0123456789abcdef0123456
+        HYPER_SESSION_COOKIE_SECURE: "1"
+        HYPER_ALLOWED_HOSTS: localhost,127.0.0.1
+      run: uv run hyper doctor --ci
+
+    # What the suite exercises on a developer's host and a runner image lacks:
+    # wrk (scripts/test_wrk_lua_script.py runs it on the harness's generated
+    # Lua), and attaching to a process this user started (Yama's default
+    # ptrace_scope=1 refuses a non-child; scripts/test_tachyon_attach.py).
+    - name: Test host tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "$(uname -s)" in
+          Linux)
+            sudo apt-get install -y -qq wrk
+            if [ -e /proc/sys/kernel/yama/ptrace_scope ]; then
+              sudo sysctl -q -w kernel.yama.ptrace_scope=0
+            fi ;;
+          Darwin) brew list wrk >/dev/null 2>&1 || brew install wrk ;;
+        esac
+
+    # The runner runs these files too (pytest:standalone:*); this whole-
+    # directory pass stays, once per stage -- on the first part when sharded.
+    - name: Run standalone tests
+      if: inputs.stage != 'exclusive' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
+      shell: bash
+      run: uv run pytest tests/test_standalone/ --override-ini="DJANGO_SETTINGS_MODULE=" -p no:django -v -x
+
+    - name: Run full test suite
+      shell: bash
+      env:
+        HYPER_TEST_PARALLEL: "1"
+        # CI preset: 6 pure / 3 db / 2 e2e concurrent test procs (the
+        # HYPER_TEST_PROFILE=ci preset in test_runner.py; vs dev defaults of
+        # 50/20/13) so connection bursts stay under the kernel accept queue.
+        # Deliberately NO HYPER_POOL_SIZE / HYPER_THREAD_POOL_SIZE
+        # — those are deployment-tuning overrides a developer's shell does not
+        # set, and injecting them makes default-pool-size unit tests fail.
+        HYPER_TEST_PROFILE: "ci"
+        # The load hold as a brake on overload only. At the shared-machine
+        # default (3 runnable per core) it sat exactly at the load the ci
+        # lanes produce (11.8 against 12 on 4 cores) and idled lanes: 642
+        # files held for 10,295 s in one run. Off entirely (0), the run
+        # thrashed: an e2e file's marketplace server took over 60 s to boot
+        # on a 4-core runner where it takes seconds alone. At 6 per core it
+        # holds only past twice what the lanes produce.
+        HYPER_TEST_MAX_LOAD_PER_CORE: "6"
+        # The run budget (live resident total of every file in flight) as a
+        # share of the host: a shared machine keeps a quarter; a runner
+        # dedicated to the run gives it three quarters (PostgreSQL has the
+        # rest). At a quarter, 4 GB on a 16 GB runner, the run stopped an e2e
+        # file at 808 MB once the load holds no longer throttled it.
+        HYPER_TEST_MAX_TOTAL_RSS_SHARE: "0.75"
+        # Every file's time budget, scaled: budgets are measured on a
+        # developer machine, and a loaded 4-core runner is several times
+        # slower (a 37 s property test passed the 180 s default there).
+        HYPER_TEST_TIMEOUT_SCALE: "4"
+      # --fail-fast: the first failed file ends the run (nothing more starts,
+      # what is running is stopped), so a defect is reported in minutes, not
+      # at the end of the ~90 minute suite. A clean run is unaffected.
+      run: >-
+        uv run hyper-test --fail-fast --no-log
+        ${{ inputs.stage == 'exclusive' && '--only-exclusive' || '--skip-exclusive' }}
+        ${{ inputs.shard != '' && format('--shard={0}', inputs.shard) || '' }}
+
+    - name: Upload test logs on failure
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-logs-${{ inputs.artifact-suffix }}
+        path: logs/test_runs/

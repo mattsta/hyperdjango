@@ -1,0 +1,373 @@
+DECLARE
+    run          jorb_dag%ROWTYPE;
+    candidate    RECORD;
+    node         RECORD;
+    target       jorb%ROWTYPE;
+    source       RECORD;
+    outer_guard  TEXT;
+    room         BIGINT;
+    released     INTEGER := 0;
+    acted        INTEGER;
+    width        INTEGER;
+    refusal      TEXT;
+    unfinished   BIGINT;
+    dead         BIGINT;
+    cancelled    BIGINT;
+    outcome      TEXT;
+    callback     TEXT;
+    callback_job BIGINT;
+BEGIN
+    -- The run row first, as every settling of the run takes it: two
+    -- settlings of one run serialise, and the second sees what the first did.
+    SELECT * INTO run FROM jorb_dag WHERE id = p_dag_id FOR NO KEY UPDATE;
+    IF NOT FOUND THEN
+        RETURN 0;
+    END IF;
+
+    -- This call settles the run: the transitions it makes below do not settle
+    -- it again through jorb_complete_dag (which reads this). The caller's own
+    -- value is put back at the end, so a settling of another run nested in
+    -- this one (a child run's outcome, an admission) leaves this one marked.
+    outer_guard := current_setting('jorb.settling_dag', true);
+    PERFORM set_config('jorb.settling_dag', p_dag_id::text, true);
+
+    -- A run not admitted yet (its DAG at max_active_runs) holds every job, and
+    -- so does a run that timed out (jorb_time_out_dag_run): nothing of it is
+    -- released again.
+    IF run.state <> 'queued' AND run.timed_out_at IS NULL THEN
+        -- The nodes no worker runs: each pass acts on every node whose verdict
+        -- asks for it, and a pass that acted may have changed what the nodes
+        -- after them see, so it runs again until one acts on nothing. Rows
+        -- another transaction holds are skipped (whoever holds one is moving
+        -- it, and its commit settles the run again); the monitor's sweep
+        -- covers a settling that skipped one.
+        LOOP
+            acted := 0;
+            FOR candidate IN
+                SELECT v.id
+                  FROM jorb_dag_node_verdict v
+                 WHERE v.dag_id = p_dag_id
+                   AND (v.verdict IN ('skip', 'skip_downstream', 'collect', 'expand',
+                                      'child_finished', 'child_failed',
+                                      'child_cancelled')
+                        OR (v.verdict = 'blocked' AND NOT v.upstream_failed)
+                        OR (v.verdict IN ('pending', 'parked') AND v.upstream_failed))
+                 ORDER BY v.id
+            LOOP
+                SELECT * INTO target
+                  FROM jorb
+                 WHERE id = candidate.id AND state = 'waiting'
+                   FOR UPDATE SKIP LOCKED;
+                CONTINUE WHEN NOT FOUND;
+                -- Judged again now, with the row held: a node acted on earlier
+                -- in this pass may be one of its upstreams.
+                SELECT v.* INTO node
+                  FROM jorb_dag_node_verdict v
+                 WHERE v.id = candidate.id;
+                CONTINUE WHEN NOT FOUND;
+                CONTINUE WHEN NOT (
+                    node.verdict IN ('skip', 'skip_downstream', 'collect', 'expand',
+                                     'child_finished', 'child_failed', 'child_cancelled')
+                    OR (node.verdict = 'blocked' AND NOT node.upstream_failed)
+                    OR (node.verdict IN ('pending', 'parked') AND node.upstream_failed));
+                acted := acted + 1;
+
+                IF node.verdict IN ('skip', 'skip_downstream') THEN
+                    UPDATE jorb
+                       SET state = 'skipped',
+                           skips_downstream = (node.verdict = 'skip_downstream'),
+                           upstream_failed = FALSE,
+                           run_epoch = run_epoch + 1,
+                           finished_at = now(),
+                           updated_at = now()
+                     WHERE id = node.id;
+
+                ELSIF node.verdict IN ('blocked', 'pending', 'parked') THEN
+                    UPDATE jorb
+                       SET upstream_failed = (node.verdict = 'blocked'),
+                           updated_at = now()
+                     WHERE id = node.id;
+
+                ELSIF node.verdict = 'collect' THEN
+                    -- Every child finished: the mapped node finishes with
+                    -- their results, in the order of the list it mapped.
+                    UPDATE jorb
+                       SET state = 'finished',
+                           updated_at = now(),
+                           result = (
+                               SELECT COALESCE(
+                                          jsonb_agg(c.result ORDER BY c.map_index),
+                                          '[]'::jsonb)
+                                 FROM jorb_dependency d
+                                 JOIN jorb c ON c.id = d.depends_on
+                                WHERE d.job_id = node.id
+                                  AND c.map_index IS NOT NULL),
+                           upstream_failed = FALSE,
+                           run_epoch = run_epoch + 1,
+                           finished_at = now()
+                     WHERE id = node.id;
+
+                ELSIF node.verdict = 'expand' THEN
+                    refusal := NULL;
+                    width := 0;
+                    -- The upstream the mapped node expands over, by its edge.
+                    SELECT u.state, u.result INTO source
+                      FROM jorb_dependency d
+                      JOIN jorb u ON u.id = d.depends_on
+                     WHERE d.job_id = node.id
+                       AND u.map_index IS NULL
+                       AND u.dag_node = target.map_source;
+                    IF NOT FOUND THEN
+                        refusal := format(
+                            'mapped node %s expands %s over node %s, which is not '
+                            'one of its upstreams', target.dag_node, target.map_over,
+                            target.map_source);
+                    ELSIF source.state <> 'finished' THEN
+                        refusal := format(
+                            'mapped node %s expands %s over node %s, which is %s, '
+                            'not finished', target.dag_node, target.map_over,
+                            target.map_source, source.state);
+                    -- json-field: the upstream's result is the list being mapped, the payload itself
+                    ELSIF jsonb_typeof(source.result) IS DISTINCT FROM 'array' THEN
+                        refusal := format(
+                            'mapped node %s expands %s over node %s, whose result '
+                            'is %s, not a list', target.dag_node, target.map_over,
+                            target.map_source,
+                            -- json-field: names the payload's kind in the refusal
+                            COALESCE(jsonb_typeof(source.result), 'null'));
+                    ELSE
+                        -- json-field: the length of the list being mapped is the fan-out
+                        width := jsonb_array_length(source.result);
+                        IF run.max_map_length IS NULL OR width > run.max_map_length THEN
+                            refusal := format(
+                                'mapped node %s expands %s over %s elements of node '
+                                '%s, above this run''s max_map_length %s '
+                                '(JOB_ENGINE_MAX_MAP_LENGTH)', target.dag_node,
+                                target.map_over, width,
+                                target.map_source,
+                                COALESCE(run.max_map_length::text, 'none'));
+                        END IF;
+                    END IF;
+
+                    IF refusal IS NOT NULL THEN
+                        UPDATE jorb
+                           SET state = 'dead_lettered',
+                               error_message = refusal,
+                               error_backtrace = NULL,
+                               error_count = error_count + 1,
+                               upstream_failed = FALSE,
+                               run_epoch = run_epoch + 1,
+                               finished_at = now(),
+                               updated_at = now()
+                         WHERE id = node.id;
+                    ELSIF width = 0 THEN
+                        UPDATE jorb
+                           SET state = 'finished',
+                               result = '[]'::jsonb,
+                               map_count = 0,
+                               upstream_failed = FALSE,
+                               run_epoch = run_epoch + 1,
+                               finished_at = now(),
+                               updated_at = now()
+                         WHERE id = node.id;
+                    ELSE
+                        -- One child per element, each the mapped node's job
+                        -- with the element in place of the mapped argument,
+                        -- and each an upstream edge of the mapped node.
+                        WITH children AS (
+                            INSERT INTO jorb (
+                                queue, capability, app_version, priority, state,
+                                job_name, kwargs, admin_data, uid, lane, owner,
+                                tenant_kind, tenant_id, tenant_hierarchy, tenant_slug,
+                                trace, save_result, retry_strategy, max_attempts,
+                                retry_delay_seconds, max_retry_delay_seconds,
+                                retry_backoff, timeout_seconds, on_timeout,
+                                dag_id, dag_node, map_index, run_at)
+                            SELECT t.queue, t.capability, t.app_version, t.priority,
+                                   'waiting', t.job_name,
+                                   -- json-field: a child's arguments, the payload its task receives
+                                   jsonb_set(t.kwargs, ARRAY[t.map_over], element.value),
+                                   t.admin_data, t.uid, t.lane, t.owner,
+                                   t.tenant_kind, t.tenant_id, t.tenant_hierarchy,
+                                   t.tenant_slug, t.trace, t.save_result,
+                                   t.retry_strategy, t.max_attempts,
+                                   t.retry_delay_seconds, t.max_retry_delay_seconds,
+                                   t.retry_backoff, t.timeout_seconds, t.on_timeout,
+                                   t.dag_id, t.dag_node,
+                                   (element.position - 1)::integer, now()
+                              FROM jorb t
+                             -- json-field: one child per element of the list being mapped
+                             CROSS JOIN jsonb_array_elements(source.result)
+                                   WITH ORDINALITY AS element(value, position)
+                             WHERE t.id = node.id
+                            RETURNING id
+                        )
+                        INSERT INTO jorb_dependency (job_id, depends_on)
+                        SELECT node.id, children.id FROM children;
+                        UPDATE jorb
+                           SET map_count = width,
+                               upstream_failed = FALSE,
+                               updated_at = now()
+                         WHERE id = node.id;
+                    END IF;
+
+                ELSIF node.verdict = 'child_finished' THEN
+                    UPDATE jorb
+                       SET state = 'finished',
+                           result = jsonb_build_object(
+                               'dag_run_id', node.child_run_id, 'state', 'finished'),
+                           upstream_failed = FALSE,
+                           run_epoch = run_epoch + 1,
+                           finished_at = now(),
+                           updated_at = now()
+                     WHERE id = node.id;
+
+                ELSIF node.verdict = 'child_failed' THEN
+                    UPDATE jorb
+                       SET state = 'dead_lettered',
+                           error_message = format(
+                               'child DAG run %s failed (retry its dead-lettered '
+                               'job to revive it and this node)', node.child_run_id),
+                           error_backtrace = NULL,
+                           error_count = error_count + 1,
+                           upstream_failed = FALSE,
+                           run_epoch = run_epoch + 1,
+                           finished_at = now(),
+                           updated_at = now()
+                     WHERE id = node.id;
+
+                ELSIF node.verdict = 'child_cancelled' THEN
+                    UPDATE jorb
+                       SET state = 'cancelled',
+                           upstream_failed = FALSE,
+                           run_epoch = run_epoch + 1,
+                           finished_at = now(),
+                           updated_at = now()
+                     WHERE id = node.id;
+                END IF;
+            END LOOP;
+            EXIT WHEN acted = 0;
+        END LOOP;
+
+        -- max_active_jobs counts the run's jobs a worker may take or holds:
+        -- queued (claimable, retry-waiting, durably asleep), claimed, running.
+        -- NULL room is LIMIT NULL: every ready job.
+        room := NULL;
+        IF run.max_active_jobs IS NOT NULL THEN
+            SELECT run.max_active_jobs - count(*) INTO room
+              FROM jorb j
+             WHERE j.dag_id = p_dag_id
+               AND j.state IN ('queued', 'claimed', 'running');
+        END IF;
+
+        -- The ready nodes, most urgent first, then oldest, as a worker would
+        -- claim them.
+        IF room IS NULL OR room > 0 THEN
+            WITH ready AS (
+                SELECT w.id
+                  FROM jorb w
+                 WHERE w.id IN (
+                           SELECT v.id
+                             FROM jorb_dag_node_verdict v
+                            WHERE v.dag_id = p_dag_id AND v.verdict = 'ready')
+                   AND w.state = 'waiting'
+                 ORDER BY w.priority, w.id
+                 LIMIT room
+                   FOR UPDATE SKIP LOCKED
+            )
+            UPDATE jorb j
+               SET state = 'queued',
+                   upstream_failed = FALSE,
+                   updated_at = now()
+              FROM ready
+             WHERE j.id = ready.id;
+            GET DIAGNOSTICS released = ROW_COUNT;
+        END IF;
+    END IF;
+
+    -- The run's outcome, from its jobs as they are now: a dead letter fails it
+    -- (its downstream stays parked until the job is retried), a cancel cancels
+    -- it, every job finished or skipped finishes it. Otherwise it is running
+    -- -- or still queued, when it has not been admitted yet. A failed or
+    -- cancelled run whose job is retried has no dead letter or cancel left and
+    -- is running again.
+    SELECT count(*) FILTER (WHERE j.state NOT IN ('finished', 'skipped')),
+           count(*) FILTER (WHERE j.state = 'dead_lettered'),
+           count(*) FILTER (WHERE j.state = 'cancelled')
+      INTO unfinished, dead, cancelled
+      FROM jorb j
+     WHERE j.dag_id = p_dag_id;
+
+    -- A run past its run timeout is FAILED, whatever its jobs did after.
+    IF run.timed_out_at IS NOT NULL OR dead > 0 THEN
+        outcome := 'failed';
+    ELSIF cancelled > 0 THEN
+        outcome := 'cancelled';
+    ELSIF unfinished = 0 THEN
+        outcome := 'finished';
+    ELSIF run.state = 'queued' THEN
+        outcome := 'queued';
+    ELSE
+        outcome := 'running';
+    END IF;
+
+    IF outcome IS DISTINCT FROM run.state THEN
+        -- The run's callback for this outcome (on_finished / on_failed), as a
+        -- job written in THIS transaction -- the one that stores the outcome --
+        -- and only the first time the run reaches it: the run row is locked,
+        -- and its *_job_id column is the latch, so a failed run retried and
+        -- failing again calls nobody twice. On the DAG's queue, in the tenant
+        -- and under the trace of the run's first job.
+        IF outcome = 'finished' AND run.on_finished IS NOT NULL
+           AND run.on_finished_job_id IS NULL THEN
+            callback := run.on_finished;
+        ELSIF outcome = 'failed' AND run.on_failed IS NOT NULL
+              AND run.on_failed_job_id IS NULL THEN
+            callback := run.on_failed;
+        END IF;
+        IF callback IS NOT NULL THEN
+            INSERT INTO jorb (
+                queue, job_name, kwargs, state, run_at, tenant_kind, tenant_id,
+                tenant_hierarchy, tenant_slug, trace)
+            SELECT d.queue, callback,
+                   jsonb_build_object(
+                       'dag_run_id', run.id, 'dag', run.name, 'outcome', outcome),
+                   'queued', now(),
+                   first_job.tenant_kind, first_job.tenant_id,
+                   COALESCE(first_job.tenant_hierarchy, '{}'::bigint[]),
+                   COALESCE(first_job.tenant_slug, ''), first_job.trace
+              FROM jorb_dag_definition d
+              LEFT JOIN LATERAL (
+                   SELECT j.tenant_kind, j.tenant_id, j.tenant_hierarchy,
+                          j.tenant_slug, j.trace
+                     FROM jorb j
+                    WHERE j.dag_id = p_dag_id
+                    ORDER BY j.id
+                    LIMIT 1) first_job ON TRUE
+             WHERE d.id = run.definition_id
+            RETURNING id INTO callback_job;
+        END IF;
+
+        UPDATE jorb_dag
+           SET state = outcome,
+               finished_at = CASE
+                   WHEN outcome IN ('finished', 'failed', 'cancelled') THEN now()
+                   ELSE NULL
+               END,
+               on_finished_job_id = CASE
+                   WHEN outcome = 'finished' AND callback_job IS NOT NULL
+                       THEN callback_job
+                   ELSE on_finished_job_id
+               END,
+               on_failed_job_id = CASE
+                   WHEN outcome = 'failed' AND callback_job IS NOT NULL
+                       THEN callback_job
+                   ELSE on_failed_job_id
+               END,
+               updated_at = now()
+         WHERE id = p_dag_id;
+    END IF;
+
+    PERFORM set_config('jorb.settling_dag', COALESCE(outer_guard, ''), true);
+    RETURN released;
+END;

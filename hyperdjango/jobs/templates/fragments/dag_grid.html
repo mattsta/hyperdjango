@@ -1,0 +1,44 @@
+{#
+  htmx target #dag-grid on /dags/{name}: the DAG's newest runs (columns,
+  newest first) against its nodes (rows) -- AdminAPI.dag_grid. Each cell is
+  the node's state in that run (a mapped node's own, never its children's),
+  coloured by state and a link to the run's page; an empty cell is a node the
+  run's version did not have.
+#}
+{% if not grid["runs"] %}
+<p class="empty">No runs yet</p>
+{% else %}
+<table class="grid">
+    <thead>
+        <tr>
+            <th></th>
+{% for run in grid["runs"] %}
+            <th class="run" title="run {{ run["dag_id"] | int }}: {{ run["state"] }}, {{ run["trigger"] or "" }}">
+                <a href="/dag-runs/{{ run["dag_id"] | int }}">{{ (run["logical_at"] or "")[:16] }}</a>
+            </th>
+{% endfor %}
+        </tr>
+        <tr>
+            <th>run</th>
+{% for run in grid["runs"] %}
+            <td class="cell"><a class="st-{{ run["state"] }}" href="/dag-runs/{{ run["dag_id"] | int }}" title="run {{ run["dag_id"] | int }}: {{ run["state"] }}"></a></td>
+{% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+{% for node in grid["nodes"] %}
+        <tr>
+            <td><code>{{ node }}</code></td>
+{% for run in grid["runs"] %}
+{% set state = run["cells"].get(node) %}
+{% if state %}
+            <td class="cell"><a class="st-{{ state }}" href="/dag-runs/{{ run["dag_id"] | int }}" title="{{ node }} in run {{ run["dag_id"] | int }}: {{ state }}"></a></td>
+{% else %}
+            <td class="cell"><span class="st-none" title="{{ node }}: not in run {{ run["dag_id"] | int }}"></span></td>
+{% endif %}
+{% endfor %}
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

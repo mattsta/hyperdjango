@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<h2>Requests</h2>
+<p class="muted">Your organization's latest requests, newest first. Each is priced by the offer, card
+   and contract frozen when it was accepted.</p>
+<div class="card">
+    <table>
+        <tr><th>Request</th><th>State</th><th>Offer</th><th>Accepted</th><th>Finished</th><th>Error</th></tr>
+        {% for r in requests %}
+        <tr><td><a href="/portal/requests/{{ r.id }}">{{ r.id }}</a></td>
+            <td><span class="pill">{{ r.state }}</span></td><td>#{{ r.offer_id }}</td>
+            <td class="muted">{{ r.accepted_at }}</td><td class="muted">{{ r.finished_at or "" }}</td>
+            <td>{{ r.error_code }}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not requests %}<p class="muted">No requests yet.</p>{% endif %}
+</div>
+{% endblock %}

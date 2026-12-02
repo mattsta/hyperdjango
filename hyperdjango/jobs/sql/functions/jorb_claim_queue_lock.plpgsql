@@ -1,0 +1,14 @@
+BEGIN
+    -- The key is filled in by hyperdjango/jobs/models.py (CLAIM_LOCK_KEY_MARKER) from
+    -- hyperdjango.locks.advisory_key_sql: scoped to the install's schema, so
+    -- two installs in one database never serialise each other's claims.
+    PERFORM pg_advisory_xact_lock(__CLAIM_LOCK_KEY__);
+    -- Acquired inside this block's implicit subtransaction, which commits
+    -- with the block: PostgreSQL transfers the lock to the parent
+    -- transaction, so it is held for the rest of the claim exactly as a
+    -- lock taken at the top level would be.
+    RETURN TRUE;
+EXCEPTION WHEN lock_not_available THEN
+    -- Timed out: nothing was acquired, so there is nothing to release.
+    RETURN FALSE;
+END;

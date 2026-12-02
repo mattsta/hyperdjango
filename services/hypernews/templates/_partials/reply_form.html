@@ -1,0 +1,8 @@
+<form class="reply-form" hx-post="/comment" hx-target="closest .comment" hx-swap="afterend">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="post_id" value="{{ post_id }}">
+    <input type="hidden" name="parent_id" value="{{ parent_id }}">
+    <textarea name="text" rows="4" placeholder="Write a reply..." required></textarea>
+    <button type="submit">Reply</button>
+    <button type="button" onclick="this.closest('.reply-form').remove()">Cancel</button>
+</form>

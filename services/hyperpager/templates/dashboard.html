@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{% if org %}{{ org.name }}{% else %}No organization{% endif %}{% endblock %}
+{% block content %}
+{% if org %}
+<h1>{{ org.name }} <span class="pill">{{ plan.name }}</span></h1>
+<p class="muted">
+    Acting as {{ user.username }}{% if roles %} — {{ roles | join(", ") }}{% endif %}.
+</p>
+
+{% if orgs | length > 1 %}
+<h2>Your organizations</h2>
+<div class="card">
+    <table>
+        <tr><th scope="col">Organization</th><th scope="col">Roles</th><th scope="col"><span class="muted">Active</span></th></tr>
+        {% for entry in orgs %}
+        <tr>
+            <td>{{ entry.name }} <span class="muted">{{ entry.slug }}</span></td>
+            <td class="muted">{{ entry.roles | join(", ") }}</td>
+            <td>
+                {% if entry.id == org.id %}
+                <span class="pill">active</span>
+                {% else %}
+                <form method="POST" action="/api/orgs/{{ entry.slug }}/switch">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="btn">Switch</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+{% else %}
+<h1>No organization</h1>
+<p class="muted">This account belongs to no organization. Accept an invitation, or create one through the API.</p>
+{% endif %}
+{% endblock %}

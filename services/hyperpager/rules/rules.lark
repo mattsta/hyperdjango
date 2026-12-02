@@ -1,0 +1,90 @@
+// HyperPager routing rules — the grammar (reference: docs/hyperpager-rules.md).
+//
+//   on event:
+//     staging: when event.source matches "staging-*" then suppress stop
+//     when event.severity in [critical, error] then set urgency high
+//   on page:
+//     when incident.urgency == low and recipient.quiet == true then quiet hold
+//     when always then page via push after 0s, page via sms after 2m
+//
+// Whitespace, newlines and `# comments` separate tokens and mean nothing
+// else: a rule ends where the next rule (`when`, or `label: when`) or the
+// next section (`on`) begins. Parsed LALR(1) with Lark's contextual lexer, so
+// a word is a keyword only where the grammar can take that keyword: `service`
+// in `service.name` is a field part, in `route service "…"` the route kind.
+
+start: section*
+
+section: "on" STAGE ":" rule+
+
+rule: [NAME ":"] "when" expr "then" action ("," action)* modifier*
+
+modifier: "stop"   -> stop
+        | "locked" -> locked
+
+// ── Conditions ──────────────────────────────────────────────────────────────
+
+?expr: or_expr
+?or_expr: and_expr
+        | or_expr "or" and_expr        -> or_
+?and_expr: not_expr
+         | and_expr "and" not_expr     -> and_
+?not_expr: "not" not_expr              -> not_
+         | atom
+?atom: "(" expr ")"
+     | "always"                        -> always
+     | "during" days TIME "-" TIME "in" STRING  -> during
+     | "outside" days TIME "-" TIME "in" STRING -> outside
+     | field "exists"                  -> exists
+     | field OP value                  -> compare
+     | field "in" value                -> in_
+     | field "not" "in" value          -> not_in
+     | field "matches" value           -> matches
+
+field: NAME ("." NAME)*
+
+days: "every" "day"                    -> every_day
+    | day_range ("," day_range)*       -> day_ranges
+day_range: DAY ["-" DAY]
+
+// ── Values ──────────────────────────────────────────────────────────────────
+
+?value: scalar
+      | "[" "]"                        -> empty_list
+      | "[" scalar ("," scalar)* "]"   -> list
+?scalar: STRING                        -> string
+       | NUMBER                        -> number
+       | DURATION                      -> duration
+       | NAME                          -> word
+
+// ── Actions ─────────────────────────────────────────────────────────────────
+
+?action: "suppress"                    -> suppress
+       | "set" NAME value              -> set_
+       | "route" ROUTE_KIND STRING     -> route
+       | "label" NAME "=" value        -> label
+       | "page" "via" NAME ["after" DURATION] -> page_via
+       | "quiet" QUIET_MODE            -> quiet
+       | "level" LEVEL_MODE            -> level
+
+// ── Terminals ───────────────────────────────────────────────────────────────
+
+STAGE: "event" | "incident" | "page" | "level"
+DAY: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun"
+ROUTE_KIND: "service" | "policy"
+QUIET_MODE: "hold" | "deliver" | "skip" | "escalate_through"
+LEVEL_MODE: "wait" | "proceed"
+OP: "==" | "!=" | "<=" | ">=" | "<" | ">"
+
+NAME: /[a-z_][a-z0-9_]*/
+TIME.3: /[0-9]{1,2}:[0-9]{2}/
+DURATION.2: /[0-9]+[smhd]/
+NUMBER: /-?[0-9]+(\.[0-9]+)?/
+// JSON string syntax, decoded by json.loads: escapes mean what JSON says.
+STRING: /"(?:[^"\\\x00-\x1f\x7f]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/
+
+COMMENT: /#[^\n]*/
+WS: /[\t\n\f\r ]+/
+
+%ignore WS
+%ignore COMMENT

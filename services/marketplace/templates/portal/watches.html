@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Watches{% endblock %}
+{% block content %}
+<h2>Market watches</h2>
+<p class="muted">A watch tells you when a book moves the way you name: to your webhook endpoints, or on your stream
+   (<code>GET /api/v1/market-watches/stream</code>). It never fires for the state it was placed in.</p>
+<div class="card">
+    <table>
+        <tr><th>Watch</th><th>Instrument</th><th>Metric</th><th>Channel</th><th class="num">Every (s)</th>
+            <th>Placed</th><th>Ended</th><th></th></tr>
+        {% for w in watches %}
+        <tr><td><code>{{ w.uid }}</code></td><td class="num">{{ w.instrument }}</td><td>{{ w.metric }}</td>
+            <td><span class="pill">{{ w.channel }}</span></td><td class="num">{{ w.min_interval_seconds }}</td>
+            <td class="muted">{{ w.created_at }}</td>
+            <td class="muted">{% if w.ended_at %}{{ w.ended_at }} ({{ w.ended_by }}){% endif %}</td>
+            <td>{% if not w.ended_at %}<form method="POST" action="/portal/watches/{{ w.uid }}/end" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <button type="submit" class="btn quiet">End</button>
+            </form>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not watches %}<p class="muted">No watches yet.</p>{% endif %}
+</div>
+<div class="card">
+    <h3>Place a watch</h3>
+    <form method="POST" action="/portal/watches">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Book <select name="instrument">
+            {% for i in instruments %}<option value="{{ i.id }}">{{ i.id }} — {{ i.model }} {{ i.mode }}/{{ i.tier }} {{ i.class }}{% if i.class == "capacity" %} {{ i.term_hours }} h{% endif %} ({{ i.currency }})</option>{% endfor %}
+        </select></label>
+        <label>Metric <input name="metric" required placeholder="tokens_out, seat_hours, …"></label>
+        <label>When the best ask <select name="clause">
+            <option value="below">crosses below</option><option value="above">crosses above</option>
+            <option value="moved">moves by (bps)</option></select></label>
+        <label>Price or basis points <input name="value" required inputmode="decimal"></label>
+        <label>Only these providers (comma-separated, optional) <input name="only"></label>
+        <label>Channel <select name="channel"><option value="webhook">webhook</option><option value="sse">stream</option></select></label>
+        <button type="submit">Place</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+name: Setup toolchain
+description: >
+  Single authority for the build toolchain used by every job that compiles or
+  runs hyperdjango: pinned Zig (with SHA verification), uv, free-threaded
+  Python, project dependencies, the native extension build, and an import
+  smoke-check. CI and Release must consume this action instead of inlining
+  any of these steps — that is what keeps their toolchains identical.
+
+inputs:
+  build-native:
+    description: Build + install the native Zig extension and verify it imports
+    required: false
+    default: "true"
+  build-mode:
+    description: >
+      Native optimize mode: "release" (ReleaseFast, production), "safe"
+      (ReleaseSafe — keeps Zig bounds/overflow/UB checks at ~production speed),
+      or "debug" (Debug — every safety check, slowest). The progressive CI
+      ladder builds the same sources under increasing safety.
+    required: false
+    default: "release"
+  heap-safety:
+    description: >
+      "true" swaps the raw c_allocator for Zig's safety-checking DebugAllocator
+      on the pool/db path (double-free / use-after-free / out-of-bounds
+      detection — the class that surfaces remotely as glibc "double free or
+      corruption"). Composes with build-mode. Slower; for the sanitized tier.
+    required: false
+    default: "false"
+  relocatable:
+    description: >
+      "true" builds the extension for a release wheel (build_hyperdjango.py
+      --relocatable): no runtime path into the build host's OpenSSL, because
+      the wheel's repair step (auditwheel / delocate) bundles libssl and
+      libcrypto and points the extension at the copies. Release only.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install Zig
+      shell: bash
+      run: |
+        set -euo pipefail
+        ZIG_VERSION=0.17.0
+        case "$(uname -sm)" in
+          "Linux x86_64")  ARCH=x86_64-linux;  SHA=1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026 ;;
+          "Linux aarch64") ARCH=aarch64-linux; SHA=9e8d11661d4ae3bd57702a3832781e23ad151dde5798e16a5ccd503f65234ff8 ;;
+          "Darwin arm64")  ARCH=aarch64-macos; SHA=b607e9b9234790a008116ae5bdb71c6243b84b9fb42a53a9e70fde41c06c536a ;;
+          *) echo "Unsupported platform: $(uname -sm)" >&2; exit 1 ;;
+        esac
+        URL="https://ziglang.org/download/${ZIG_VERSION}/zig-${ARCH}-${ZIG_VERSION}.tar.xz"
+        curl -fsSL "$URL" -o /tmp/zig.tar.xz
+        # sha256sum (coreutils) on every Linux, the release job's manylinux
+        # image included, which need not carry perl's shasum; shasum on macOS.
+        if command -v sha256sum >/dev/null 2>&1; then
+          echo "${SHA}  /tmp/zig.tar.xz" | sha256sum -c -
+        else
+          echo "${SHA}  /tmp/zig.tar.xz" | shasum -a 256 -c -
+        fi
+        mkdir -p "$HOME/.zig"
+        tar -xJf /tmp/zig.tar.xz -C "$HOME/.zig" --strip-components=1
+        echo "$HOME/.zig" >> "$GITHUB_PATH"
+        "$HOME/.zig/zig" version
+
+    # The PostgreSQL driver's TLS links libssl/libcrypto 3.x (OpenSSL): the
+    # system's on Linux (headers are not needed, the bindings are declared in
+    # zig/src/pg/openssl.zig), Homebrew's keg-only openssl@3 on macOS, found
+    # by hyperdjango._zig_toolchain.resolve_openssl_prefix. Ubuntu runners
+    # take libssl-dev; the release job's manylinux image (AlmaLinux, running
+    # as root) takes openssl-devel, the OpenSSL 3 its wheel then bundles.
+    - name: Install OpenSSL
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo=""
+        if [ "$(id -u)" != 0 ]; then sudo=sudo; fi
+        case "$(uname -s)" in
+          Linux)
+            if command -v dnf >/dev/null 2>&1; then
+              $sudo dnf install -y -q openssl-devel
+            else
+              $sudo apt-get update -qq && $sudo apt-get install -y -qq libssl-dev
+            fi ;;
+          Darwin) brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3 ;;
+        esac
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v8.1.0
+
+    - name: Install Python 3.15t (free-threaded)
+      shell: bash
+      run: uv python install 3.15t
+
+    - name: Install dependencies
+      shell: bash
+      run: uv sync
+
+    # The three optimize modes install under distinct filenames so they can
+    # coexist, and HYPER_NATIVE_BUILD is what binds
+    # `hyperdjango._hyperdjango_native` to one of them. Exported job-wide BEFORE
+    # the build step so every later step — the import smoke-check, the doctor
+    # gate, bare pytest invocations, and the suite itself — loads the build this
+    # job asked for. A variant that was never built is a named ImportError, not
+    # a silent fall back to another mode, so a job that forgets this fails
+    # loudly rather than testing the wrong extension.
+    - name: Select the native build variant
+      if: inputs.build-native == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "${{ inputs.build-mode }}" in
+          release) variant=release ;;
+          safe)    variant=releasesafe ;;
+          debug)   variant=debug ;;
+          *) echo "unknown build-mode '${{ inputs.build-mode }}'" >&2; exit 1 ;;
+        esac
+        echo "HYPER_NATIVE_BUILD=$variant" >> "$GITHUB_ENV"
+        echo "Native build variant for this job: $variant"
+
+    - name: Build native extension
+      if: inputs.build-native == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        case "${{ inputs.build-mode }}" in
+          release) flag= ;;
+          safe)    flag=--safe ;;
+          debug)   flag=--debug ;;
+          *) echo "unknown build-mode '${{ inputs.build-mode }}'" >&2; exit 1 ;;
+        esac
+        extra=""
+        if [ "${{ inputs.heap-safety }}" = "true" ]; then extra="$extra --heap-safety"; fi
+        if [ "${{ inputs.relocatable }}" = "true" ]; then extra="$extra --relocatable"; fi
+        echo "Building native extension: $flag $extra"
+        uv run python zig/build_hyperdjango.py --install $flag $extra
+
+    - name: Verify native extension loads
+      if: inputs.build-native == 'true'
+      shell: bash
+      run: |
+        set +e
+        uv run python -X faulthandler -c "from hyperdjango._hyperdjango_native import hello; print(hello())"
+        rc=$?
+        if [ $rc -ne 0 ] && [ "$RUNNER_OS" = "macOS" ]; then
+          echo "=== retry with DYLD diagnostics ==="
+          DYLD_PRINT_LIBRARIES=1 DYLD_PRINT_APIS=1 uv run python -X faulthandler -c "from hyperdjango._hyperdjango_native import hello; print(hello())" 2>&1 | tail -100 || true
+          echo "=== binary forensics ==="
+          sw_vers
+          ls -la hyperdjango/*.so hyperdjango/*.dylib 2>&1 || true
+          for so in hyperdjango/_hyperdjango_native*.so; do
+            otool -L "$so" || true
+            codesign -dv "$so" 2>&1 || true
+          done
+        fi
+        exit $rc

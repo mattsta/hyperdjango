@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ statement.id }}{% endblock %}
+{% block content %}
+<h2>{{ statement.id }} <span class="pill">{{ statement.view }}</span></h2>
+<p class="muted">Period {{ statement.period }} · {{ statement.currency }} · {{ statement.requests }} request(s),
+   {{ statement.reservations }} reservation(s). Memo lines explain and do not add to the total.</p>
+<div class="card">
+    <table>
+        <tr><th>#</th><th>Category</th><th>Source</th><th>Metric</th><th></th><th class="num">Quantity</th><th class="num">Amount</th></tr>
+        {% for line in statement.lines %}
+        <tr><td>{{ line.id }}</td><td>{{ line.category }}</td><td>{{ line.source }}</td><td>{{ line.metric }}</td>
+            <td>{% if line.adjustment %}<span class="pill">adjustment</span>{% endif %}{% if line.memo %}<span class="pill">memo</span>{% endif %}</td>
+            <td class="num">{{ line.quantity }}{% if line.unit %} {{ line.unit }}{% endif %}</td><td class="num">{{ line.amount }}</td></tr>
+        {% endfor %}
+        <tr><th colspan="6">Total</th><th class="num" id="statement-total">{{ statement.total }}</th></tr>
+    </table>
+</div>
+{% endblock %}

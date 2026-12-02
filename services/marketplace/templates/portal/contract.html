@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Contract{% endblock %}
+{% block content %}
+<h2>Your terms</h2>
+<p class="muted">What you settle under, as of {{ terms.at }}. Contracts are the operator's: each version
+   holds from an instant, and a request keeps the version in force when it was accepted. The most
+   specific scope wins — a customer rider, then a listing's contract, then yours, then the platform's
+   default. Read-only.</p>
+
+<div class="card">
+    <h3>Each listing sells under</h3>
+    <table>
+        <tr><th>Listing</th><th>State</th><th>Contract</th></tr>
+        {% for listing in terms.listings %}
+        <tr id="listing-terms-{{ listing.id }}"><td>#{{ listing.id }} {{ listing.display_name }}</td><td>{{ listing.state }}</td>
+            <td>{% if listing.contract_id %}#{{ listing.contract_id }}{% else %}<span class="muted">none in force</span>{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card">
+    <h3>Contract versions</h3>
+    <table>
+        <tr><th>Id</th><th>Scope</th><th class="num">Take (bps)</th><th>Take of</th><th class="num">You fund (bps)</th>
+            <th class="num">Platform funds (bps)</th><th class="num">Reserve (bps)</th><th class="num">Report within (s)</th><th>From</th><th>Until</th></tr>
+        {% for c in terms.contracts %}
+        <tr id="contract-{{ c.id }}">
+            <td>#{{ c.id }}{% if not c.in_force %} <span class="pill">scheduled</span>{% endif %}</td>
+            <td>{{ c.kind }}{% if c.listing_id %} · listing {{ c.listing_id }}{% endif %}{% if c.customer %} · customer {{ c.customer }}{% endif %}</td>
+            <td class="num">{% if c.take_bps is none %}spread{% else %}{{ c.take_bps }}{% endif %}</td>
+            <td>{{ c.take_base }}</td>
+            <td class="num">{{ c.provider_funding_bps }}</td><td class="num">{{ c.platform_funding_bps }}</td>
+            <td class="num">{{ c.reserve_bps }}</td><td class="num">{{ c.report_deadline_seconds }}</td>
+            <td>{{ c.valid_from }}</td><td>{{ c.valid_until or "open" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

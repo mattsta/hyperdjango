@@ -1,0 +1,249 @@
+{
+  "timestamp": "2026-09-16T20:30:14.844401+00:00",
+  "database": "postgres://localhost/hyper_benchmark",
+  "seed_rows": 50000,
+  "total_time_ms": 132.55045749247074,
+  "queries": [
+    {
+      "name": "front_page_hot",
+      "sql": "SELECT id, title, score, hot_score, created_at FROM bench_posts WHERE NOT is_deleted ORDER BY hot_score DESC LIMIT 30",
+      "execution_time_ms": 0.096,
+      "planning_time_ms": 0.519,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_hot"
+      ],
+      "node_type": "Limit",
+      "total_cost": 5.69,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "the partial hot_score index is the whole point of the front page"
+    },
+    {
+      "name": "front_page_new",
+      "sql": "SELECT id, title, score, created_at FROM bench_posts WHERE NOT is_deleted ORDER BY created_at DESC LIMIT 30",
+      "execution_time_ms": 0.082,
+      "planning_time_ms": 0.064,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_new"
+      ],
+      "node_type": "Limit",
+      "total_cost": 5.46,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "partial created_at index"
+    },
+    {
+      "name": "front_page_top",
+      "sql": "SELECT id, title, score, created_at FROM bench_posts WHERE NOT is_deleted ORDER BY score DESC LIMIT 30",
+      "execution_time_ms": 0.077,
+      "planning_time_ms": 0.069,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_top"
+      ],
+      "node_type": "Limit",
+      "total_cost": 5.47,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "partial score index"
+    },
+    {
+      "name": "front_page_controversial",
+      "sql": "SELECT id, title, score, controversy, upvotes, downvotes FROM bench_posts WHERE NOT is_deleted AND (upvotes + downvotes) >= 5 ORDER BY controversy DESC LIMIT 30",
+      "execution_time_ms": 0.09,
+      "planning_time_ms": 0.094,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_controversy"
+      ],
+      "node_type": "Limit",
+      "total_cost": 16.94,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "partial controversy index; the vote-count filter is a recheck"
+    },
+    {
+      "name": "front_page_rising",
+      "sql": "SELECT id, title, score, velocity, created_at FROM bench_posts WHERE NOT is_deleted AND created_at > NOW() - INTERVAL '24 hours' ORDER BY velocity DESC LIMIT 30",
+      "execution_time_ms": 1.881,
+      "planning_time_ms": 0.094,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_velocity"
+      ],
+      "node_type": "Limit",
+      "total_cost": 337.19,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "partial velocity index; the recency filter is a recheck"
+    },
+    {
+      "name": "front_page_ask",
+      "sql": "SELECT id, title, score, created_at FROM bench_posts WHERE NOT is_deleted AND is_ask ORDER BY created_at DESC LIMIT 30",
+      "execution_time_ms": 0.128,
+      "planning_time_ms": 0.035,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_new"
+      ],
+      "node_type": "Limit",
+      "total_cost": 52.49,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "partial created_at index read newest first; is_ask is a recheck"
+    },
+    {
+      "name": "post_by_pk",
+      "sql": "SELECT * FROM bench_posts WHERE id = $1",
+      "execution_time_ms": 0.019,
+      "planning_time_ms": 0.07,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "bench_posts_pkey"
+      ],
+      "node_type": "Index Scan",
+      "total_cost": 8.31,
+      "actual_rows": 1,
+      "expects_index": true,
+      "why": "primary key lookup"
+    },
+    {
+      "name": "post_comments",
+      "sql": "SELECT c.id, c.text, c.score, c.created_at FROM bench_comments c WHERE c.post_id = $1 ORDER BY c.score DESC LIMIT 50",
+      "execution_time_ms": 0.061,
+      "planning_time_ms": 0.232,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_comments_post"
+      ],
+      "node_type": "Limit",
+      "total_cost": 27.79,
+      "actual_rows": 2,
+      "expects_index": true,
+      "why": "(post_id, score DESC) covers both the filter and the order"
+    },
+    {
+      "name": "user_posts",
+      "sql": "SELECT id, title, score FROM bench_posts WHERE author_id = $1 ORDER BY created_at DESC LIMIT 20",
+      "execution_time_ms": 0.055,
+      "planning_time_ms": 0.046,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_author"
+      ],
+      "node_type": "Limit",
+      "total_cost": 82.31,
+      "actual_rows": 20,
+      "expects_index": true,
+      "why": "(author_id, created_at DESC) covers both"
+    },
+    {
+      "name": "vote_check",
+      "sql": "SELECT id, value FROM bench_votes WHERE user_id = $1 AND post_id = $2",
+      "execution_time_ms": 0.032,
+      "planning_time_ms": 0.15,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_votes_user_post"
+      ],
+      "node_type": "Index Scan",
+      "total_cost": 8.44,
+      "actual_rows": 0,
+      "expects_index": true,
+      "why": "(user_id, post_id) is exactly this lookup"
+    },
+    {
+      "name": "keyset_pagination",
+      "sql": "SELECT id, title, score, hot_score FROM bench_posts WHERE NOT is_deleted AND (hot_score < $1 OR (hot_score = $1 AND id < $2)) ORDER BY hot_score DESC, id DESC LIMIT 30",
+      "execution_time_ms": 30.541,
+      "planning_time_ms": 0.101,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_hot"
+      ],
+      "node_type": "Limit",
+      "total_cost": 119.39,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "page two of the hot front page, on the same partial index"
+    },
+    {
+      "name": "count_posts",
+      "sql": "SELECT COUNT(*) FROM bench_posts",
+      "execution_time_ms": 4.185,
+      "planning_time_ms": 0.059,
+      "has_seq_scan": true,
+      "seq_scan_tables": [
+        "bench_posts"
+      ],
+      "index_scans": [],
+      "node_type": "Aggregate",
+      "total_cost": 2549.01,
+      "actual_rows": 1,
+      "expects_index": false,
+      "why": "counting every row reads every row; a scan here is the right plan"
+    },
+    {
+      "name": "search_title",
+      "sql": "SELECT id, title, score FROM bench_posts WHERE title ILIKE $1 ORDER BY score DESC LIMIT 20",
+      "execution_time_ms": 25.144,
+      "planning_time_ms": 0.101,
+      "has_seq_scan": true,
+      "seq_scan_tables": [
+        "bench_posts"
+      ],
+      "index_scans": [],
+      "node_type": "Limit",
+      "total_cost": 3879.4,
+      "actual_rows": 20,
+      "expects_index": false,
+      "why": "an unanchored ILIKE has no b-tree to use \u2014 measured as the floor a real deployment replaces with a trigram or FTS index"
+    },
+    {
+      "name": "aggregate_scores",
+      "sql": "SELECT author_id, COUNT(*) as post_count, SUM(score) as total_score, AVG(score) as avg_score FROM bench_posts GROUP BY author_id ORDER BY total_score DESC LIMIT 10",
+      "execution_time_ms": 8.266,
+      "planning_time_ms": 0.112,
+      "has_seq_scan": true,
+      "seq_scan_tables": [
+        "bench_posts"
+      ],
+      "index_scans": [],
+      "node_type": "Limit",
+      "total_cost": 2958.13,
+      "actual_rows": 10,
+      "expects_index": false,
+      "why": "grouping every row by author reads every row"
+    },
+    {
+      "name": "join_post_author",
+      "sql": "SELECT p.id, p.title, p.score, u.username FROM bench_posts p JOIN bench_users u ON u.id = p.author_id WHERE NOT p.is_deleted ORDER BY p.hot_score DESC LIMIT 30",
+      "execution_time_ms": 0.105,
+      "planning_time_ms": 0.282,
+      "has_seq_scan": false,
+      "seq_scan_tables": [],
+      "index_scans": [
+        "idx_bench_posts_hot",
+        "bench_users_pkey"
+      ],
+      "node_type": "Limit",
+      "total_cost": 6.9,
+      "actual_rows": 30,
+      "expects_index": true,
+      "why": "the front page with its authors \u2014 the partial index orders it and the 30 rows join by primary key"
+    }
+  ]
+}

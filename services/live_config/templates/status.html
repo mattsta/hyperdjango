@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>{{ name }}</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
+  code { background: #f4f4f4; padding: .1rem .3rem; border-radius: 3px; }
+  .secret { color: #b00; font-weight: 600; }
+  .public { color: #070; font-weight: 600; }
+  .err { color: #b60; }
+  .feed-connected { color: #070; } .feed-disconnected { color: #b00; }
+</style>
+<h1>{{ name }}</h1>
+<p>{{ tagline }}</p>
+<p>Namespace <code>{{ namespace }}</code> &middot;
+   change feed <span class="feed-{{ feed }}">{{ feed }}</span>
+   (last event {{ last_feed_at }}).</p>
+<table>
+  <tr><th>Key</th><th>Class</th><th>Version</th><th>Value</th><th>Refreshed</th></tr>
+  {% for row in rows %}
+  <tr><td><code>{{ row.name }}</code></td>
+      <td><span class="{{ row.classification }}">{{ row.classification }}</span></td>
+      <td>v{{ row.version }}</td>
+      <td><code>{{ row.shown }}</code>{% if row.error %} <span class="err">{{ row.error }}</span>{% endif %}</td>
+      <td>{{ row.refreshed_at }}</td></tr>
+  {% endfor %}
+</table>
+<p><small>Public keys are shown in full; the secret-classified key is shown only
+as a fingerprint — its plaintext is never exposed on any endpoint or log. Rotate
+a key in HyperSecret and this page converges live, no restart. See
+<code>/config</code> (JSON) and <code>/events</code> (SSE).</small></p>

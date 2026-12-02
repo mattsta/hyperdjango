@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h2>Sign in</h2>
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+<form method="POST" action="/login" class="card" style="max-width: 420px">
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label>Username <input type="text" name="username" value="{{ form.username }}" required></label>
+    <p></p>
+    <label>Password <input type="password" name="password" required></label>
+    <p></p>
+    <button type="submit" class="btn">Sign in</button>
+</form>
+<p class="muted">Accounts join an organization by invitation. The API is documented at <a href="/docs/">/docs/</a>.</p>
+{% endblock %}

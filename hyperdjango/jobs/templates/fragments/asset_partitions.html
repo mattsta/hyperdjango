@@ -1,0 +1,21 @@
+{#
+  htmx target on /assets/{key}: one page of the asset's partitions, newest
+  first (AdminAPI.asset_partitions) -- a cell per partition coloured by its
+  status, the page's counts, and the pager (a 10,000-partition asset is read a
+  page at a time). An operator's click on a cell materializes that partition.
+#}
+<p class="hint">{{ page.total | int }} partition(s). This page:
+{% for status, count in page.counts | dictsort %}<span class="badge st-{{ status }}">{{ count | int }} {{ status }}</span> {% endfor %}</p>
+<div class="partition-grid">
+{% for p in page.partitions %}
+    <span class="cell st-{{ p.status }}" title="{{ p.key or "unpartitioned" }}: {{ p.status }}{% if p.last_materialized_at is not none %}, last {{ p.last_materialized_at.isoformat()[:19] }}{% endif %}{% if p.stale_causes %} ({{ p.stale_causes | join("; ") }}){% endif %}"></span>
+{% endfor %}
+</div>
+<div class="pager">
+{% if page.offset > 0 %}
+    <a href="#" hx-get="/api/assets/{{ page.key | urlpath }}/partitions?format=html&offset={{ [page.offset - page.limit, 0] | max }}&limit={{ page.limit | int }}" hx-target="#asset-partitions" hx-swap="innerHTML">&larr; newer</a>
+{% endif %}
+{% if page.offset + page.limit < page.total %}
+    <a href="#" hx-get="/api/assets/{{ page.key | urlpath }}/partitions?format=html&offset={{ page.offset + page.limit }}&limit={{ page.limit | int }}" hx-target="#asset-partitions" hx-swap="innerHTML">older &rarr;</a>
+{% endif %}
+</div>

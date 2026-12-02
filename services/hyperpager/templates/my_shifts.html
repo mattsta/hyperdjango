@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My shifts{% endblock %}
+{% block content %}
+<h1>My shifts</h1>
+<p class="muted">From <time datetime="{{ at }}">{{ at }}</time> to <time datetime="{{ until }}">{{ until }}</time> · <a href="/oncall">Everyone on call</a></p>
+{% if on_call_now %}
+<p class="card" id="on-call-now">You are on call now: {{ on_call_now | join(", ") }}</p>
+{% endif %}
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Schedule</th><th scope="col">From</th><th scope="col">Until</th><th scope="col">By</th><th scope="col">Calendar</th></tr></thead>
+        <tbody>
+        {% for shift in shifts %}
+        <tr>
+            <td>{{ shift.schedule }}</td>
+            <td><time datetime="{{ shift.start }}">{{ shift.start }}</time></td>
+            <td><time datetime="{{ shift.end }}">{{ shift.end }}</time></td>
+            <td><span class="pill">{{ shift.kind }}</span></td>
+            <td><a href="/api/schedules/{{ shift.schedule_id }}/calendar?user_id={{ user_id }}">iCalendar</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="muted">No shift in the next two weeks.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Listing review{% endblock %}
+{% block content %}
+<h2>Listings in review</h2>
+<p class="muted">A provider submits a draft listing; it goes on sale when you approve it (its offers are
+   routed at once) or goes back to its provider as a draft with the reason you give.</p>
+
+{% for listing in listings %}
+<div class="card" id="review-listing-{{ listing.id }}">
+    <strong>{{ listing.display_name or "listing" }}</strong>
+    <span class="muted">#{{ listing.id }} · {{ listing.provider }} · {{ listing.model }}
+        {% if listing.provider_ref %} · ref {{ listing.provider_ref }}{% endif %} · {{ listing.offers }} offer(s)</span>
+    {% if listing.review %}<p class="muted">{{ listing.review.action }} {{ listing.review.at }}{% if listing.review.reason %} — {{ listing.review.reason }}{% endif %}</p>{% endif %}
+    <form method="POST" action="/portal/operator/reviews/{{ listing.id }}" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input type="hidden" name="decision" value="approve">
+        <button type="submit" class="btn">Approve</button>
+    </form>
+    <form method="POST" action="/portal/operator/reviews/{{ listing.id }}" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input type="hidden" name="decision" value="reject">
+        <input name="reason" placeholder="why (required)" required style="width:16rem">
+        <button type="submit" class="btn quiet">Reject</button>
+    </form>
+</div>
+{% endfor %}
+{% if not listings %}<p class="muted">Nothing is waiting.</p>{% endif %}
+{% endblock %}

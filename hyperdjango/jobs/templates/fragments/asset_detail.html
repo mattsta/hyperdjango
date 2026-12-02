@@ -1,0 +1,147 @@
+{#
+  htmx target on /assets/{key}: the asset whole (AdminAPI.asset_detail) --
+  its state, its lineage one step and every step up and down, its checks with
+  their newest answers, its newest events (each with its value and the
+  upstream versions it read), and why automation did or did not
+  run it.
+#}
+{% set s = detail.summary %}
+<div class="card">
+    <div class="stats-grid">
+        <div class="stat-item"><span>Group</span><strong>{{ s.group or "-" }}</strong></div>
+        <div class="stat-item"><span>Queue</span><strong>{{ s.queue }}</strong></div>
+        <div class="stat-item"><span>Code version</span><code>{{ s.code_version or "-" }}</code></div>
+        <div class="stat-item"><span>Partitions</span><strong>{{ s.partitions or "unpartitioned" }}</strong></div>
+        <div class="stat-item"><span>Materialized</span><strong>{{ s.partitions_materialized | int }}/{{ s.partitions_total | int }}</strong></div>
+        <div class="stat-item"><span>Last materialized</span><strong>{{ s.last_materialized_at.isoformat()[:19] if s.last_materialized_at is not none else "never" }}</strong></div>
+        <div class="stat-item"><span>Freshness</span><strong>{% if s.freshness is none %}-{% else %}{{ s.freshness.max_lag_seconds | int }}s max lag, due {{ s.freshness.due_at.isoformat()[:19] }} {% if s.freshness.fresh %}<span class="badge finished">fresh</span>{% else %}<span class="badge dead_lettered">late</span>{% endif %}{% endif %}</strong></div>
+        <div class="stat-item"><span>Automation</span><strong>{{ s.automation or "-" }}</strong></div>
+        <div class="stat-item"><span>Stale</span><strong>{% if s.stale %}{{ s.stale_causes | join("; ") }}{% else %}no{% endif %}</strong></div>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="margin-top: 1rem;">
+    <div class="card">
+        <h2>Upstream</h2>
+{% if detail.lineage.upstream %}
+        <ul>
+{% for key in detail.lineage.upstream %}
+            <li><a href="/assets/{{ key | urlpath }}">{{ key }}</a></li>
+{% endfor %}
+        </ul>
+{% else %}
+        <p class="empty">A root: it reads no asset</p>
+{% endif %}
+    </div>
+    <div class="card">
+        <h2>Downstream</h2>
+{% if detail.lineage.downstream %}
+        <ul>
+{% for key in detail.lineage.downstream %}
+            <li><a href="/assets/{{ key | urlpath }}">{{ key }}</a></li>
+{% endfor %}
+        </ul>
+{% else %}
+        <p class="empty">Nothing reads it</p>
+{% endif %}
+    </div>
+    <div class="card">
+        <h2>Edges</h2>
+{% if detail.lineage.edges %}
+        <table>
+{% for e in detail.lineage.edges %}
+            <tr><td>{{ e.upstream }}</td><td>&rarr;</td><td>{{ e.downstream }}</td><td><small>{{ e.mapping }}{% if e.offset %} {{ e.offset }}{% endif %}</small></td></tr>
+{% endfor %}
+        </table>
+{% else %}
+        <p class="empty">No edges</p>
+{% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h2>Checks</h2>
+{% if not detail.checks %}
+    <p class="empty">No checks declared</p>
+{% else %}
+    <table>
+        <thead><tr><th>Check</th><th>Blocking</th><th>Newest answer</th><th>Partition</th><th>When</th></tr></thead>
+        <tbody>
+{% for c in detail.checks %}
+            <tr>
+                <td>{{ c.name }}<br><small>{{ c.description or "" }}</small></td>
+                <td>{{ "yes" if c.blocking else "-" }}</td>
+                <td>{% if c.last_passed is none %}never ran{% elif c.last_passed %}<span class="badge finished">passed</span>{% else %}<span class="badge dead_lettered">failed ({{ c.last_severity }})</span>{% endif %}</td>
+                <td>{{ c.last_partition or "-" }}</td>
+                <td><small>{{ c.last_at.isoformat()[:19] if c.last_at is not none else "-" }}</small></td>
+            </tr>
+{% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h2>History</h2>
+{% if not detail.events %}
+    <p class="empty">Never materialized or observed</p>
+{% else %}
+    <table>
+        <thead><tr><th>ID</th><th>Kind</th><th>Partition</th><th>Data version</th><th>Code</th><th>Checks</th><th>Run</th><th>Value</th><th>Read</th><th>Metadata</th><th>When</th></tr></thead>
+        <tbody>
+{% for e in detail.events %}
+            <tr>
+                <td>{{ e.id | int }}</td>
+                <td>{{ e.kind }}</td>
+                <td>{{ e.partition or "-" }}</td>
+                <td><code>{{ e.data_version or "-" }}</code></td>
+                <td><code>{{ e.code_version or "-" }}</code></td>
+                <td>{{ e.check_status }}</td>
+                <td>{% if e.dag_run_id is not none %}<a href="/dag-runs/{{ e.dag_run_id | int }}">{{ e.dag_run_id | int }}</a>{% else %}-{% endif %}</td>
+                <td class="event-value">{% if e.value_stored %}{% for stored in e.value_stored %}<small>stored in <code>{{ stored["store"] }}</code> at <code>{{ stored["path"] }}</code> ({{ stored["size_bytes"] | int }} bytes, sha256 <code>{{ stored["sha256"][:12] }}</code>)</small>{% endfor %} &middot; <a href="{{ e.value_url }}">read it</a>{% elif e.value is not none %}<small><code>{{ e.value | tojson }}</code></small>{% else %}-{% endif %}</td>
+                <td class="event-inputs">{% if not e.inputs %}-{% else %}{% for i in e.inputs %}<small>{{ i.upstream_key }}{% if i.all_partitions %}[all]{% elif i.upstream_partition is not none %}[{{ i.upstream_partition }}]{% endif %}{% if i.upstream_event_id is not none %} @ {{ i.upstream_event_id | int }}{% endif %}{% if i.value_event_id is not none %}, value from {{ i.value_event_id | int }}{% endif %}</small>{% if not loop.last %}<br>{% endif %}{% endfor %}{% endif %}</td>
+                <td><small>{{ e.metadata | tojson }}</small></td>
+                <td><small>{{ e.recorded_at.isoformat()[:19] }}</small></td>
+            </tr>
+{% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h2>Why it did / didn't run</h2>
+{% if not detail.decisions %}
+    <p class="empty">No automation decisions</p>
+{% else %}
+    <table>
+        <thead><tr><th>When</th><th>Condition</th><th>Partition</th><th>Decision</th><th>Reason</th><th>Run</th></tr></thead>
+        <tbody>
+{% for d in detail.decisions %}
+            <tr>
+                <td><small>{{ d.decided_at.isoformat()[:19] }}</small></td>
+                <td>{{ d.condition }}</td>
+                <td>{{ d.partition or "-" }}</td>
+                <td>{% if d.fired %}<span class="badge finished">fired</span>{% else %}<span class="badge waiting">held</span>{% endif %}</td>
+                <td>{{ d.reason }}</td>
+                <td>{% if d.dag_run_id is not none %}<a href="/dag-runs/{{ d.dag_run_id | int }}">{{ d.dag_run_id | int }}</a>{% else %}-{% endif %}</td>
+            </tr>
+{% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+</div>
+
+{% if detail.misses %}
+<div class="card" style="margin-top: 1rem;">
+    <h2>Freshness misses</h2>
+    <table>
+        <thead><tr><th>Due</th><th>Last materialized then</th><th>Recorded</th></tr></thead>
+        <tbody>
+{% for m in detail.misses %}
+            <tr><td>{{ m.due_at.isoformat()[:19] }}</td><td>{{ m.last_materialized_at.isoformat()[:19] if m.last_materialized_at is not none else "never" }}</td><td>{{ m.recorded_at.isoformat()[:19] }}</td></tr>
+{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}

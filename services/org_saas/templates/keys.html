@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}API keys{% endblock %}
+{% block content %}
+<h2>API keys — {{ org.name }}</h2>
+<p class="muted">
+    Keys belong to the organization and record the member who minted them. A
+    request carrying one acts inside that organization and nowhere else, and
+    removing a member revokes the keys they created here.
+</p>
+
+{% if minted %}
+<div class="card"><strong>New key:</strong> <code>{{ minted }}</code>
+    <p class="muted">Only a hash is stored — this is the one time it is shown.</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <table>
+        <tr><th>Name</th><th>Prefix</th><th>Created by</th><th>Last used</th><th>State</th></tr>
+        {% for k in keys %}
+        <tr>
+            <td>{{ k.name }}</td>
+            <td><code>{{ k.prefix }}</code></td>
+            <td class="muted">{{ k.creator }}</td>
+            <td class="muted">{{ k.last_used_at or "never" }}</td>
+            <td><span class="pill">{% if k.active %}active{% else %}revoked{% endif %}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not keys %}<p class="muted">No keys yet.</p>{% endif %}
+</div>
+
+<div class="card muted">
+    <p>Mint one: <code>POST /api/orgs/{{ org.slug }}/keys</code> with
+       <code>{"name": "ci", "scopes": "*"}</code></p>
+    <p>Use it: <code>Authorization: Bearer &lt;key&gt;</code> against any
+       <code>/api/</code> route.</p>
+</div>
+{% endblock %}

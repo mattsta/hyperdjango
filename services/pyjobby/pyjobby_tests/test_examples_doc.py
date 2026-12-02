@@ -1,0 +1,1251 @@
+"""Executable proof for every complete example in ``docs/EXAMPLES.md``.
+
+Same contract as ``tests/test_writing_jobs.py``: the job classes below are
+the document's examples verbatim, the document is written FROM this file,
+and each one is driven by a REAL worker (the ``live_worker`` fixture) so an
+API change breaks the examples here instead of leaving a new user's first
+copy-paste quietly broken.
+
+``docs/EXAMPLES.md`` is about composing jobs into an application — pipelines,
+fan-out, the transactional outbox, scheduling — where ``writing-jobs.md`` is
+about what goes inside one job. The overlap is deliberate but shallow: the
+primitives are demonstrated there, applied here.
+
+``example_order`` and ``example_row`` are the little application tables the
+``transaction()`` and outbox examples write to. They belong to this file, not
+to the schema, and are created on demand from their models (utils/side_tables.py).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+import uuid
+from typing import Any
+
+import pytest
+import pytest_asyncio
+from hyperdjango.audit import SYSTEM_ACTOR
+from hyperdjango.clock import utc_now
+from hyperdjango.database import Database
+from hyperdjango.jobs import Job, JobClient, JobFailedError, PendingKeyHeld, job
+from hyperdjango.jobs.admin_api import AdminAPI
+from hyperdjango.jobs.client import PENDING_KEY_INDEX
+from hyperdjango.jobs.schedule_spec import ScheduleSpec
+from hyperdjango.jobs.scheduler import Scheduler
+from hyperdjango.testkit import event_wait_ceiling
+
+from .conftest import wait_for_job_state
+from .utils.side_tables import ExampleOrder, ExampleRow, create_side_tables
+
+pytestmark = pytest.mark.asyncio
+
+
+# Real executions the examples want to be able to count. The worker runs in
+# this process, so a module-level list is the cheapest possible stand-in for
+# "the remote system was actually called".
+CHARGES: list[str] = []
+FETCHES: list[int] = []
+
+
+@pytest_asyncio.fixture
+async def app_tables(db_pool):
+    """The application tables the database examples write to."""
+    await create_side_tables(db_pool, ExampleOrder, ExampleRow)
+    for table in ("example_order", "example_row"):
+        await db_pool.execute(
+            f"DELETE FROM {table} WHERE at < now() - interval '1 hour'"  # noqa: S608
+        )
+    return True
+
+
+@pytest.fixture
+def batch_ref() -> str:
+    """A value unique to this test, so its rows are its own."""
+    return uuid.uuid4().hex[:12]
+
+
+# ===========================================================================
+# 1. Web application: accept the request, do the work later
+# ===========================================================================
+
+
+class ProcessUpload(Job):
+    """Parse an uploaded batch once, then record it exactly once.
+
+    The parse is a ``step()`` because re-parsing on a retry is waste; the
+    write is a ``transaction()`` because a retry that wrote twice would
+    double the batch.
+    """
+
+    async def task(self, batch: str, raw: list[str]) -> dict[str, Any]:
+        rows = await self.step("parse", self.parse, raw)
+        await self.transaction("store", self.store, batch, rows)
+        return {"batch": batch, "rows": len(rows)}
+
+    def parse(self, raw: list[str]) -> list[dict[str, Any]]:
+        FETCHES.append(len(raw))  # the expensive work, counted
+        return [
+            {"sku": sku, "units": int(units)}
+            for sku, units in (line.split(",") for line in raw)
+        ]
+
+    async def store(
+        self, conn: Any, batch: str, rows: list[dict[str, Any]]
+    ) -> list[int]:
+        written = []
+        for row in rows:
+            written.append(
+                await conn.query_val(
+                    "INSERT INTO example_row (batch, sku, units) "
+                    "VALUES ($1, $2, $3) RETURNING id",
+                    batch,
+                    row["sku"],
+                    row["units"],
+                )
+            )
+        if self.job["error_count"] == 0:
+            # a crash here rolls the whole INSERT set back with the checkpoint
+            raise RuntimeError("crashed before the commit")
+        return written
+
+
+async def test_the_upload_job_parses_once_and_writes_once(
+    client, live_worker, unique_queue, app_tables, batch_ref
+):
+    FETCHES.clear()
+    await live_worker()
+
+    job_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ProcessUpload",
+        queue=unique_queue,
+        max_attempts=3,
+        retry_delay_seconds=0,
+        batch=batch_ref,
+        raw=["a-1,2", "b-2,5"],
+    )
+
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=20)
+    assert row["result"] == {"batch": batch_ref, "rows": 2}
+    assert row["error_count"] == 1  # the first attempt wrote, then raised
+    assert FETCHES == [2]  # ...but the parse still ran exactly once
+
+    written = await client.db.query(
+        "SELECT sku, units FROM example_row WHERE batch = $1 ORDER BY sku", batch_ref
+    )
+    assert [(r["sku"], r["units"]) for r in written] == [("a-1", 2), ("b-2", 5)]
+
+
+async def test_a_pending_key_refuses_the_duplicate_request(
+    client, unique_queue, batch_ref
+):
+    """The idempotency key a web handler builds from the request."""
+    key = f"upload:{batch_ref}"
+
+    first = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ProcessUpload",
+        queue=unique_queue,
+        pending_key=key,
+        batch=batch_ref,
+        raw=["a-1,2"],
+    )
+    assert first > 0
+
+    with pytest.raises(PendingKeyHeld) as held:
+        await client.enqueue(
+            "pyjobby_tests.test_examples_doc.ProcessUpload",
+            queue=unique_queue,
+            pending_key=key,
+            batch=batch_ref,
+            raw=["a-1,2"],
+        )
+    # the duplicate is refused by name: the key, the queue and the index
+    assert (held.value.pending_key, held.value.queue) == (key, unique_queue)
+    assert held.value.constraint_name == PENDING_KEY_INDEX
+
+    # the index is on (pending_key, queue) WHERE state = 'queued', so the
+    # same key in another queue is a different job...
+    other = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ProcessUpload",
+        queue=f"{unique_queue}-other",
+        pending_key=key,
+        batch=batch_ref,
+        raw=["a-1,2"],
+    )
+    assert other != first
+
+    # ...and once the first job leaves `queued` the key is free again: this
+    # deduplicates concurrent submissions, it does not remember forever
+    await client.db.execute("UPDATE jorb SET state = 'finished' WHERE id = $1", first)
+    again = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ProcessUpload",
+        queue=unique_queue,
+        pending_key=key,
+        batch=batch_ref,
+        raw=["a-1,2"],
+    )
+    assert again not in (first, other)
+
+
+# ===========================================================================
+# 2. ETL: a sequential pipeline that hands results forward
+# ===========================================================================
+
+
+class ExtractSales(Job):
+    """Stage one: pull the day's rows (here, generate them)."""
+
+    async def task(self, day: str, count: int = 4) -> dict[str, Any]:
+        rows = await self.step(
+            "fetch", lambda: [{"sku": f"sku-{i}", "units": i + 1} for i in range(count)]
+        )
+        return {"day": day, "rows": rows}
+
+
+class TransformSales(Job):
+    """Stage two: reads stage one's result out of ``upstream_result``."""
+
+    async def task(self, upstream_result: dict[str, Any]) -> dict[str, Any]:
+        rows = upstream_result["rows"]
+        return {
+            "day": upstream_result["day"],
+            "rows": [r for r in rows if r["units"] > 1],
+        }
+
+
+class LoadWarehouse(Job):
+    """Stage three: the write, so it lands exactly once."""
+
+    async def task(self, batch: str, upstream_result: dict[str, Any]) -> dict[str, Any]:
+        return await self.transaction("load", self.load, batch, upstream_result["rows"])
+
+    async def load(
+        self, conn: Any, batch: str, rows: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        for row in rows:
+            await conn.execute(
+                "INSERT INTO example_row (batch, sku, units) VALUES ($1, $2, $3)",
+                batch,
+                row["sku"],
+                row["units"],
+            )
+        return {"loaded": len(rows)}
+
+
+async def test_the_etl_pipeline_runs_in_order_and_passes_results(
+    client, live_worker, unique_queue, app_tables, batch_ref
+):
+    extract = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ExtractSales",
+        queue=unique_queue,
+        day="2026-07-01",
+        count=4,
+    )
+    transform = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.TransformSales",
+        queue=unique_queue,
+        waitfor_job=extract,
+        use_result_from=extract,
+    )
+    load = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.LoadWarehouse",
+        queue=unique_queue,
+        waitfor_job=transform,
+        use_result_from=transform,
+        batch=batch_ref,
+    )
+
+    # the two downstream stages start out blocked, not queued
+    blocked = await client.db.query(
+        "SELECT state FROM jorb WHERE id = ANY($1::bigint[])", [transform, load]
+    )
+    assert {r["state"] for r in blocked} == {"waiting"}
+
+    await live_worker()
+
+    row = await wait_for_job_state(client.db, load, ("finished",), timeout=30)
+    assert row["result"] == {"loaded": 3}  # sku-0 had 1 unit and was filtered
+
+    rows = await client.db.query(
+        "SELECT sku FROM example_row WHERE batch = $1 ORDER BY sku", batch_ref
+    )
+    assert [r["sku"] for r in rows] == ["sku-1", "sku-2", "sku-3"]
+
+
+async def test_create_pipeline_chains_the_same_stages(
+    client, live_worker, unique_queue
+):
+    """``create_pipeline()`` is the same chain when no result has to flow."""
+    await live_worker()
+
+    ids = await client.create_pipeline(
+        [
+            ("pyjobby_tests.test_examples_doc.ExtractSales", {"day": "2026-07-01"}),
+            ("pyjobby_tests.test_examples_doc.ExtractSales", {"day": "2026-07-02"}),
+            ("pyjobby_tests.test_examples_doc.ExtractSales", {"day": "2026-07-03"}),
+        ],
+        queue=unique_queue,
+    )
+    assert len(ids) == 3
+
+    last = await wait_for_job_state(client.db, ids[-1], ("finished",), timeout=30)
+    assert last["result"]["day"] == "2026-07-03"
+
+    # each stage really waited for the one before it
+    rows = await client.db.query(
+        "SELECT id, waitfor_job, finished_at FROM jorb WHERE id = ANY($1::bigint[]) "
+        "ORDER BY id",
+        ids,
+    )
+    assert [r["waitfor_job"] for r in rows] == [None, ids[0], ids[1]]
+    assert [r["finished_at"] for r in rows] == sorted(r["finished_at"] for r in rows)
+
+
+# ===========================================================================
+# 3. Fan-out / fan-in: many in parallel, then one summary
+# ===========================================================================
+
+
+class ResizeImage(Job):
+    """One image, one size — the unit of the fan-out."""
+
+    async def task(self, image: str, size: str) -> dict[str, Any]:
+        return {"image": image, "size": size}
+
+
+class BuildGallery(Job):
+    """Fan-in: runs only once every resize in the group has finished."""
+
+    async def task(self, batch: str, expected: int) -> dict[str, Any]:
+        return {"batch": batch, "expected": expected}
+
+
+async def test_the_gallery_waits_for_every_resize(
+    client, live_worker, unique_queue, batch_ref
+):
+    await live_worker()
+
+    items = [
+        {"image": image, "size": size}
+        for image in ("a.png", "b.png")
+        for size in ("thumb", "small", "large")
+    ]
+    resize_ids, group_id = await client.create_fan_out(
+        "pyjobby_tests.test_examples_doc.ResizeImage", items, queue=unique_queue
+    )
+    assert len(resize_ids) == 6
+
+    gallery = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.BuildGallery",
+        queue=unique_queue,
+        waitfor_group=group_id,
+        batch=batch_ref,
+        expected=len(items),
+    )
+    assert (
+        await client.db.query_val("SELECT state FROM jorb WHERE id=$1", gallery)
+        == "waiting"
+    )
+
+    row = await wait_for_job_state(client.db, gallery, ("finished",), timeout=30)
+    assert row["result"] == {"batch": batch_ref, "expected": 6}
+
+    # the gallery started only after the last resize finished
+    last_resize_end = await client.db.query_val(
+        "SELECT max(finished_at) FROM jorb WHERE id = ANY($1::bigint[])", resize_ids
+    )
+    assert row["started_at"] >= last_resize_end
+
+
+async def test_the_two_dependency_edges_are_mutually_exclusive(client, unique_queue):
+    """A job waits for one job or for one group, never for both."""
+    with pytest.raises(ValueError, match="waitfor"):
+        await client.enqueue(
+            "pyjobby_tests.test_examples_doc.BuildGallery",
+            queue=unique_queue,
+            waitfor_job=1,
+            waitfor_group=2,
+            batch="x",
+            expected=0,
+        )
+
+
+# ===========================================================================
+# 4. The transactional outbox: the row and its job commit together
+# ===========================================================================
+
+
+class FulfillOrder(Job):
+    """Enqueued from inside the transaction that created the order."""
+
+    async def task(self, ref: str) -> dict[str, Any]:
+        return {"fulfilled": ref}
+
+
+async def test_the_order_and_its_job_commit_together(
+    client, live_worker, unique_queue, app_tables, batch_ref
+):
+    await live_worker()
+
+    # enqueue() inside a transaction open on the client's Database joins it
+    async with client.db.transaction():
+        await client.db.execute(
+            "INSERT INTO example_order (ref, cents) VALUES ($1, $2)", batch_ref, 1999
+        )
+        job_id = await client.enqueue(
+            "pyjobby_tests.test_examples_doc.FulfillOrder",
+            queue=unique_queue,
+            ref=batch_ref,
+        )
+
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=20)
+    assert row["result"] == {"fulfilled": batch_ref}
+
+
+async def test_a_rolled_back_order_leaves_no_job(
+    client, unique_queue, app_tables, batch_ref
+):
+    """The half the outbox exists to prevent: a job for an order that isn't."""
+    with pytest.raises(RuntimeError):
+        async with client.db.transaction():
+            await client.db.execute(
+                "INSERT INTO example_order (ref, cents) VALUES ($1, $2)",
+                batch_ref,
+                1999,
+            )
+            await client.enqueue(
+                "pyjobby_tests.test_examples_doc.FulfillOrder",
+                queue=unique_queue,
+                ref=batch_ref,
+            )
+            raise RuntimeError("payment declined")
+
+    assert (
+        await client.db.query_val(
+            "SELECT count(*) FROM example_order WHERE ref = $1", batch_ref
+        )
+        == 0
+    )
+    assert (
+        await client.db.query_val(
+            "SELECT count(*) FROM jorb WHERE kwargs->>'ref' = $1", batch_ref
+        )
+        == 0
+    )
+
+
+# ===========================================================================
+# 5. A rate-limited third-party API
+# ===========================================================================
+
+
+class ChargeCards(Job):
+    """Paces its calls to a rate-limited provider, one per second.
+
+    The pause is ``self.sleep()``, so the job leaves the worker between
+    calls instead of holding one for the whole run. Each charge is a
+    ``step()``, so the retry after a provider error re-sends only the one
+    that failed — and it still carries an idempotency key, because
+    ``step()`` is at-least-once for anything outside this database.
+
+    The loop is deterministic: its length comes from ``refs``, a checkpointed
+    argument, so every attempt makes the same sequence of calls.
+    """
+
+    async def task(self, refs: list[str], cents: int) -> dict[str, Any]:
+        for i, ref in enumerate(refs):
+            if i:
+                await self.sleep(1)  # the provider's rate limit, durably
+            await self.step(f"charge-{ref}", self.charge, ref, cents)
+        return {"charged": len(refs), "cents": cents}
+
+    def charge(self, ref: str, cents: int) -> dict[str, Any]:
+        CHARGES.append(ref)  # the provider dedupes on `ref`; we count calls
+        if ref.endswith("-b") and self.job["error_count"] == 0:
+            raise RuntimeError("provider returned 503")
+        return {"ref": ref, "cents": cents}
+
+
+async def test_the_pacing_releases_the_worker_and_charges_each_card_once(
+    client, live_worker, unique_queue, batch_ref
+):
+    CHARGES.clear()
+    await live_worker()
+
+    refs = [f"{batch_ref}-a", f"{batch_ref}-b", f"{batch_ref}-c"]
+    job_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ChargeCards",
+        queue=unique_queue,
+        max_attempts=3,
+        retry_delay_seconds=0,
+        refs=refs,
+        cents=1999,
+    )
+
+    # between calls the job is queued with a future run_at: it occupies
+    # no worker and no connection while it waits out the rate limit
+    for _ in range(80):
+        row = await client.db.query_one(
+            "SELECT state, run_at > now() AS future FROM jorb WHERE id=$1", job_id
+        )
+        if row["state"] == "queued" and row["future"]:
+            break
+        await asyncio.sleep(0.1)
+    assert row["state"] == "queued" and row["future"], dict(row)
+
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=40)
+    assert row["result"] == {"charged": 3, "cents": 1999}
+    assert row["error_count"] == 1  # the -b card's 503
+
+    # -b was really re-sent; -a was NOT, because its step had committed
+    assert [refs[0], refs[1], refs[1], refs[2]] == CHARGES
+
+
+# ===========================================================================
+# 6. Human in the loop: publish, wait, be told
+# ===========================================================================
+
+
+class AwaitRefundApproval(Job):
+    """Publishes what it needs, then blocks on its mailbox."""
+
+    async def task(self, ref: str, timeout: float = 25) -> dict[str, Any]:
+        await self.set_event("awaiting", {"ref": ref})
+        decision = await self.recv(topic="refund", timeout_seconds=timeout)
+        return {"ref": ref, "approved": bool(decision and decision.get("ok"))}
+
+
+async def test_an_operator_approves_a_waiting_job(
+    client, live_worker, unique_queue, batch_ref
+):
+    await live_worker()
+
+    job_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.AwaitRefundApproval",
+        queue=unique_queue,
+        tags={"ref": batch_ref, "needs": "approval"},
+        ref=batch_ref,
+    )
+
+    # a dashboard finds it by tag, and reads what it is waiting for
+    found = await client.search_jobs(tags={"needs": "approval"})
+    assert job_id in [j.id for j in found]
+    assert await client.get_event(job_id, "awaiting", timeout=10) == {"ref": batch_ref}
+
+    await client.send_message(job_id, {"ok": True}, topic="refund")
+
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=30)
+    assert row["result"] == {"ref": batch_ref, "approved": True}
+
+
+# ===========================================================================
+# 7. Batch import: enqueue thousands, watch the queue drain
+# ===========================================================================
+
+
+@job
+class ImportRow(Job):
+    """Registered, so the producer enqueues it with checked arguments."""
+
+    async def task(self, sku: str, units: int) -> dict[str, Any]:
+        return {"sku": sku, "units": units}
+
+
+async def test_a_batch_enqueue_lands_every_row(client, live_worker, unique_queue):
+    await live_worker()
+
+    rows = [
+        ("pyjobby_tests.test_examples_doc.ImportRow", {"sku": f"sku-{i}", "units": i})
+        for i in range(200)
+    ]
+    ids = await client.enqueue_batch(rows, queue=unique_queue)
+    assert len(ids) == 200
+    assert len(set(ids)) == 200
+
+    stats = await client.queue_stats(unique_queue)
+    assert sum(stats.values()) == 200  # every row landed, whatever it is doing now
+
+    # the typed enqueue catches a producer's typo before any INSERT
+    with pytest.raises(TypeError):
+        await ImportRow.enqueue(client, queue=unique_queue, sku="x", unts=1)
+
+
+# ===========================================================================
+# 8. Priority and capability routing
+# ===========================================================================
+
+
+async def test_a_lower_priority_number_is_claimed_first(
+    client, live_worker, unique_queue
+):
+    """The direction that reads backwards until you have seen it once."""
+    urgent = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=10,
+        image="urgent.png",
+        size="thumb",
+    )
+    normal = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=100,
+        image="normal.png",
+        size="thumb",
+    )
+    background = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=900,
+        image="background.png",
+        size="thumb",
+    )
+
+    await live_worker()  # started AFTER the enqueues, so it sees all three
+
+    for jid in (urgent, normal, background):
+        await wait_for_job_state(client.db, jid, ("finished",), timeout=30)
+
+    order = await client.db.query(
+        "SELECT id, priority FROM jorb WHERE id = ANY($1::bigint[]) ORDER BY started_at",
+        [urgent, normal, background],
+    )
+    assert [r["id"] for r in order] == [urgent, normal, background]
+    assert [r["priority"] for r in order] == [10, 100, 900]
+
+
+async def test_a_priority_above_the_ceiling_is_refused_at_enqueue(client, unique_queue):
+    """The trap on the other end, closed where the caller can still see it.
+
+    Workers claim ``priority <= their ceiling`` (1000 by default), so a job
+    enqueued above that is not "low priority" -- it is unclaimable, and it
+    would sit queued while every worker ignores it, with no error, no retry
+    and no dead letters entry. The client refuses it instead, and says what to do.
+    """
+    with pytest.raises(ValueError) as refused:
+        await client.enqueue(
+            "pyjobby_tests.test_examples_doc.ResizeImage",
+            queue=unique_queue,
+            priority=5000,
+            image="never.png",
+            size="thumb",
+        )
+    message = str(refused.value)
+    assert "priority 5000 is above the worker priority ceiling (1000)" in message
+    assert "priority_ceiling=5000" in message  # and how to allow it deliberately
+
+    # refused means NOT WRITTEN: no row to find later and wonder about
+    assert (
+        await client.db.query_val(
+            "SELECT count(*) FROM jorb WHERE queue = $1", unique_queue
+        )
+        == 0
+    )
+
+    # exactly at the ceiling is fine, and is what "least urgent" means here
+    at_ceiling = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=1000,
+        image="ok.png",
+        size="thumb",
+    )
+    assert (
+        await client.db.query_val("SELECT priority FROM jorb WHERE id=$1", at_ceiling)
+        == 1000
+    )
+
+
+async def test_a_raised_ceiling_is_declared_by_the_client_and_the_worker(
+    client, live_worker, unique_queue
+):
+    """A deployment that really runs high-ceiling workers says so twice.
+
+    The ceiling is a WORKER setting the client cannot observe, so the client
+    takes it as a declaration (``priority_ceiling=``) and the fleet takes it as a
+    flag (``hyper jobs worker --priority-ceiling``). Declaring it on the client alone does not make
+    the job runnable -- only a worker at that ceiling claims it.
+    """
+    loud = JobClient(client.db, priority_ceiling=5000)
+    low_urgency = await loud.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=5000,
+        image="eventually.png",
+        size="thumb",
+    )
+
+    # a default-ceiling worker is blind to it
+    await live_worker()
+    normal = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        priority=100,
+        image="now.png",
+        size="thumb",
+    )
+    await wait_for_job_state(client.db, normal, ("finished",), timeout=20)
+    assert (
+        await client.db.query_val("SELECT state FROM jorb WHERE id=$1", low_urgency)
+        == "queued"
+    )
+
+    # a worker whose ceiling covers it runs it
+    await live_worker(priority_ceiling=5000)
+    await wait_for_job_state(client.db, low_urgency, ("finished",), timeout=20)
+
+
+async def test_a_capability_job_is_ignored_by_a_worker_without_it(
+    client, live_worker, unique_queue
+):
+    """Routing: the GPU job waits until a GPU worker exists."""
+    gpu_job = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        capability="gpu",
+        image="a.png",
+        size="large",
+    )
+    plain_job = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ResizeImage",
+        queue=unique_queue,
+        image="b.png",
+        size="large",
+    )
+
+    await live_worker(capabilities=("test",))  # no gpu
+    await wait_for_job_state(client.db, plain_job, ("finished",), timeout=20)
+    assert (
+        await client.db.query_val("SELECT state FROM jorb WHERE id=$1", gpu_job)
+        == "queued"
+    )
+
+    await live_worker(capabilities=("test", "gpu"))
+    await wait_for_job_state(client.db, gpu_job, ("finished",), timeout=20)
+
+
+# ===========================================================================
+# 9. A recurring report, driven by the scheduler
+# ===========================================================================
+
+
+class DailyRevenueReport(Job):
+    """The job a cron schedule creates; it reads its own schedule metadata."""
+
+    async def task(self, region: str) -> dict[str, Any]:
+        return {
+            "region": region,
+            "schedule_id": self.job["schedule_id"],
+        }
+
+
+async def test_a_schedule_creates_and_runs_its_job(
+    client, live_worker, unique_queue, batch_ref
+):
+    """The whole path: define the schedule, let ``hyper jobs scheduler`` fire it.
+
+    The test backdates ``next_run_at`` and runs a single poll rather than
+    waiting a real minute for the cron to come round; everything else — the
+    pending key, the admin_data, the created job — is what production does.
+    """
+    await live_worker()
+
+    conn = client.db
+    schedule = await AdminAPI(conn).create_schedule(
+        ScheduleSpec(
+            name=f"daily-revenue-{batch_ref}",
+            job_name="pyjobby_tests.test_examples_doc.DailyRevenueReport",
+            cron="0 2 * * *",
+            timezone="America/New_York",
+            queue=unique_queue,
+            kwargs={"region": "emea"},
+            max_active_runs=1,
+            jitter_seconds=0,
+            disable_after_failures=3,
+            description="Daily revenue report at 2am Eastern",
+        ),
+        created_by=SYSTEM_ACTOR,
+    )
+    assert schedule["next_run_at"] > utc_now()
+
+    # force it due now instead of waiting for 02:00 Eastern
+    await conn.execute(
+        "UPDATE jorb_schedule SET next_run_at = now() - interval '1 minute' WHERE id = $1",
+        schedule["id"],
+    )
+
+    worker = Scheduler(conn, scheduler_interval_seconds=0.05)
+    task = asyncio.create_task(worker.run())
+    # Polled to the OUTCOME, not slept for a duration. Half a second is
+    # ten poll intervals on an idle box and can be zero on a loaded CI
+    # runner, so the sleep was a flake that would present as "the
+    # scheduler did not fire" -- the one failure this test is supposed to
+    # be able to report honestly. The deadline is generous because it is
+    # never reached when the code works.
+    #
+    # Through the same Database the scheduler runs on: it is a pool, so the
+    # poll and the scheduler's own loop each take a connection of their own.
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        if await client.db.query_val(
+            "SELECT fired_count FROM jorb_schedule WHERE id = $1",
+            schedule["id"],
+        ):
+            break
+        await asyncio.sleep(0.02)
+    worker.stop()
+    await asyncio.wait_for(task, timeout=event_wait_ceiling())
+
+    after = await conn.query_one(
+        "SELECT * FROM jorb_schedule WHERE id = $1", schedule["id"]
+    )
+
+    assert after["fired_count"] == 1
+    assert after["next_run_at"] > utc_now()  # advanced to the following 02:00
+
+    job_id = await client.db.query_val(
+        "SELECT id FROM jorb WHERE schedule_id = $1",
+        schedule["id"],
+    )
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=30)
+    assert row["result"] == {
+        "region": "emea",
+        "schedule_id": schedule["id"],
+    }
+    # the pending key is what makes a second scheduler instance a no-op
+    assert row["pending_key"].startswith(f"schedule:{schedule['id']}:")
+
+
+# ===========================================================================
+# 10. Waiting for an answer from the enqueuing process
+# ===========================================================================
+
+
+class Estimate(Job):
+    """A short job whose caller wants the number back."""
+
+    async def task(self, cents: int) -> dict[str, Any]:
+        await self.set_event("progress", {"pct": 50})
+        return {"total": cents * 2}
+
+
+async def test_a_caller_can_wait_for_the_result(client, live_worker, unique_queue):
+    await live_worker()
+
+    handle = await client.enqueue_handle(
+        "pyjobby_tests.test_examples_doc.Estimate", queue=unique_queue, cents=250
+    )
+    assert await handle.event("progress", timeout=event_wait_ceiling()) == {"pct": 50}
+    assert await handle.wait(timeout=event_wait_ceiling()) == {"total": 500}
+    assert await handle.status() == "finished"
+
+
+class QuoteUnavailable(Job):
+    """The other half of waiting: the job the caller was waiting on failed."""
+
+    def task(self) -> None:
+        raise ValueError("no price for that region")
+
+
+async def test_a_dead_lettered_job_raises_at_the_waiter(
+    client, live_worker, unique_queue
+):
+    await live_worker()
+
+    handle = await client.enqueue_handle(
+        "pyjobby_tests.test_examples_doc.QuoteUnavailable",
+        queue=unique_queue,
+        max_attempts=1,
+        retry_delay_seconds=0,
+    )
+
+    with pytest.raises(JobFailedError, match="no price for that region"):
+        await handle.wait(timeout=30)
+
+
+# ===========================================================================
+# 11. Streaming a long job's output to a client that renders it live
+# ===========================================================================
+
+
+class ExportLedger(Job):
+    """Streams each page of an export as it is produced, then closes."""
+
+    async def task(self, account: int, pages: int = 3) -> dict[str, Any]:
+        for page in range(pages):
+            rows = await self.step(f"page-{page}", self.fetch_page, account, page)
+            await self.stream_write("pages", {"page": page, "rows": rows})
+            await asyncio.sleep(0.4)  # stands in for the work of a real page
+        await self.stream_close("pages")
+        return {"pages": pages}
+
+    def fetch_page(self, account: int, page: int) -> list[dict[str, Any]]:
+        FETCHES.append(page)
+        return [{"account": account, "id": page * 10 + n} for n in range(2)]
+
+
+async def test_the_client_renders_pages_while_the_job_is_still_running(
+    client, live_worker, unique_queue
+):
+    """The claim the example makes: output arrives DURING the run.
+
+    The job pauses between pages, so a reader that only worked once the job
+    had finished would fail this on the state assertion rather than pass it
+    slowly.
+    """
+    await live_worker()
+    FETCHES.clear()
+
+    job_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.ExportLedger", queue=unique_queue, account=42
+    )
+
+    pages = []
+    async with asyncio.timeout(30):
+        async for page in client.read_stream(job_id, "pages"):
+            if not pages:
+                assert (await client.get_job(job_id)).state in ("claimed", "running")
+            pages.append(page)
+
+    assert [p["page"] for p in pages] == [0, 1, 2]
+    assert pages[0]["rows"] == [{"account": 42, "id": 0}, {"account": 42, "id": 1}]
+
+    row = await wait_for_job_state(client.db, job_id, ("finished",))
+    assert row["result"] == {"pages": 3}
+    assert await client.get_stream(job_id, "pages") == {
+        "values": pages,
+        "closed": True,
+    }
+    # every page was produced once, by the one attempt that ran
+    assert FETCHES == [0, 1, 2]
+
+
+# ===========================================================================
+# 12. Multi-tenant reports: lanes, a debounced burst, an identity, a fork
+# ===========================================================================
+
+
+# The tenants whose reports were really collected, so the examples can count
+# the expensive query rather than assert about elapsed time.
+COLLECTED: list[tuple[str, str]] = []
+
+
+class TenantReport(Job):
+    """One tenant's report: collect the rows, render them, stream the stages.
+
+    Two steps, because the collect is the expensive half and a fork of a
+    failed render must not pay for it twice. Two stream rows, because the
+    caller renders a progress list while this runs rather than waiting for
+    the result.
+
+    ``render_ok`` and ``pause`` are the two kwargs the document omits, and
+    both stand in for something a doc example cannot have: ``render_ok``
+    is the bug the incident story deploys a fix for (the fork flips it
+    through ``kwargs_override`` instead of waiting for a release), and
+    ``pause`` is the work a real report does, without which nothing would
+    still be running when the stream reader arrives.
+    """
+
+    async def task(
+        self,
+        account: str,
+        month: str,
+        revision: int = 1,
+        render_ok: bool = True,
+        pause: float = 0.0,
+    ) -> dict[str, Any]:
+        rows = await self.step("collect", self.collect, account, month)
+        await self.stream_write("progress", {"stage": "collected", "rows": rows})
+        await asyncio.sleep(pause)  # stands in for the work of a real report
+        url = await self.step("render", self.render, account, month, render_ok)
+        await self.stream_write("progress", {"stage": "rendered", "url": url})
+        await self.stream_close("progress")
+        return {"account": account, "revision": revision, "url": url}
+
+    def collect(self, account: str, month: str) -> int:
+        COLLECTED.append((account, month))  # the expensive query, counted
+        return 3
+
+    def render(self, account: str, month: str, render_ok: bool) -> str:
+        if not render_ok:
+            raise RuntimeError("the renderer has no template for that month")
+        return f"s3://reports/{account}/{month}.pdf"
+
+
+async def test_a_burst_of_regenerate_clicks_becomes_one_run_of_the_latest(
+    client, live_worker, unique_queue, batch_ref
+):
+    """The dashboard's `Regenerate` button, pressed three times in a row.
+
+    Three calls, one job, and the revision that runs is the one from the
+    LAST click -- which is the whole reason this is `debounce()` and not a
+    `pending_key`.
+    """
+    COLLECTED.clear()
+    key = f"report:{batch_ref}"
+
+    ids = []
+    for revision in (1, 2, 3):
+        job_id, created = await client.debounce(
+            "pyjobby_tests.test_examples_doc.TenantReport",
+            key=key,
+            period_seconds=1.0,
+            cap_seconds=2.0,
+            queue=unique_queue,
+            lane=batch_ref,
+            account=batch_ref,
+            month="2026-07",
+            revision=revision,
+        )
+        ids.append(job_id)
+        assert created is (revision == 1)  # only the first call opened a window
+
+    assert len(set(ids)) == 1  # three clicks, one row
+    row = await client.db.query_one("SELECT * FROM jorb WHERE id = $1", ids[0])
+    assert row["kwargs"]["revision"] == 3  # the freshest arguments win
+    assert row["lane"] == batch_ref
+    # the cap the FIRST call wrote is a ceiling every later bounce clamps to
+    assert row["debounce_deadline_at"] is not None
+    assert row["run_at"] <= row["debounce_deadline_at"]
+
+    # a fourth click asking for a much longer quiet window cannot push the
+    # job past that ceiling
+    await client.debounce(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        key=key,
+        period_seconds=600.0,
+        cap_seconds=2.0,
+        queue=unique_queue,
+        lane=batch_ref,
+        account=batch_ref,
+        month="2026-07",
+        revision=4,
+    )
+    capped = await client.db.query_one("SELECT * FROM jorb WHERE id = $1", ids[0])
+    assert capped["run_at"] == capped["debounce_deadline_at"]
+
+    await live_worker()
+    finished = await wait_for_job_state(client.db, ids[0], ("finished",), timeout=30)
+    assert finished["result"]["revision"] == 4
+    assert [(batch_ref, "2026-07")] == COLLECTED  # one run, not four
+
+
+async def test_the_client_tails_the_report_it_asked_for(
+    client, live_worker, unique_queue, batch_ref
+):
+    """The progress list the dashboard renders while the report is built."""
+    await live_worker()
+
+    job_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        queue=unique_queue,
+        lane=batch_ref,
+        account=batch_ref,
+        month="2026-07",
+        pause=1.0,  # so the first row really does arrive mid-run
+    )
+
+    stages = []
+    async with asyncio.timeout(30):
+        async for update in client.read_stream(job_id, "progress"):
+            if not stages:
+                assert (await client.get_job(job_id)).state in ("claimed", "running")
+            stages.append(update["stage"])
+
+    assert stages == ["collected", "rendered"]
+    row = await wait_for_job_state(client.db, job_id, ("finished",), timeout=20)
+    assert row["result"]["url"].endswith(f"{batch_ref}/2026-07.pdf")
+
+
+async def test_the_billing_webhook_cannot_generate_the_same_close_twice(
+    client, unique_queue, batch_ref
+):
+    """The other entry point: a webhook that retries must not double-generate."""
+    identity = f"report:{batch_ref}:2026-07:final"
+
+    first, created = await client.enqueue_identified(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        idempotency_key=identity,
+        queue=unique_queue,
+        lane=batch_ref,
+        account=batch_ref,
+        month="2026-07",
+    )
+    assert created is True
+
+    # the webhook's own retry, with the same body
+    again, created_again = await client.enqueue_identified(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        idempotency_key=identity,
+        queue=unique_queue,
+        lane=batch_ref,
+        account=batch_ref,
+        month="2026-07",
+    )
+    assert (again, created_again) == (first, False)  # the job it already made
+
+    # ...and it does not re-arm when the job finishes, unlike a pending_key
+    await client.db.execute("UPDATE jorb SET state='finished' WHERE id=$1", first)
+    once_more, created_once_more = await client.enqueue_identified(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        idempotency_key=identity,
+        queue=unique_queue,
+        account=batch_ref,
+        month="2026-07",
+    )
+    assert (once_more, created_once_more) == (first, False)
+
+    found = await client.get_job_by_identity(identity)
+    assert found is not None and found.id == first
+
+
+async def test_one_tenants_backlog_does_not_hold_up_another_tenant(
+    client, live_worker, unique_queue, batch_ref
+):
+    """The starvation `lane_limits` exists to end, in the shape that
+    produces it: the noisy tenant's whole backlog is enqueued FIRST, so it
+    sorts ahead of the quiet tenant's single report at every claim.
+
+    Queue-wide, a cap of 1 makes the quiet tenant wait out all four. Per
+    lane, a cap of 1 means one in flight PER TENANT, so the second worker
+    takes the quiet tenant's report while the first is still on the noisy
+    one -- and it finishes before the noisy backlog does.
+    """
+    noisy, quiet = f"{batch_ref}-noisy", f"{batch_ref}-quiet"
+
+    conn = client.db
+    await AdminAPI(conn).set_queue_control(
+        unique_queue, max_active_jobs=1, lane_limits=True
+    )
+
+    noisy_ids = [
+        await client.enqueue(
+            "pyjobby_tests.test_examples_doc.TenantReport",
+            queue=unique_queue,
+            lane=noisy,
+            account=noisy,
+            month=f"2026-0{n}",
+            pause=0.3,
+        )
+        for n in range(1, 5)
+    ]
+    quiet_id = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        queue=unique_queue,
+        lane=quiet,
+        account=quiet,
+        month="2026-07",
+        pause=0.3,
+    )
+
+    await live_worker()
+    await live_worker()
+
+    quiet_row = await wait_for_job_state(client.db, quiet_id, ("finished",), timeout=30)
+    for jid in noisy_ids:
+        await wait_for_job_state(client.db, jid, ("finished",), timeout=30)
+
+    # the quiet tenant did not queue behind four of somebody else's reports
+    noisy_last = await client.db.query_val(
+        "SELECT max(finished_at) FROM jorb WHERE id = ANY($1::bigint[])", noisy_ids
+    )
+    assert quiet_row["finished_at"] < noisy_last
+
+    # and the cap still bound the noisy lane: its four ran one at a time
+    starts = await client.db.query(
+        "SELECT started_at, finished_at FROM jorb WHERE id = ANY($1::bigint[]) "
+        "ORDER BY started_at",
+        noisy_ids,
+    )
+    for earlier, later in zip(starts, starts[1:], strict=False):
+        assert earlier["finished_at"] <= later["started_at"]
+
+
+async def test_the_fix_is_forked_from_the_failing_step_and_keeps_the_lane(
+    client, live_worker, unique_queue, batch_ref
+):
+    """The incident: the render broke, the collect was expensive, the
+    original stays dead-lettered as the record of what happened."""
+    COLLECTED.clear()
+    await live_worker()
+
+    broken = await client.enqueue(
+        "pyjobby_tests.test_examples_doc.TenantReport",
+        queue=unique_queue,
+        lane=batch_ref,
+        max_attempts=1,
+        retry_delay_seconds=0,
+        account=batch_ref,
+        month="2026-07",
+        render_ok=False,
+    )
+    await wait_for_job_state(client.db, broken, ("dead_lettered",), timeout=30)
+    assert [(batch_ref, "2026-07")] == COLLECTED
+
+    # deploy the fix, then fork from the step that broke
+    fork = await client.fork_job_from_failure(
+        broken,
+        kwargs_override={
+            "account": batch_ref,
+            "month": "2026-07",
+            "render_ok": True,
+        },
+    )
+    # the render is step 3: `collect`, the `stream_write` that follows it,
+    # then `render` -- every checkpointed call takes a number, streams too
+    assert fork.from_step == 3 and fork.steps_copied == 2
+
+    row = await wait_for_job_state(client.db, fork.job_id, ("finished",), timeout=30)
+    assert row["result"]["url"].endswith(f"{batch_ref}/2026-07.pdf")
+    assert row["forked_from"] == broken
+    assert row["lane"] == batch_ref  # whose work it is, so it carries
+    assert row["idempotency_key"] is None  # which work it is, so it does not
+
+    # the expensive collect was fast-forwarded, not paid for again
+    assert [(batch_ref, "2026-07")] == COLLECTED
+    # ...and the fork's stream holds only what the fork really produced: the
+    # copied `stream_write` checkpoint fast-forwards and appends nothing
+    assert await client.get_stream(fork.job_id, "progress") == {
+        "values": [{"stage": "rendered", "url": row["result"]["url"]}],
+        "closed": True,
+    }
+    # ...and the source is untouched, still dead-lettered, still the record
+    source = await client.db.query_one("SELECT * FROM jorb WHERE id = $1", broken)
+    assert source["state"] == "dead_lettered"
+
+
+# ===========================================================================
+# The database an admin call needs
+# ===========================================================================
+
+
+async def test_a_schedule_round_trips_its_kwargs_through_the_platform_database(
+    database: Database, batch_ref
+):
+    """An admin call needs nothing but the platform Database.
+
+    ``jorb_schedule.kwargs`` is JSONB. The old driver needed a connection
+    built with pyjobby's JSON codecs for a dict to bind at all -- the trap
+    that once made ``JobClient.enqueue()`` fail in production against a pool
+    built without them. The platform driver binds a dict as JSON and reads
+    jsonb back as Python values, so the same dict comes back unchanged.
+    """
+    kwargs = {"region": "emea", "depth": 3, "flags": [True, None]}
+    api = AdminAPI(database)
+    schedule = await api.create_schedule(
+        ScheduleSpec(
+            name=f"platform-{batch_ref}",
+            job_name="pyjobby_tests.test_examples_doc.DailyRevenueReport",
+            cron="0 2 * * *",
+            kwargs=kwargs,
+        ),
+        created_by=SYSTEM_ACTOR,
+    )
+    try:
+        assert schedule["kwargs"] == kwargs
+        stored = await database.query_val(
+            "SELECT kwargs FROM jorb_schedule WHERE id = $1", schedule["id"]
+        )
+        assert stored == kwargs
+    finally:
+        await api.delete_schedule(schedule["name"])

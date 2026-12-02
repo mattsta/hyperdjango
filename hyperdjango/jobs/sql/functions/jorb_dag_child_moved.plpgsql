@@ -1,0 +1,26 @@
+BEGIN
+    -- The node that started this child run follows it. A node showing an
+    -- outcome the child run no longer has -- the child was revived by a retry,
+    -- or reached another outcome -- goes back to waiting on it; that
+    -- terminal -> waiting transition settles the parent run
+    -- (jorb_dag_complete), whose gate mirrors the child's outcome onto it.
+    UPDATE jorb
+       SET state = 'waiting',
+           run_epoch = run_epoch + 1,
+           finished_at = NULL,
+           updated_at = now()
+     WHERE id = NEW.parent_job_id
+       AND state IN ('finished', 'dead_lettered', 'cancelled')
+       AND state IS DISTINCT FROM CASE NEW.state
+               WHEN 'finished' THEN 'finished'
+               WHEN 'failed' THEN 'dead_lettered'
+               WHEN 'cancelled' THEN 'cancelled'
+           END;
+
+    -- The child run reached an outcome: the parent run's gate mirrors it onto
+    -- the node waiting on it (finished, dead-lettered, cancelled).
+    IF NEW.state IN ('finished', 'failed', 'cancelled') AND NEW.parent_dag_id IS NOT NULL THEN
+        PERFORM jorb_release_dag(NEW.parent_dag_id);
+    END IF;
+    RETURN NULL;
+END;

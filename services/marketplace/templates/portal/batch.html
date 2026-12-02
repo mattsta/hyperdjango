@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ job.id }}{% endblock %}
+{% block content %}
+<h2>{{ job.id }} <span class="pill">{{ job.state }}</span></h2>
+<p class="muted">{{ job.provider }} · offer #{{ job.offer_id }} · submitted {{ job.submitted_at }} · due by {{ job.due_by }}
+   · billed {{ job.billed }} {{ job.currency }}</p>
+<div class="card">
+    <table>
+        <tr><th>Item</th><th>Request</th><th>State</th><th class="num">Billed</th></tr>
+        {% for item in job["items"] %}
+        <tr><td>{{ item.custom_id }}</td><td><a href="/portal/requests/{{ item.request_id }}">{{ item.request_id }}</a></td>
+            <td><span class="pill">{{ item.state }}</span></td><td class="num">{{ item.billed }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

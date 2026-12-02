@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block content %}
+        <div class="actions">
+            <button class="btn btn-success" onclick="showAddScheduleModal()">+ Add Schedule</button>
+            <button class="btn" hx-get="/api/schedules?format=html" hx-target="#schedules-table" hx-swap="innerHTML">
+                🔄 Refresh
+            </button>
+        </div>
+
+        <div id="schedules-table" hx-get="/api/schedules?format=html" hx-trigger="load, every 10s" hx-swap="innerHTML">
+            Loading schedules...
+        </div>
+
+        <!-- Add Schedule Modal -->
+        <div id="addScheduleModal" class="modal">
+            <div class="modal-content">
+                <h2>Create New Schedule</h2>
+                <form hx-post="/api/schedules?format=html" hx-target="#schedules-table" hx-swap="innerHTML" onsubmit="closeAddScheduleModal()">
+                    <div class="form-group">
+                        <label>Schedule Name *</label>
+                        <input type="text" name="name" required placeholder="daily-cleanup">
+                    </div>
+
+                    {#
+                      Exactly one target (ScheduleSpec): a job class, or a
+                      declared DAG each tick starts a run of.
+                    #}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Job Class</label>
+                            <input type="text" name="job_name" placeholder="myapp.jobs.CleanupJob">
+                        </div>
+                        <div class="form-group">
+                            <label>or DAG</label>
+                            <input type="text" name="dag_name" placeholder="etl.nightly">
+                            <small>A declared DAG (@dag): each tick starts one run of it.</small>
+                        </div>
+                    </div>
+
+                    {#
+                      What each tick fires with: a job's arguments by name, or
+                      a DAG run's params -- a JSON object each (the field's
+                      text is read as one; anything else is the 400 naming it).
+                    #}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Job Arguments (JSON)</label>
+                            <textarea name="kwargs" rows="2" placeholder='{"user_id": 7}'></textarea>
+                            <small>A job target's keyword arguments.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>or DAG Params (JSON)</label>
+                            <textarea name="params" rows="2" placeholder='{"region": "eu"}'></textarea>
+                            <small>A DAG target's run params.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Timezone</label>
+                            <input type="text" name="timezone" value="UTC">
+                            <small>The cron expression's wall clock (an IANA zone).</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Capability</label>
+                            <input type="text" name="capability" placeholder="(any worker)">
+                            <small>Only a worker advertising it claims the fired jobs.</small>
+                        </div>
+                    </div>
+
+                    {#
+                      Exactly one timing, as `schedules add` takes it: a cron
+                      expression, or an interval (every N seconds, with an
+                      optional anchor its ticks are counted from). The server
+                      refuses neither-or-both with a 400 naming both fields.
+                    #}
+                    <div class="form-group">
+                        <label>Cron Expression</label>
+                        <input type="text" name="cron" placeholder="0 2 * * *">
+                        <small>Examples: "0 2 * * *" (2am daily), "0 * * * *" (hourly), "*/5 * * * *" (every 5 min). Leave empty to fire every N seconds instead.</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Every (seconds)</label>
+                            <input type="number" name="every_seconds" min="0" step="any" placeholder="3600">
+                            <small>Instead of a cron expression: any positive number of seconds (0.5, 90, 25200).</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Anchor</label>
+                            <input type="text" name="anchor" placeholder="2026-01-01T02:00:00+00:00">
+                            <small>With every: the instant its ticks are counted from, ISO 8601 with an offset (default the Unix epoch).</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tenant Kind</label>
+                            <select name="tenant_kind">
+                                <option value="">(none, or a plain tenant)</option>
+                                {% for kind in tenant_kinds %}
+                                <option value="{{ kind }}">{{ kind }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tenant ID</label>
+                            <input type="number" name="tenant_id" placeholder="(none)">
+                            <small>The tenant every fired job runs inside. Empty: none.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Queue</label>
+                            <input type="text" name="queue" value="default">
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            {#
+                              The one value on this page the server has to
+                              supply: the fleet's priority ceiling. The
+                              browser-side `max` is a courtesy; POST
+                              /api/schedules refuses the value anyway. The
+                              wording is the point -- the ordering is inverted
+                              from everyone's intuition, and that inversion is
+                              what mints the unclaimable job.
+                            #}
+                            <input type="number" name="priority" value="100" max="{{ priority_ceiling }}">
+                            <small>LOWER is MORE urgent. Above the worker priority ceiling ({{ priority_ceiling }}) no worker ever claims the job.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="2" placeholder="What does this schedule do?"></textarea>
+                    </div>
+
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">Safety Features</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Max Active Runs</label>
+                            <input type="number" name="max_active_runs" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Jitter (seconds)</label>
+                            <input type="number" name="jitter_seconds" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Backpressure Threshold</label>
+                            <input type="number" name="backpressure_threshold" value="1000" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Circuit Breaker Threshold</label>
+                            <input type="number" name="disable_after_failures" value="5" min="1">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Missed-Tick Backfill</label>
+                            {#
+                              The bound IS the opt-in: 0 keeps the platform
+                              default (a scheduler that was down skips the
+                              ticks it missed), and N caps a recovery at the N
+                              most recent -- there is deliberately no way to
+                              ask for "all of them".
+                            #}
+                            <input type="number" name="backfill_limit" value="0" min="0">
+                            <small>0 skips missed ticks. N fires the N most recent after an outage, and records the rest.</small>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-success">Create Schedule</button>
+                        <button type="button" class="btn" onclick="closeAddScheduleModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+{% endblock %}
+{% block scripts %}
+    <script>
+        function showAddScheduleModal() {
+            document.getElementById('addScheduleModal').classList.add('active');
+        }
+
+        function closeAddScheduleModal() {
+            document.getElementById('addScheduleModal').classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('addScheduleModal');
+            if (event.target === modal) {
+                closeAddScheduleModal();
+            }
+        }
+    </script>
+{% endblock %}

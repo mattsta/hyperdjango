@@ -1,0 +1,105 @@
+# The jobs configuration of the bundled pyjobby service (TOML, read as data —
+# never executed).
+#
+# Every `hyper jobs ...` command (worker, scheduler, monitor, web, ws, the
+# operator verbs, doctor, bench) takes this file with the group's -c/--config.
+# A file named there must exist; without one, ./jobs.toml is read when
+# present, else the environment and the defaults alone.
+#
+# The environment overrides this file: every key below has a variable,
+# JOBS_<KEY> -- JOBS_PRIORITY_CEILING, JOBS_APP_VERSION,
+# JOBS_LIVENESS_GRACE_SECONDS, JOBS_SNAPSHOT_INTERVAL_SECONDS (a [worker] key:
+# JOBS_WORKER_<KEY>). A value that varies per deployment (a build stamp, a
+# password) belongs in the environment: either that variable, or a
+# "${NAME}" reference in a value here, replaced with NAME's value when the
+# file loads (app_version = "2026.11.06+${GIT_SHA}"). A reference to a
+# variable that is not set is refused by name, never read as empty; "$${" is
+# a literal "${". A key the loader does not know, or a value of the wrong
+# type, is refused at startup.
+
+# The DATABASE is not named here. It is the platform setting JOB_ENGINE_DATABASE_URL
+# (environment HYPER_JOB_ENGINE_DATABASE_URL, the Django setting, .env) -- the one an
+# application's embedded JobQueue reads too, so every half of a deployment
+# runs on the same database -- else the platform's DATABASE_URL; a command's
+# --database overrides it for one run. A [db_params] table (at the end of the
+# file, after every top-level key) holds libpq connection parameters merged
+# into that URL -- TLS, a password or service file, failover:
+#
+#   [db_params]
+#   sslmode = "verify-full"
+#   sslrootcert = "/etc/jobs/db-ca.crt"
+#   target_session_attrs = "read-write"
+#
+# (services/pyjobby/docs/deployment-guide.md, "Connection parameters").
+
+# EVERY TOP-LEVEL SETTING COMES FIRST, before the first [table] header. TOML
+# has no way back out to the root: a bare key written after a `[table]` header
+# belongs to that table, so `priority_ceiling` down there is not the deployment's
+# ceiling (the loader refuses it by name).
+
+# The priority ceiling this deployment's workers run with (`hyper jobs worker --priority-ceiling`).
+# Declared once here so every enqueuing surface refuses a job no worker
+# would ever claim. LOWER numbers are MORE urgent; default 1000. An integer.
+# Environment: JOBS_PRIORITY_CEILING.
+priority_ceiling = 1000
+
+# This deployment's APPLICATION code version, for pinning in-flight work to
+# matching code across a rolling deploy. Read by both halves of the pin: `hyper jobs worker`
+# advertises it (`hyper jobs worker --app-version`); producers build their
+# JobClient from this file (`JobClient.from_config("jobs.toml")`) or pass the
+# same value (`app_version=`), and it is stamped on every enqueue. Commented
+# out = nothing is pinned, which is the default and what most deployments
+# want; a job with no app_version is claimed by every worker. A quoted
+# string (an unquoted 20260728 is refused). Environment: JOBS_APP_VERSION,
+# which is where a build stamp usually comes from.
+# app_version = "2026.07.28+a1b2c3d"
+
+# Seconds without a heartbeat before a worker counts as dead. Workers beat
+# every 10s by default (`hyper jobs worker --heartbeat-interval-seconds`), so keep this comfortably
+# above twice that: a grace the heartbeat cannot beat makes LIVE workers look
+# dead and requeues their jobs out from under them, repeatedly.
+#
+# SEVERAL PROCESSES READ THIS, which is why it is a deployment key and the
+# monitor has no flag or [monitor] key for it. hyper jobs monitor ACTS on it (it
+# is the one that requeues a silent worker's jobs); `hyper jobs doctor`, the
+# front's /metrics and workers page, and the live dashboard all REPORT by it.
+# Seconds, finite and >= 0. Environment: JOBS_LIVENESS_GRACE_SECONDS.
+liveness_grace_seconds = 60
+
+# Seconds between the live dashboard feed's aggregate snapshots: the feed's
+# whole database cost (one query per interval, shared by every connected
+# dashboard, none while nobody subscribes). Read by the front and by
+# `hyper jobs ws` (whose --snapshot-interval-seconds overrides it). Seconds, finite
+# and > 0; default 1. Environment: JOBS_SNAPSHOT_INTERVAL_SECONDS.
+# snapshot_interval_seconds = 1.0
+
+# What `hyper jobs worker` runs: every flag of the worker is a key of this
+# table (`--poll-interval-seconds` is poll_interval_seconds), JOBS_WORKER_<KEY> overrides
+# it for one process and the flag for one run. `hyper jobs worker
+# --print-config` prints what a run would use. Every key but `jobs` is
+# optional.
+[worker]
+# The packages (or modules) job classes may be imported from. A row's
+# job_name outside every one of them -- and not a class the worker process
+# has already loaded -- is refused by name, so the text of a job row or a
+# schedule never chooses what module a worker imports. Environment:
+# JOBS_WORKER_JOBS; flag: --jobs (repeatable).
+# ["*"] alone (never beside a package) opts back in to importing ANY
+# importable path a row names, still refusing a non-Job: see the security
+# note in docs/deployment-guide.md. The front also serves the classes in these
+# packages' own HTTP endpoints (Job.web, /jobs/web/<job_name>).
+jobs = ["services.pyjobby.demo_jobs"]
+# queue = ["default"]
+# Workers per queue: the deployment's one count, which an application's
+# embedded JobQueue(workers=None) starts too. JOBS_WORKER_WORKERS, --workers.
+# workers = 4
+# "threads" (the default: threads of one process) or "processes" (one
+# supervised OS process per worker, restarted if it dies: a job that kills
+# its interpreter takes only its own worker). JOBS_WORKER_ISOLATION,
+# --isolation.
+# isolation = "threads"
+# poll_interval_seconds = 5.0
+# The deadline of a job whose enqueue and class name none, in seconds; "none"
+# (the platform's one spelling of no limit, here and in JOBS_WORKER_* and
+# --default-timeout-seconds) is no timeout, and 0 is refused.
+# default_timeout_seconds = 3600

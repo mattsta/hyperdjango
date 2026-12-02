@@ -1,0 +1,95 @@
+DECLARE
+    channel CONSTANT TEXT := TG_ARGV[0];
+    demand  CONSTANT TEXT := TG_ARGV[1];
+    topic   TEXT;
+    wanted  BOOLEAN;
+    payload TEXT;
+BEGIN
+    -- 1. The topic: the finest-grained thing a consumer can register demand
+    --    for. One column read, and nothing else, because everything after
+    --    this point is work the write path may turn out not to need.
+    CASE channel
+        WHEN 'jorb_enqueued'          THEN topic := NEW.queue;
+        WHEN 'jorb_done'              THEN topic := NEW.id::TEXT;
+        WHEN 'jorb_dag_done'          THEN topic := NEW.id::TEXT;
+        WHEN 'jorb_cancel'            THEN topic := NEW.id::TEXT;
+        WHEN 'jorb_event'             THEN topic := NEW.job_id::TEXT;
+        WHEN 'jorb_stream'            THEN topic := NEW.job_id::TEXT;
+        WHEN 'jorb_schedule_executed' THEN topic := NEW.schedule_id::TEXT;
+        ELSE RAISE EXCEPTION 'jorb_notify: unknown channel %', channel;
+    END CASE;
+
+    -- 2. The gate. Every demand predicate in the system is enumerated here.
+    CASE demand
+        -- The trigger's WHEN clause IS the gate: the demand signal lives on
+        -- the very row being written, so the executor evaluates it for free
+        -- and this function is not even reached when nobody is waiting.
+        WHEN 'row_local' THEN
+            wanted := TRUE;
+        -- No gate, and that is a decision, not an oversight: this channel's
+        -- consumer has no polling fallback.
+        WHEN 'ungated' THEN
+            wanted := TRUE;
+        -- Some worker on this queue is parked on the wakeup. Indexed by
+        -- jorb_worker_idle_idx, over a table with one row per worker
+        -- process, whose idle subset is empty exactly when we are busy.
+        WHEN 'idle_worker' THEN
+            wanted := EXISTS (SELECT 1 FROM jorb_worker w
+                               WHERE w.queue = topic
+                                 AND w.idle
+                                 AND w.shutdown_at IS NULL);
+        -- A client is (or was) blocked waiting on this job. One primary-key
+        -- probe on jorb.
+        WHEN 'job_awaited' THEN
+            wanted := EXISTS (SELECT 1 FROM jorb j
+                               WHERE j.id = topic::BIGINT AND j.awaited);
+        ELSE RAISE EXCEPTION 'jorb_notify: unknown demand kind %', demand;
+    END CASE;
+
+    IF NOT wanted THEN
+        RETURN NULL;
+    END IF;
+
+    -- 3. The payload. Built only once the gate has said somebody wants it.
+    --    Always a JSON object naming its INSTALL: the schema these tables
+    --    live in. A NOTIFY channel is database-wide, so every install in the
+    --    database hears every other install's notifications; a bare id or
+    --    queue name cannot say whose it is, and a receiver acting on one
+    --    cancelled another install's job N or told its dashboard about it.
+    --    Receivers read payloads through hyperdjango.jobs.db.notice_for(), which
+    --    answers nothing for another install's.
+    CASE channel
+        WHEN 'jorb_enqueued' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'queue', NEW.queue)::TEXT;
+        WHEN 'jorb_cancel' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'id', NEW.id)::TEXT;
+        WHEN 'jorb_done' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'id', NEW.id,
+                'state', NEW.state)::TEXT;
+        WHEN 'jorb_dag_done' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'id', NEW.id,
+                'state', NEW.state)::TEXT;
+        WHEN 'jorb_event' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'job_id', NEW.job_id,
+                'key', NEW.key)::TEXT;
+        WHEN 'jorb_stream' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA, 'job_id', NEW.job_id,
+                'key', NEW.key)::TEXT;
+        WHEN 'jorb_schedule_executed' THEN
+            payload := json_build_object(
+                'install', TG_TABLE_SCHEMA,
+                'schedule_id', NEW.schedule_id,
+                'schedule_name', NEW.schedule_name,
+                'result', NEW.result,
+                'job_id', NEW.job_id)::TEXT;
+    END CASE;
+
+    PERFORM pg_notify(channel, payload);
+    RETURN NULL;
+END;

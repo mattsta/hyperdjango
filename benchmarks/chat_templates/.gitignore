@@ -1,0 +1,7 @@
+# Model chat templates are fetched on demand by fetch_templates.py.
+# They are model-repo artifacts under each model's own licence and are
+# revised by their vendors, so a committed snapshot would both take on that
+# licensing question and silently freeze the corpus. manifest.json records
+# which revision a run measured.
+templates/
+templates_top/

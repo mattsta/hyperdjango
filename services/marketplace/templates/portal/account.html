@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<p class="muted">Your lines on the {{ account.account }} account, request by request, as rated now
+   (a re-rating is a reversal and new lines, never an edit). Totals are per currency over every request.</p>
+<div class="card">
+    <table id="totals">
+        <tr><th>Currency</th><th class="num">Total</th></tr>
+        {% for currency, amount in account.totals.items() %}<tr><td>{{ currency }}</td><td class="num">{{ amount }}</td></tr>{% endfor %}
+    </table>
+</div>
+{% for req in account.results %}
+<div class="card">
+    <strong>{{ req.request_id }}</strong> <span class="muted">{{ req.currency }} · net {{ req.net }}</span>
+    <table>
+        <tr><th>Metric</th><th class="num">Quantity</th><th class="num">Unit price</th><th>Side</th><th class="num">Amount</th><th>Reverses</th></tr>
+        {% for e in req.lines %}
+        <tr><td>{{ e.metric_code }}</td><td class="num">{{ e.quantity }}</td><td class="num">{{ e.unit_price }}</td>
+            <td>{{ e.side }}</td><td class="num">{{ e.amount }}</td><td>{{ e.reverses or "" }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+{% if not account.results %}<p class="muted">Nothing rated yet.</p>{% endif %}
+{% if account.next_cursor %}<p><a href="{{ page_path }}?cursor={{ account.next_cursor | urlencode }}">Next page</a></p>{% endif %}
+{% endblock %}

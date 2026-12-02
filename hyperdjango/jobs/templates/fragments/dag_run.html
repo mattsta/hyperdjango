@@ -1,0 +1,152 @@
+{#
+  htmx target #run-detail on /dag-runs/{id}: one run as AdminAPI.dag_run_view
+  reads it (hyperdjango.jobs.run_views) --
+
+  * the run: its state, identity, interval, params, parent run, and (an
+    operator) rerun / rerun failed / cancel;
+  * its GRAPH: one box per node (a mapped node's children counted on it),
+    laid out in levels, coloured by state, each a link to the node's job --
+    a run with more nodes than run_views.MAX_GRAPH_NODES is not drawn;
+  * its jobs, one page of them, each with its GANTT bar (its start and finish
+    in the run's span), the asset values it was handed (asset_value(...):
+    each parameter's asset and the materialization its value came from), and
+    (an operator) clear / clear only / mark on a node.
+
+  Every action posts with ?format=html and swaps this fragment back in; the
+  CSRF header rides on every htmx request (base.html).
+#}
+{% set run = view.run %}
+{% set graph = view.graph %}
+<div class="card">
+    <div class="stats-grid">
+        <div class="stat-item"><span>State</span><span class="badge {{ run.state }} st-{{ run.state }}">{{ run.state }}</span></div>
+        <div class="stat-item"><span>Jobs</span><strong>{{ run.finished_jobs | int }} finished, {{ run.pending_jobs | int }} pending, {{ run.dead_lettered_jobs | int }} dead-lettered, {{ run.cancelled_jobs | int }} cancelled, {{ run.skipped_jobs | int }} skipped</strong></div>
+{% if run.definition_id is not none %}
+        <div class="stat-item"><span>Logical date</span><strong>{{ run.logical_at.isoformat() }}</strong></div>
+        <div class="stat-item"><span>Interval</span><span>{{ run.interval_start.isoformat() }} .. {{ run.interval_end.isoformat() }}</span></div>
+        <div class="stat-item"><span>Trigger</span><strong>{{ run.trigger }}</strong></div>
+        <div class="stat-item"><span>Version</span><code>{{ run.spec_hash[:12] }}</code></div>
+{% endif %}
+        <div class="stat-item"><span>Created</span><span>{{ run.created_at.isoformat()[:19] }}</span></div>
+        <div class="stat-item"><span>Finished</span><span>{{ run.finished_at.isoformat()[:19] if run.finished_at else "not yet" }}</span></div>
+{% if run.parent_dag_id is not none %}
+        <div class="stat-item"><span>Parent run</span><a href="/dag-runs/{{ run.parent_dag_id | int }}">{{ run.parent_dag_id | int }}</a></div>
+{% endif %}
+    </div>
+{% if run.params %}
+    <p class="hint">Params: <code>{{ run.params | tojson }}</code></p>
+{% endif %}
+{% if can_operate %}
+    <div class="actions" style="margin: 1rem 0 0;">
+        <form class="inline" hx-post="/api/dag-runs/{{ run.dag_id | int }}/rerun?format=html" hx-target="#run-detail" hx-swap="innerHTML" hx-confirm="Run every node of this run again?">
+            <button class="btn" type="submit">Rerun</button>
+        </form>
+        <form class="inline" hx-post="/api/dag-runs/{{ run.dag_id | int }}/rerun?format=html" hx-target="#run-detail" hx-swap="innerHTML" hx-confirm="Run this run's failed nodes again?">
+            <input type="hidden" name="only_failed" value="true">
+            <button class="btn" type="submit">Rerun failed</button>
+        </form>
+        <form class="inline" hx-post="/api/dag-runs/{{ run.dag_id | int }}/cancel?format=html" hx-target="#run-detail" hx-swap="innerHTML" hx-confirm="Cancel every live job of this run?">
+            <button class="btn btn-danger" type="submit">Cancel run</button>
+        </form>
+    </div>
+{% endif %}
+</div>
+
+<h2 style="margin-top: 1.5rem;">Graph</h2>
+{% if graph.omitted %}
+<p class="hint">{{ graph.omitted | int }} nodes: too many to draw; they are listed below.</p>
+{% elif not graph.nodes %}
+<p class="empty">No nodes</p>
+{% else %}
+<div class="run-graph">
+<svg width="{{ graph.width | int }}" height="{{ graph.height | int }}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="the run's nodes and edges">
+    <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#90a4ae"/>
+        </marker>
+    </defs>
+{% for edge in graph.edges %}
+    <line x1="{{ edge.x1 | int }}" y1="{{ edge.y1 | int }}" x2="{{ edge.x2 | int }}" y2="{{ edge.y2 | int }}" marker-end="url(#arrow)"/>
+{% endfor %}
+{% for node in graph.nodes %}
+    <a href="/jobs/{{ node.job_id | int }}">
+        <title>{{ node.name }}: {{ node.state }}{{ " (upstream failed)" if node.upstream_failed else "" }}</title>
+        <rect class="st-{{ node.state }}{{ " blocked" if node.upstream_failed else "" }}" x="{{ node.x | int }}" y="{{ node.y | int }}" width="{{ graph.box_width | int }}" height="{{ graph.box_height | int }}" rx="6"/>
+        <text x="{{ (node.x + 8) | int }}" y="{{ (node.y + 15) | int }}">{{ node.label }}</text>
+        <text x="{{ (node.x + 8) | int }}" y="{{ (node.y + 30) | int }}" font-size="10">{{ node.state }}{{ " " ~ node.children if node.children else "" }}</text>
+    </a>
+{% endfor %}
+</svg>
+</div>
+{% endif %}
+
+<h2 style="margin-top: 1.5rem;">Jobs</h2>
+<p class="hint">{{ view.total_jobs | int }} job(s); {{ view.offset + 1 if view.total_jobs else 0 }}-{{ [view.offset + view.limit, view.total_jobs] | min }} shown. Each bar is the job's start and finish in the run's span.</p>
+<table>
+    <thead>
+        <tr>
+            <th>Node</th>
+            <th>Job</th>
+            <th>State</th>
+            <th>Attempts</th>
+            <th>Duration</th>
+            <th>Timeline</th>
+{% if can_operate %}
+            <th>Actions</th>
+{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+{% for row in view.rows %}
+        <tr>
+            <td><code>{{ row.label }}</code>{% for v in row.asset_values %}<br><small class="node-asset-value">{{ v.param }} = <a href="/assets/{{ v.asset_key | urlpath }}">{{ v.asset_key }}</a>{% if v.asset_partition is not none %}[{{ v.asset_partition }}]{% endif %}, value from <a href="{{ v.value_url }}">{{ v.event_id | int }}</a></small>{% endfor %}{% if row.error %}<br><small>{{ row.error }}</small>{% endif %}</td>
+            <td><a href="/jobs/{{ row.job_id | int }}">{{ row.job_id | int }}</a></td>
+            <td><span class="badge {{ row.state }}">{{ row.state }}</span>{% if row.upstream_failed %} <small>(upstream failed)</small>{% endif %}</td>
+            <td>{{ row.attempts | int }}</td>
+            <td title="{{ row.started_at or "" }} .. {{ row.finished_at or "" }}">{{ row.duration }}</td>
+            <td><div class="gantt-track">{% if row.width_pct > 0 %}<div class="gantt-bar st-{{ row.state }}" style="left: {{ row.left_pct }}%; width: {{ row.width_pct }}%;"></div>{% endif %}</div></td>
+{% if can_operate %}
+            <td>
+{% if row.node and not row.is_child %}
+                <form class="inline" hx-post="/api/dag-runs/{{ run.dag_id | int }}/clear?format=html" hx-target="#run-detail" hx-swap="innerHTML" hx-confirm="Clear this node and everything after it?">
+                    <input type="hidden" name="nodes" value="{{ row.node }}">
+                    <button class="btn btn-small" type="submit" name="downstream" value="true">Clear</button>
+                    <button class="btn btn-small" type="submit" name="downstream" value="false">Clear only</button>
+                </form>
+                <form class="inline" hx-post="/api/dag-runs/{{ run.dag_id | int }}/nodes/{{ row.node | urlpath }}/mark?format=html" hx-target="#run-detail" hx-swap="innerHTML" hx-confirm="Set this node's outcome by hand?">
+                    <button class="btn btn-small btn-success" type="submit" name="state" value="finished">Mark finished</button>
+                    <button class="btn btn-small btn-danger" type="submit" name="state" value="dead_lettered">Mark failed</button>
+                    <button class="btn btn-small" type="submit" name="state" value="skipped">Mark skipped</button>
+                </form>
+{% endif %}
+            </td>
+{% endif %}
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+<div class="pager">
+{% if view.previous_offset is not none %}
+    <a href="/dag-runs/{{ run.dag_id | int }}?offset={{ view.previous_offset | int }}&limit={{ view.limit | int }}">&larr; previous</a>
+{% endif %}
+{% if view.next_offset is not none %}
+    <a href="/dag-runs/{{ run.dag_id | int }}?offset={{ view.next_offset | int }}&limit={{ view.limit | int }}">next &rarr;</a>
+{% endif %}
+</div>
+
+{% if view.child_runs %}
+<h2 style="margin-top: 1.5rem;">Child runs</h2>
+<table>
+    <thead><tr><th>Run</th><th>DAG</th><th>State</th><th>Started by job</th></tr></thead>
+    <tbody>
+{% for child in view.child_runs %}
+        <tr>
+            <td><a href="/dag-runs/{{ child.dag_id | int }}">{{ child.dag_id | int }}</a></td>
+            <td>{{ child.name or "-" }}</td>
+            <td><span class="badge st-{{ child.state }}">{{ child.state }}</span></td>
+            <td>{% if child.parent_job_id is not none %}<a href="/jobs/{{ child.parent_job_id | int }}">{{ child.parent_job_id | int }}</a>{% else %}-{% endif %}</td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

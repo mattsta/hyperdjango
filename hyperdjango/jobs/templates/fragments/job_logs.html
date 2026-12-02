@@ -1,0 +1,20 @@
+{#
+  One job's attempt log on /jobs/{id} (attempt_logs.read_attempt_log): the
+  attempts that logged (newest first, attempt_logs.MAX_ATTEMPTS_LISTED of them), the one shown,
+  how many of its earliest lines the cap dropped, and its lines. The wrapper
+  re-polls the attempt it shows; choosing another swaps the whole fragment.
+#}
+<div id="job-logs" hx-get="/api/jobs/{{ page.job_id | int }}/logs?format=html{% if page.attempt is not none %}&attempt={{ page.attempt | int }}{% endif %}" hx-trigger="every 5s" hx-swap="outerHTML">
+{% if page.attempt is none %}
+    <p class="empty">This job has logged nothing</p>
+{% else %}
+    <p class="hint">Attempt:
+{% for summary in page.attempts %}
+        <a href="#" hx-get="/api/jobs/{{ page.job_id | int }}/logs?format=html&attempt={{ summary.attempt | int }}" hx-target="#job-logs" hx-swap="outerHTML">{% if summary.attempt == page.attempt %}<strong>{{ summary.attempt | int }}</strong>{% else %}{{ summary.attempt | int }}{% endif %}</a> ({{ summary.lines | int }} lines){% if not loop.last %} &middot;{% endif %}
+{% endfor %}
+    </p>
+<pre class="log">{% if page.dropped %}… {{ page.dropped | int }} earlier line(s) dropped (JOB_ENGINE_LOG_MAX_LINES_PER_ATTEMPT)
+{% endif %}{% for line in page.entries %}<span class="lvl-{{ line.level }}">{{ line.logged_at.isoformat()[:23] }} {{ line.level }} {{ line.message }}</span>
+{% endfor %}</pre>
+{% endif %}
+</div>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Promotions{% endblock %}
+{% block content %}
+<h2>Promotions you fund</h2>
+<p class="muted">Every discount a promotion of yours gives lowers what you are owed (the customer pays
+   less, the platform's take follows the contract's take base). A request keeps the promotions in force
+   when it was accepted; a promotion is ended, never edited.</p>
+<div class="card">
+    <table>
+        <tr><th>Code</th><th>Kind</th><th>Terms</th><th>Scope</th><th>From</th><th>Until</th><th></th></tr>
+        {% for p in promotions %}
+        <tr>
+            <td>{{ p.code }}</td><td>{{ p.kind }}</td>
+            <td>{% if p.percent_bps %}{{ p.percent_bps }} bps{% else %}{{ p.amount }} per {{ p.per }}{% if p.unit %} {{ p.unit }}{% endif %}{% endif %}{% if p.dimension %} of {{ p.dimension }}{% endif %}</td>
+            <td>{% if p.offer_id %}offer {{ p.offer_id }} {% endif %}{% if p.listing_id %}listing {{ p.listing_id }} {% endif %}{% if p.customer_org_id %}customer {{ p.customer_org_id }}{% endif %}</td>
+            <td class="muted">{{ p.valid_from }}</td><td class="muted">{{ p.valid_until or "open" }}</td>
+            <td>{% if not p.valid_until %}
+                <form method="POST" action="/portal/provider/promotions/{{ p.code }}/end" class="inline">
+                    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                    <button type="submit" class="btn quiet">End now</button>
+                </form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if not promotions %}<p class="muted">No promotions yet.</p>{% endif %}
+</div>
+<div class="card">
+    <h3>Publish a promotion</h3>
+    <form method="POST" action="/portal/provider/promotions" class="grid">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Code <input name="code" required></label>
+        <label>Kind <select name="kind">{% for k in kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select></label>
+        <label>Percent (basis points) <input name="percent_bps" placeholder="2000 = 20 %"></label>
+        <label>Fixed amount <input name="amount"></label>
+        <label>Per <input name="per" value="1"></label>
+        <label>Unit (blank: the metric's own, e.g. M_tokens, min) <input name="unit"></label>
+        <label>Metric (blank: every metric) <input name="dimension"></label>
+        <label>Offer
+            <select name="offer_id"><option value="">—</option>
+                {% for o in provider.offers %}{% if o.open %}<option value="{{ o.id }}">#{{ o.id }} {{ o.mode }} × {{ o.tier }}</option>{% endif %}{% endfor %}</select>
+        </label>
+        <label>Listing
+            <select name="listing_id"><option value="">—</option>
+                {% for l in provider.listings %}<option value="{{ l.id }}">#{{ l.id }} {{ l.display_name }}</option>{% endfor %}</select>
+        </label>
+        <label>Description <input name="description"></label>
+        <label>&nbsp;<button type="submit" class="btn">Publish</button></label>
+    </form>
+</div>
+{% endblock %}

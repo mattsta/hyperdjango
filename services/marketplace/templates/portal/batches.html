@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<h2>Batches</h2>
+<p class="muted">A batch's state is derived from its items every time it is read: an item completes by
+   its usage or expires at the window's end, billed nothing.</p>
+<div class="card">
+    <table>
+        <tr><th>Batch</th><th>State</th><th>Provider</th><th class="num">Items</th><th>Due by</th><th class="num">Billed</th></tr>
+        {% for b in batches %}
+        <tr><td><a href="/portal/batches/{{ b.id }}">{{ b.id }}</a></td><td><span class="pill">{{ b.state }}</span></td>
+            <td>{{ b.provider }}</td><td class="num">{{ b.item_count }}</td><td class="muted">{{ b.due_by }}</td>
+            <td class="num">{{ b.billed }} {{ b.currency }}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not batches %}<p class="muted">No batches yet — submit one with <code>POST /api/v1/batches</code>.</p>{% endif %}
+</div>
+{% endblock %}

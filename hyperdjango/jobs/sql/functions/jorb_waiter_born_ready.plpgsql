@@ -1,0 +1,36 @@
+DECLARE
+    upstream_state text;
+BEGIN
+    -- A job enqueued to wait on a job (waitfor_job) or a group (waitfor_group)
+    -- whose wait is already answered is written 'queued', not 'waiting'. The
+    -- wake is edge-triggered by the upstream's finish; a waiter written after
+    -- that edge fired used to sit until the monitor's level-triggered sweep, a
+    -- monitor cycle later. When the upstream is still live it is held FOR
+    -- SHARE, so its finishing UPDATE waits for this row's commit and the wake
+    -- that follows it (a later statement, a fresh snapshot) sees this row.
+    -- Each statement below runs on its own snapshot (a volatile function under
+    -- READ COMMITTED), so a finish that committed while this one waited for a
+    -- lock is seen by the next look.
+    IF NEW.waitfor_job IS NOT NULL THEN
+        SELECT u.state INTO upstream_state FROM jorb u WHERE u.id = NEW.waitfor_job;
+        IF upstream_state IS NOT NULL AND upstream_state <> 'finished' THEN
+            SELECT u.state INTO upstream_state
+              FROM jorb u WHERE u.id = NEW.waitfor_job FOR SHARE;
+        END IF;
+        IF upstream_state = 'finished' THEN
+            NEW.state := 'queued';
+        END IF;
+    ELSE
+        PERFORM 1 FROM jorb g
+         WHERE g.run_group = NEW.waitfor_group AND g.state <> 'finished'
+           FOR SHARE;
+        IF EXISTS (SELECT 1 FROM jorb g WHERE g.run_group = NEW.waitfor_group)
+           AND NOT EXISTS (
+               SELECT 1 FROM jorb g
+                WHERE g.run_group = NEW.waitfor_group AND g.state <> 'finished')
+        THEN
+            NEW.state := 'queued';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;

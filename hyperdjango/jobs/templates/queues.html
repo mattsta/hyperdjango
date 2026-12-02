@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+        <h1>Queue Management</h1>
+        <p class="hint">
+            Paused queues stop being claimed immediately; limits are enforced
+            live by the worker claim statement, and the per-owner pending limit
+            by every enqueue.
+        </p>
+        <div id="queues-table" hx-get="/api/queues?format=html"
+             hx-trigger="load, every 5s" hx-swap="innerHTML">
+            Loading queues...
+        </div>
+        <h2>Circuit Breakers</h2>
+        <p class="hint">
+            A job class that fails a queue's threshold in a row is held — its
+            jobs stay queued, never dead-lettered — until its recovery window
+            passes and one probe succeeds.
+        </p>
+        <div id="circuits-table" hx-get="/api/circuits?format=html"
+             hx-trigger="load, every 5s" hx-swap="innerHTML">
+            Loading circuits...
+        </div>
+{% endblock %}

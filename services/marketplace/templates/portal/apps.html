@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<h2>Applications</h2>
+<p class="muted">Your organization's applications — what your traffic is attributed to. A request is your
+   key's application when the key is bound to one; otherwise the application its <code>X-Client-App</code>
+   header names, or whose origin its Referer comes from; otherwise it is unattributed. A name no
+   application has is never recorded. Providers are never told which application sent a request.</p>
+<table>
+    <tr><th>Slug</th><th>Name</th><th>Origin</th><th>State</th><th>Bound keys</th><th></th></tr>
+    {% for a in apps %}
+    <tr id="app-{{ a.slug }}">
+        <td><code>{{ a.slug }}</code></td>
+        <td>{{ a.display_name }}</td>
+        <td>{{ a.origin }}</td>
+        <td>{{ a.state }}{% if a.public %} · public{% endif %}</td>
+        <td>{% for k in a.keys %}
+            {% if can_manage_apps %}
+            <form method="POST" action="/portal/apps/unbind" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input type="hidden" name="key" value="{{ k }}">
+                <code>{{ k }}</code> <button type="submit" class="btn quiet">Unbind</button>
+            </form>
+            {% else %}<code>{{ k }}</code>{% endif %}
+        {% endfor %}</td>
+        <td>{% if can_manage_apps and a.state == "active" %}
+            <form method="POST" action="/portal/apps/{{ a.slug }}/rename" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input name="display_name" required maxlength="120" value="{{ a.display_name }}">
+                <button type="submit" class="btn quiet">Rename</button>
+            </form>
+            <form method="POST" action="/portal/apps/{{ a.slug }}/keys" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input name="key" required maxlength="64" placeholder="key id">
+                <button type="submit" class="btn quiet">Bind key</button>
+            </form>
+            <form method="POST" action="/portal/apps/{{ a.slug }}/retire" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <button type="submit" class="btn quiet">Retire</button>
+            </form>
+        {% endif %}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% if not apps %}<p class="muted">No applications yet: every request is unattributed.</p>{% endif %}
+{% if can_manage_apps %}
+<div class="card">
+    <h3>Register an application</h3>
+    <form method="POST" action="/portal/apps">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Slug <input name="slug" required maxlength="64" placeholder="checkout"></label><p></p>
+        <label>Name <input name="display_name" required maxlength="120"></label><p></p>
+        <label>Origin <input name="origin" maxlength="255" placeholder="https://app.example.com"></label><p></p>
+        <button type="submit" class="btn">Register</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

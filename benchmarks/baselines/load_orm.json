@@ -1,0 +1,92 @@
+{
+  "timestamp": "2026-09-22T06:31:43",
+  "tool": "wrk",
+  "config": "2t/48c/10s\u00d73",
+  "shape": {
+    "threads": 2,
+    "connections": 48,
+    "duration": "10s",
+    "runs": 3
+  },
+  "runs": 3,
+  "results": [
+    {
+      "name": "Health (no DB)",
+      "rps": 15589.7,
+      "jitter_pct": 6.25,
+      "trend_pct": -12.01,
+      "trend_direction": "falling",
+      "client_avg_ms": 3.08,
+      "client_max_ms": 13.88,
+      "in_flight": 48.0,
+      "latency_is_server_side": true,
+      "requests": 465584,
+      "errors": 0
+    },
+    {
+      "name": "List (filter+page)",
+      "rps": 8147.7,
+      "jitter_pct": 5.8,
+      "trend_pct": -3.18,
+      "trend_direction": "none",
+      "client_avg_ms": 5.93,
+      "client_max_ms": 32.84,
+      "in_flight": 48.3,
+      "latency_is_server_side": true,
+      "requests": 242761,
+      "errors": 0
+    },
+    {
+      "name": "Detail (join+agg)",
+      "rps": 8123.5,
+      "jitter_pct": 1.73,
+      "trend_pct": -3.34,
+      "trend_direction": "falling",
+      "client_avg_ms": 5.91,
+      "client_max_ms": 23.01,
+      "in_flight": 48.0,
+      "latency_is_server_side": true,
+      "requests": 248719,
+      "errors": 0
+    },
+    {
+      "name": "Stats (aggregate)",
+      "rps": 10635.4,
+      "jitter_pct": 1.13,
+      "trend_pct": -2.24,
+      "trend_direction": "falling",
+      "client_avg_ms": 4.51,
+      "client_max_ms": 12.66,
+      "in_flight": 48.0,
+      "latency_is_server_side": true,
+      "requests": 321787,
+      "errors": 0
+    },
+    {
+      "name": "Reviews (cursor)",
+      "rps": 8882.3,
+      "jitter_pct": 1.38,
+      "trend_pct": 2.72,
+      "trend_direction": "none",
+      "client_avg_ms": 5.38,
+      "client_max_ms": 24.08,
+      "in_flight": 47.8,
+      "latency_is_server_side": true,
+      "requests": 271533,
+      "errors": 0
+    },
+    {
+      "name": "Search (FTS)",
+      "rps": 5060.3,
+      "jitter_pct": 1.46,
+      "trend_pct": -1.4,
+      "trend_direction": "none",
+      "client_avg_ms": 9.55,
+      "client_max_ms": 60.02,
+      "in_flight": 48.3,
+      "latency_is_server_side": true,
+      "requests": 153338,
+      "errors": 0
+    }
+  ]
+}

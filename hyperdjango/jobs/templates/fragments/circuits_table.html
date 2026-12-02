@@ -1,0 +1,75 @@
+{#
+  htmx target #circuits-table: the per-(queue, job_name) circuit breakers
+  (jorb_circuit, AdminAPI.list_circuits).
+
+  "HOLDING" is the claim's own test, not the state column read twice: an open
+  circuit whose recovery window has passed is still `open` in the row until a
+  claim takes the probe, and it holds nothing -- the next claim probes it. So
+  the badge says what the fleet is doing with the class right now, and the
+  state column says what the row says. Held jobs stay queued: never refused,
+  never dead-lettered.
+#}
+{% if not circuits %}
+<p class="empty">No circuits — no job class has failed on a queue with a breaker.</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>Queue</th>
+            <th>Job Class</th>
+            <th>State</th>
+            <th>Failures in a Row</th>
+            <th>Opens After</th>
+            <th>Holding</th>
+            <th>Queued</th>
+            <th>Recovers At</th>
+            <th>Probe</th>
+            <th>Probes</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for c in circuits %}
+        <tr>
+            <td>{{ c["queue"] }}</td>
+            <td>{{ c["job_name"] }}</td>
+            <td>{{ c["state"] }}</td>
+            <td>{{ c["failure_count"] | int }}</td>
+            <td>
+{% if c["failure_threshold"] is none %}
+                -
+{% elif c["failure_window_seconds"] is none %}
+                {{ c["failure_threshold"] | int }} in a row
+{% else %}
+                {{ c["failure_threshold"] | int }} within {{ c["failure_window_seconds"] | int }}s
+{% endif %}
+            </td>
+            <td>
+{% if c["holding"] %}
+                <span class="badge paused">holding</span>
+{% else %}
+                <span class="badge running">claiming</span>
+{% endif %}
+            </td>
+            <td>{{ "-" if c["queued_jobs"] is none else c["queued_jobs"] | int }}</td>
+            <td>{{ c["recovers_at"] or "-" }}</td>
+            <td>
+{% if c["probe_job_id"] is not none %}
+                job {{ c["probe_job_id"] | int }} until {{ c["probe_expires_at"] }}
+{% else %}
+                -
+{% endif %}
+            </td>
+            <td>{{ c["probes_taken"] | int }}</td>
+            <td>
+{% if c["state"] != "closed" or c["failure_count"] %}
+                <button class="btn btn-success"
+                        hx-post="/api/circuits/{{ c["queue"] | urlpath }}/{{ c["job_name"] | urlpath }}/reset?format=html"
+                        hx-target="#circuits-table" hx-swap="innerHTML">Reset</button>
+{% endif %}
+            </td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

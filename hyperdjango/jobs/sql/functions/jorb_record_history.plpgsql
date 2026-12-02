@@ -1,0 +1,82 @@
+DECLARE
+    acted_id  BIGINT;
+    acted_via TEXT;
+    reason    TEXT;
+    why       JSONB;
+BEGIN
+    -- An operator's verb (hyperdjango.jobs.operating.acting: a job's cancel,
+    -- retry, rerun, re-prioritise and re-pin, a dead-letter retry, a fork or
+    -- an enqueue by hand, a run's clear, rerun, mark and cancel) names who
+    -- acted -- an hyperdjango.audit.Actor: the account's id (NULL when no
+    -- account is named: the CLI, the system) and how it was established --
+    -- and why, for the statements it runs: transaction-local settings it sets
+    -- before them and clears after. Every other writer leaves them unset, and
+    -- the row is the engine's (actor_via NULL). The via is read first: with
+    -- none set (the ordinary enqueue, a worker's move) nothing else is read.
+    acted_via := NULLIF(current_setting('jorb.actor_via', true), '');
+    IF acted_via IS NOT NULL THEN
+        acted_id := NULLIF(current_setting('jorb.actor_id', true), '')::bigint;
+    END IF;
+    IF TG_OP = 'INSERT' THEN
+        -- A FORK's origin row names where it came from. There is no 'forked'
+        -- EVENT and there is no row on the source's trail: a fork transitions
+        -- nothing on the source -- it inserts one row and leaves the source
+        -- untouched. So the fact is recorded where it IS a fact: on the
+        -- insert of the row it is true of. Copied out of the row rather than
+        -- left to a reader's join because the source may be reaped later,
+        -- which sets jorb.forked_from back to NULL (see its COMMENT). An
+        -- operator's fork or enqueue names the operator (and the reason).
+        why := '{}'::jsonb;
+        IF acted_via IS NOT NULL THEN
+            reason := NULLIF(current_setting('jorb.reason', true), '');
+            IF reason IS NOT NULL THEN
+                why := jsonb_build_object('reason', reason);
+            END IF;
+        END IF;
+        INSERT INTO jorb_history (job_id, event, actor_id, actor_via, detail)
+        VALUES (NEW.id, 'enqueued', acted_id, acted_via, jsonb_build_object(
+            'queue', NEW.queue, 'job_name', NEW.job_name,
+            'state', NEW.state, 'priority', NEW.priority)
+            || CASE WHEN NEW.forked_from IS NULL THEN '{}'::jsonb
+                    ELSE jsonb_build_object(
+                             'forked_from', NEW.forked_from,
+                             'from_step', NEW.fork_from_step,
+                             'steps_copied', NEW.fork_steps_copied)
+               END
+            || why);
+        RETURN NEW;
+    END IF;
+    reason := NULLIF(current_setting('jorb.reason', true), '');
+    why := CASE WHEN reason IS NULL THEN '{}'::jsonb
+                ELSE jsonb_build_object('reason', reason) END;
+    IF OLD.state IS DISTINCT FROM NEW.state THEN
+        -- A state transition: the event is the state entered.
+        INSERT INTO jorb_history (job_id, event, actor_id, actor_via, detail)
+        VALUES (NEW.id, NEW.state, acted_id, acted_via, jsonb_build_object(
+            'from', OLD.state,
+            'run_epoch', NEW.run_epoch,
+            'attempts', NEW.attempts,
+            'error_count', NEW.error_count,
+            'worker_host', NEW.worker_host,
+            'worker_pid', NEW.worker_pid,
+            'error', CASE WHEN NEW.state IN ('queued','dead_lettered')
+                          THEN NEW.error_message END)
+            || why);
+    END IF;
+    -- An EDIT of a claim gate (a queued or waiting job re-prioritised or
+    -- re-pinned): not a transition, so its own event, naming the gate's value
+    -- before and after and the state the job was in.
+    IF OLD.priority IS DISTINCT FROM NEW.priority THEN
+        INSERT INTO jorb_history (job_id, event, actor_id, actor_via, detail)
+        VALUES (NEW.id, 'priority_set', acted_id, acted_via, jsonb_build_object(
+            'from', OLD.priority, 'to', NEW.priority, 'state', NEW.state)
+            || why);
+    END IF;
+    IF OLD.app_version IS DISTINCT FROM NEW.app_version THEN
+        INSERT INTO jorb_history (job_id, event, actor_id, actor_via, detail)
+        VALUES (NEW.id, 'app_version_set', acted_id, acted_via, jsonb_build_object(
+            'from', OLD.app_version, 'to', NEW.app_version, 'state', NEW.state)
+            || why);
+    END IF;
+    RETURN NEW;
+END;

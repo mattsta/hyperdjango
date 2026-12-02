@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<p class="link-title">{{ message }}</p>
+{% if facts %}
+<p class="link-facts">
+    {% for fact in facts %}{% if fact %}<span class="pill">{{ fact }}</span> {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% if confirm %}
+<form method="POST" class="card">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-tap">{{ confirm }}</button>
+</form>
+{% endif %}
+{% endblock %}

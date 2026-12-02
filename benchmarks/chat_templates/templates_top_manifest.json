@@ -1,0 +1,4104 @@
+[
+  {
+    "model": "Qwen/Qwen3-0.6B",
+    "filename": "Qwen_Qwen3-0.6B.jinja",
+    "downloads": 22063625,
+    "bytes": 4168,
+    "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Qwen2ForCausalLM-2.5",
+    "filename": "trl-internal-testing_tiny-Qwen2ForCausalLM-2.5.jinja",
+    "downloads": 15788921,
+    "bytes": 2507,
+    "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+  },
+  {
+    "model": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+    "filename": "nvidia_Qwen3.6-35B-A3B-NVFP4.jinja",
+    "downloads": 11211376,
+    "bytes": 7764,
+    "sha256": "e84f32a23fdda27689f868aa4a1a5621f41133e51a48d7f3efcbea2839574259"
+  },
+  {
+    "model": "farbodtavakkoli/OTel-2.0-LLM-31B-IT",
+    "filename": "farbodtavakkoli_OTel-2.0-LLM-31B-IT.jinja",
+    "downloads": 6466761,
+    "bytes": 18683,
+    "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "filename": "openai_gpt-oss-20b.jinja",
+    "downloads": 6346634,
+    "bytes": 16738,
+    "sha256": "a4c9919cbbd4acdd51ccffe22da049264b1b73e59055fa58811a99efbd7c8146"
+  },
+  {
+    "model": "dphn/dolphin-2.9.1-yi-1.5-34b",
+    "filename": "dphn_dolphin-2.9.1-yi-1.5-34b.jinja",
+    "downloads": 4529255,
+    "bytes": 291,
+    "sha256": "58c1a1f04baa7adaeaba1f90267c3d57d9396f0c1f0129bdde9e76d3c6784af7"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-R1",
+    "filename": "deepseek-ai_DeepSeek-R1.jinja",
+    "downloads": 3297341,
+    "bytes": 2765,
+    "sha256": "563b1ce7d61d50a9b4c7439a912a1116f095b712df5b5e4d3e1116049874eb64"
+  },
+  {
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "filename": "Qwen_Qwen3-4B-Instruct-2507.jinja",
+    "downloads": 3252884,
+    "bytes": 2630,
+    "sha256": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326"
+  },
+  {
+    "model": "ornith-ai/Ornith-1.0-35B",
+    "filename": "ornith-ai_Ornith-1.0-35B.jinja",
+    "downloads": 3005458,
+    "bytes": 7536,
+    "sha256": "182e77dd83bd8e9ca818b240b82e28f243762cd5dda32e6eef327df7b1cd107e"
+  },
+  {
+    "model": "nvidia/Gemma-4-31B-IT-NVFP4",
+    "filename": "nvidia_Gemma-4-31B-IT-NVFP4.jinja",
+    "downloads": 2011306,
+    "bytes": 16934,
+    "sha256": "94899c0f917d93f6fe81c95744d1e8ddab2d21d39228d2e4aec1fb2a25bff413"
+  },
+  {
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "filename": "TinyLlama_TinyLlama-1.1B-Chat-v1.0.jinja",
+    "downloads": 1955068,
+    "bytes": 410,
+    "sha256": "66291cf0045c2425a3a667cf3cbb7af2b11f09e025c02f97245323ab79119362"
+  },
+  {
+    "model": "zai-org/GLM-5.2",
+    "filename": "zai-org_GLM-5.2.jinja",
+    "downloads": 1903277,
+    "bytes": 5076,
+    "sha256": "172dc74a35e1752df75ecfb2b2cf9326d2852bb1379868ebeec9571654489679"
+  },
+  {
+    "model": "ornith-ai/Ornith-1.0-9B",
+    "filename": "ornith-ai_Ornith-1.0-9B.jinja",
+    "downloads": 1893740,
+    "bytes": 7594,
+    "sha256": "8b4d21a1e70ccbc8849e5e5e6dd32f3acfb2e2060739475909edc6e9b27c7165"
+  },
+  {
+    "model": "zai-org/GLM-4.7-Flash",
+    "filename": "zai-org_GLM-4.7-Flash.jinja",
+    "downloads": 1863549,
+    "bytes": 3120,
+    "sha256": "d63ad536c3c81880043e22ec7fd08db42b4d8fb7c89c7138bc562bfa25281375"
+  },
+  {
+    "model": "hmellor/tiny-random-LlamaForCausalLM",
+    "filename": "hmellor_tiny-random-LlamaForCausalLM.jinja",
+    "downloads": 1805882,
+    "bytes": 1065,
+    "sha256": "0f6fb82dc05e0af764881c0fa4520aa0b91dac68083c6cf557a7892a5c2b4a5e"
+  },
+  {
+    "model": "Qwen/Qwen3-Coder-Next-FP8",
+    "filename": "Qwen_Qwen3-Coder-Next-FP8.jinja",
+    "downloads": 1736015,
+    "bytes": 6068,
+    "sha256": "c79a833039a43602150cce0902403d6e376c50930c1b2a139b2964e1f0c322a0"
+  },
+  {
+    "model": "Qwen/Qwen2.5-0.5B",
+    "filename": "Qwen_Qwen2.5-0.5B.jinja",
+    "downloads": 1657836,
+    "bytes": 2427,
+    "sha256": "44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5"
+  },
+  {
+    "model": "ibm-granite/granite-4.1-8b",
+    "filename": "ibm-granite_granite-4.1-8b.jinja",
+    "downloads": 1441995,
+    "bytes": 6099,
+    "sha256": "fed2756d2d24e127b951dcf139d0b03ab7db8ef23a456128ebc9c2db4901d476"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Qwen3ForCausalLM",
+    "filename": "trl-internal-testing_tiny-Qwen3ForCausalLM.jinja",
+    "downloads": 1423483,
+    "bytes": 4153,
+    "sha256": "b2d3c4d81cc138ef3b0c1b8f9c3ac54f15f1ca38ada2eef4c3a8690baece0074"
+  },
+  {
+    "model": "farbodtavakkoli/OTel-LLM-E4B-IT",
+    "filename": "farbodtavakkoli_OTel-LLM-E4B-IT.jinja",
+    "downloads": 1420987,
+    "bytes": 17336,
+    "sha256": "2f1b4d75d067bae3fe44e676721c7f077d243bc007156cb9c2f8b5836613d082"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "filename": "HuggingFaceTB_SmolLM2-135M-Instruct.jinja",
+    "downloads": 1408867,
+    "bytes": 368,
+    "sha256": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788"
+  },
+  {
+    "model": "QuantTrio/Qwen3-VL-30B-A3B-Instruct-AWQ",
+    "filename": "QuantTrio_Qwen3-VL-30B-A3B-Instruct-AWQ.jinja",
+    "downloads": 1371739,
+    "bytes": 5292,
+    "sha256": "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4"
+  },
+  {
+    "model": "farbodtavakkoli/OTel-LLM-27B-IT",
+    "filename": "farbodtavakkoli_OTel-LLM-27B-IT.jinja",
+    "downloads": 1256149,
+    "bytes": 1532,
+    "sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4"
+  },
+  {
+    "model": "Qwen/Qwen2-1.5B-Instruct",
+    "filename": "Qwen_Qwen2-1.5B-Instruct.jinja",
+    "downloads": 1173003,
+    "bytes": 328,
+    "sha256": "793202280c0910ab26bc6eb57c8212c2417324c6d8c4efd0d10d59092ab3e3eb"
+  },
+  {
+    "model": "Qwen/Qwen3-1.7B-Base",
+    "filename": "Qwen_Qwen3-1.7B-Base.jinja",
+    "downloads": 1171842,
+    "bytes": 4116,
+    "sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5"
+  },
+  {
+    "model": "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+    "filename": "Qwen_Qwen3-Coder-30B-A3B-Instruct-FP8.jinja",
+    "downloads": 1109494,
+    "bytes": 6211,
+    "sha256": "5a38bfa05833266240066aedc497decc9b00cc0d3e3b8cceea98cf530196ab06"
+  },
+  {
+    "model": "mistralai/Mistral-7B-Instruct-v0.2",
+    "filename": "mistralai_Mistral-7B-Instruct-v0.2.jinja",
+    "downloads": 1040078,
+    "bytes": 1058,
+    "sha256": "796853172235ab3aaa4810013ddfe2eab481bda3306dad4f700c00d436eed596"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-V3-0324",
+    "filename": "deepseek-ai_DeepSeek-V3-0324.jinja",
+    "downloads": 1023991,
+    "bytes": 3052,
+    "sha256": "22e97ba043dacf9df1f071a9de9d2bb6b0757491f16e96e810834b86e1641286"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4",
+    "filename": "nvidia_NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4.jinja",
+    "downloads": 1022273,
+    "bytes": 10771,
+    "sha256": "575fb74f54ed264df9047d0ecce3c98938aae953fb4f50356675706264cbb68a"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-V3",
+    "filename": "deepseek-ai_DeepSeek-V3.jinja",
+    "downloads": 1017091,
+    "bytes": 2301,
+    "sha256": "3b8267e54b67df6500f231ffa969955cc9d26b3444a291ced4eb96ca7d3ca1ea"
+  },
+  {
+    "model": "sakamakismile/Qwen3.6-27B-Text-NVFP4-MTP",
+    "filename": "sakamakismile_Qwen3.6-27B-Text-NVFP4-MTP.jinja",
+    "downloads": 1015389,
+    "bytes": 10908,
+    "sha256": "c1c0c1df2ff804079c549c4829c0de3fc969b2badf58a7bca73e585859a9bcd3"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+    "filename": "deepseek-ai_DeepSeek-R1-0528-Qwen3-8B.jinja",
+    "downloads": 1014169,
+    "bytes": 3127,
+    "sha256": "53671bac29bcb3e1f95f51b8c77d85a6011b66dc38bd23dce64eef04384a976b"
+  },
+  {
+    "model": "MiniMaxAI/MiniMax-M2.7",
+    "filename": "MiniMaxAI_MiniMax-M2.7.jinja",
+    "downloads": 1000195,
+    "bytes": 6524,
+    "sha256": "893d908f7b5cc65fdde270dcae5ea1a99647c6a7ce572ae874a57b7160069566"
+  },
+  {
+    "model": "zai-org/GLM-5-FP8",
+    "filename": "zai-org_GLM-5-FP8.jinja",
+    "downloads": 899246,
+    "bytes": 3123,
+    "sha256": "45a1d5635afd3d8e08a28866e72fc8395d2a7ec30989fd0bdaec6dd45a99eff0"
+  },
+  {
+    "model": "nm-testing/SmolLM-1.7B-Instruct-quantized.w4a16",
+    "filename": "nm-testing_SmolLM-1.7B-Instruct-quantized.w4a16.jinja",
+    "downloads": 892674,
+    "bytes": 196,
+    "sha256": "153280e3ff55d19da1398bdb3914ee2a51b80429bfaedde11d7d216c39db80f3"
+  },
+  {
+    "model": "openbmb/MiniCPM5-1B",
+    "filename": "openbmb_MiniCPM5-1B.jinja",
+    "downloads": 861991,
+    "bytes": 9062,
+    "sha256": "7451a05cf1e28a79d97d7c0bc951028c0b1915119bf9046acd06a0e3d931f47c"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+    "filename": "nvidia_NVIDIA-Nemotron-3-Nano-30B-A3B-BF16.jinja",
+    "downloads": 860606,
+    "bytes": 10504,
+    "sha256": "ab7813c3abdd9cb655905a410728b26c7884eca45ddfab8d9f931553485a7862"
+  },
+  {
+    "model": "Qwen/Qwen2.5-Math-1.5B",
+    "filename": "Qwen_Qwen2.5-Math-1.5B.jinja",
+    "downloads": 842192,
+    "bytes": 2513,
+    "sha256": "c564d12c9977b8942423753b0c409a11f50142508ced170e9fe1c2f5b803cf70"
+  },
+  {
+    "model": "0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+    "filename": "0bserverx_Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF.jinja",
+    "downloads": 830221,
+    "bytes": 8952,
+    "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+  },
+  {
+    "model": "casperhansen/llama-3.3-70b-instruct-awq",
+    "filename": "casperhansen_llama-3.3-70b-instruct-awq.jinja",
+    "downloads": 807485,
+    "bytes": 4614,
+    "sha256": "e10ca381b1ccc5cf9db52e371f3b6651576caee0a630b452e2816b2d404d4b65"
+  },
+  {
+    "model": "Qwen/Qwen2-0.5B",
+    "filename": "Qwen_Qwen2-0.5B.jinja",
+    "downloads": 796741,
+    "bytes": 327,
+    "sha256": "af9c0233881b083b52ff773580215222b5440ac3d0beeeca99b76329b048f8db"
+  },
+  {
+    "model": "deepseek-ai/deepseek-coder-7b-instruct-v1.5",
+    "filename": "deepseek-ai_deepseek-coder-7b-instruct-v1.5.jinja",
+    "downloads": 790086,
+    "bytes": 1041,
+    "sha256": "993c0af704bad76aeba4263a5318f7873a06420a8eb7d40b72a49c39599c0a66"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+    "filename": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4.jinja",
+    "downloads": 745194,
+    "bytes": 9867,
+    "sha256": "58933db77d3099b4f78c55a38347a72e1ea05b97d6bd8f38775303dc0194e0a9"
+  },
+  {
+    "model": "nvidia/MiniMax-M2.5-NVFP4",
+    "filename": "nvidia_MiniMax-M2.5-NVFP4.jinja",
+    "downloads": 713106,
+    "bytes": 6524,
+    "sha256": "f83cec52bb3a7e5a3cb4d6fd1dfdd6f4fe13b06c5aaa39a1115e70a417fc75f5"
+  },
+  {
+    "model": "nvidia/Qwen3.5-122B-A10B-NVFP4",
+    "filename": "nvidia_Qwen3.5-122B-A10B-NVFP4.jinja",
+    "downloads": 647231,
+    "bytes": 7756,
+    "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  {
+    "model": "nvidia/Kimi-K2.7-Code-NVFP4",
+    "filename": "nvidia_Kimi-K2.7-Code-NVFP4.jinja",
+    "downloads": 636154,
+    "bytes": 2385,
+    "sha256": "8d21200dff7e85beaf51c8b110952e039ffd0779f615d64d63293d74773360f9"
+  },
+  {
+    "model": "microsoft/Phi-3-mini-4k-instruct",
+    "filename": "microsoft_Phi-3-mini-4k-instruct.jinja",
+    "downloads": 626691,
+    "bytes": 407,
+    "sha256": "dcaee66df77bfbb789ec541fe713218da30225a526f1db97138fc39ee6dc56aa"
+  },
+  {
+    "model": "microsoft/phi-4",
+    "filename": "microsoft_phi-4.jinja",
+    "downloads": 625379,
+    "bytes": 462,
+    "sha256": "fe4120415a3858b873955c92ce3a103a95bc97c2cb00b72e62659aaf0f891ee5"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct",
+    "filename": "deepseek-ai_DeepSeek-Coder-V2-Lite-Instruct.jinja",
+    "downloads": 604999,
+    "bytes": 459,
+    "sha256": "8aeba567270fa9a8d5372caf4b04affea947c4421d96adc01e3ff94021b0ae8e"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+    "filename": "deepseek-ai_DeepSeek-R1-Distill-Qwen-32B.jinja",
+    "downloads": 589342,
+    "bytes": 2246,
+    "sha256": "56a1447ad31926fdc21fb07e56e5642bd9c850c4f52d8c8af7bbe5f079a84f5f"
+  },
+  {
+    "model": "swiss-ai/Apertus-8B-Instruct-2509",
+    "filename": "swiss-ai_Apertus-8B-Instruct-2509.jinja",
+    "downloads": 587239,
+    "bytes": 14601,
+    "sha256": "56f72c27fa2e565312a830b7315a455c79fb452fdbe7a5b7595d8a094f282b07"
+  },
+  {
+    "model": "HuggingFaceTB/SmolLM3-3B",
+    "filename": "HuggingFaceTB_SmolLM3-3B.jinja",
+    "downloads": 558113,
+    "bytes": 5598,
+    "sha256": "3e0e275a527f249670056e0078e474eadbdd007c134b4fdfae5a7b3089702814"
+  },
+  {
+    "model": "cyankiwi/MiniCPM-SALA-AWQ-8bit",
+    "filename": "cyankiwi_MiniCPM-SALA-AWQ-8bit.jinja",
+    "downloads": 542642,
+    "bytes": 8803,
+    "sha256": "accdbc3c45c7ee51df8357bacbc491c1231133221bdee6e8c0ec583b97b5d22b"
+  },
+  {
+    "model": "RedHatAI/Llama-3.2-1B-Instruct-FP8-dynamic",
+    "filename": "RedHatAI_Llama-3.2-1B-Instruct-FP8-dynamic.jinja",
+    "downloads": 538383,
+    "bytes": 3827,
+    "sha256": "5816fce10444e03c2e9ee1ef8a4a1ea61ae7e69e438613f3b17b69d0426223a4"
+  },
+  {
+    "model": "hugging-quants/gemma-2-9b-it-AWQ-INT4",
+    "filename": "hugging-quants_gemma-2-9b-it-AWQ-INT4.jinja",
+    "downloads": 536756,
+    "bytes": 591,
+    "sha256": "ecd6ae513fe103f0eb62e8ab5bfa8d0fe45c1074fa398b089c93a7e70c15cfd6"
+  },
+  {
+    "model": "OBLITERATUS/Qwen3.8-27B-OBLITERATED",
+    "filename": "OBLITERATUS_Qwen3.8-27B-OBLITERATED.jinja",
+    "downloads": 509270,
+    "bytes": 506,
+    "sha256": "4c2b3eabcdd87d5fef156833b055d520a8185f73580c5a14c75d140a16acbc14"
+  },
+  {
+    "model": "llamafactory/tiny-random-Llama-3",
+    "filename": "llamafactory_tiny-random-Llama-3.jinja",
+    "downloads": 505328,
+    "bytes": 389,
+    "sha256": "ba03a121d097859c7b5b9cd03af99aafe95275210d2876f642ad9929a150f122"
+  },
+  {
+    "model": "LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct-AWQ",
+    "filename": "LGAI-EXAONE_EXAONE-3.5-7.8B-Instruct-AWQ.jinja",
+    "downloads": 456236,
+    "bytes": 339,
+    "sha256": "627e212836e41c6231988b4ae595a16ddfd7814d2c39fd7bf3105651f8bbeebd"
+  },
+  {
+    "model": "microsoft/Phi-4-mini-instruct",
+    "filename": "microsoft_Phi-4-mini-instruct.jinja",
+    "downloads": 452294,
+    "bytes": 423,
+    "sha256": "febf589225c9728ab791f52e8897d7607a823d45368f0a4c92fa68997b40cce9"
+  },
+  {
+    "model": "poolside/Laguna-S-2.1-NVFP4",
+    "filename": "poolside_Laguna-S-2.1-NVFP4.jinja",
+    "downloads": 449845,
+    "bytes": 3961,
+    "sha256": "444819b8ad4612870827ac05b9147fe9e3344d3850cae8c2790898fc514099ff"
+  },
+  {
+    "model": "solidrust/Mistral-7B-Instruct-v0.3-AWQ",
+    "filename": "solidrust_Mistral-7B-Instruct-v0.3-AWQ.jinja",
+    "downloads": 437034,
+    "bytes": 470,
+    "sha256": "26a59556925c987317ce5291811ba3b7f32ec4c647c400c6cc7e3a9993007ba7"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "filename": "LiquidAI_LFM2.5-1.2B-Instruct.jinja",
+    "downloads": 412657,
+    "bytes": 5487,
+    "sha256": "ba551d58630afa3190b1be3602e28301f3d2e9bbac978dfc49d6d825171648b6"
+  },
+  {
+    "model": "NousResearch/Hermes-3-Llama-3.1-8B",
+    "filename": "NousResearch_Hermes-3-Llama-3.1-8B.jinja",
+    "downloads": 404378,
+    "bytes": 341,
+    "sha256": "9ff2eb30a1d3e937a88108d74b1ab940891be58aa742be4e8c0ce1c1ad90588e"
+  },
+  {
+    "model": "dphn/Dolphin-Mistral-24B-Venice-Edition",
+    "filename": "dphn_Dolphin-Mistral-24B-Venice-Edition.jinja",
+    "downloads": 403980,
+    "bytes": 14883,
+    "sha256": "a126eea7996a0ac9540b2fc7fb4af1dad975d3b388c194c713921f2b4205aa19"
+  },
+  {
+    "model": "h2oai/h2ovl-mississippi-800m",
+    "filename": "h2oai_h2ovl-mississippi-800m.jinja",
+    "downloads": 396003,
+    "bytes": 632,
+    "sha256": "45939290419c9f8cbd51f1b083612b1e314e0c13b2b57402c5516fcfc7c018a0"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+    "filename": "nvidia_NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4.jinja",
+    "downloads": 394259,
+    "bytes": 10152,
+    "sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc"
+  },
+  {
+    "model": "h2oai/h2ovl-mississippi-2b",
+    "filename": "h2oai_h2ovl-mississippi-2b.jinja",
+    "downloads": 383301,
+    "bytes": 391,
+    "sha256": "794f441dbfdd1f1c564ed8c6df64f0065e710d338954a882b51e9d6b81f287b0"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+    "filename": "nvidia_NVIDIA-Nemotron-Nano-9B-v2.jinja",
+    "downloads": 382119,
+    "bytes": 4070,
+    "sha256": "b7a3a520a4bc1beae6a25d615f9215580df8eea926f488256c2bef74039433c0"
+  },
+  {
+    "model": "zai-org/GLM-5.1-FP8",
+    "filename": "zai-org_GLM-5.1-FP8.jinja",
+    "downloads": 375843,
+    "bytes": 4672,
+    "sha256": "03b1bbff20331e54647c68167e8ac7f0b5b7ceb40ead372f44826624a9ad79cd"
+  },
+  {
+    "model": "XiaomiMiMo/MiMo-V2.5",
+    "filename": "XiaomiMiMo_MiMo-V2.5.jinja",
+    "downloads": 374485,
+    "bytes": 8259,
+    "sha256": "3134ac101acd29d3ab41297707cc1a85699f5f0acb283fdeb0681e3750998403"
+  },
+  {
+    "model": "microsoft/Phi-tiny-MoE-instruct",
+    "filename": "microsoft_Phi-tiny-MoE-instruct.jinja",
+    "downloads": 363861,
+    "bytes": 203,
+    "sha256": "86445b61abbe57cb1bfbddaea2fcaeedc5457306154a9953e8efa3df95c33848"
+  },
+  {
+    "model": "casperhansen/llama-3-8b-instruct-awq",
+    "filename": "casperhansen_llama-3-8b-instruct-awq.jinja",
+    "downloads": 354300,
+    "bytes": 348,
+    "sha256": "b48c47f6443892716176eb200bf4ef108f64e06ca26ed0fa8ebc0a4b3992fcb2"
+  },
+  {
+    "model": "allenai/Olmo-3-7B-Instruct",
+    "filename": "allenai_Olmo-3-7B-Instruct.jinja",
+    "downloads": 343359,
+    "bytes": 2613,
+    "sha256": "f5186d42d99c8a0445d37fd8a6c7ccf07fe3e24a29ce622d8bd245da9507b12b"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Glm4MoeForCausalLM",
+    "filename": "trl-internal-testing_tiny-Glm4MoeForCausalLM.jinja",
+    "downloads": 340346,
+    "bytes": 3242,
+    "sha256": "44f815868bf02fa458dd2f741a338046f4bf45f398eb6d067766726b9d96cce3"
+  },
+  {
+    "model": "Qwen/Qwen3-4B-Thinking-2507",
+    "filename": "Qwen_Qwen3-4B-Thinking-2507.jinja",
+    "downloads": 337040,
+    "bytes": 4049,
+    "sha256": "3802169b2a02b81e6adb7ab4f64f91ff02db753c8c3a64a01c35192d3a61d8d7"
+  },
+  {
+    "model": "Qwen/Qwen3Guard-Gen-4B",
+    "filename": "Qwen_Qwen3Guard-Gen-4B.jinja",
+    "downloads": 334270,
+    "bytes": 4058,
+    "sha256": "b4230b556815baa1982c0b1eacb181ce965483ee20b1f6e4d9f375294900e02b"
+  },
+  {
+    "model": "QCRI/Fanar-1-9B-Instruct",
+    "filename": "QCRI_Fanar-1-9B-Instruct.jinja",
+    "downloads": 318720,
+    "bytes": 771,
+    "sha256": "633156af2757a57c9adf0cf404eb5ea5ae66a510b4710ce8b21a2696a7e54ec9"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Cohere2ForCausalLM",
+    "filename": "trl-internal-testing_tiny-Cohere2ForCausalLM.jinja",
+    "downloads": 301330,
+    "bytes": 3239,
+    "sha256": "2147c474f41b522b7296f74692b9f31e45f49a31465960576a9d321339c5915a"
+  },
+  {
+    "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+    "filename": "allenai_OLMoE-1B-7B-0125-Instruct.jinja",
+    "downloads": 290324,
+    "bytes": 508,
+    "sha256": "fe689ffbd6a4e2d0532d7480696b065b10e0e1eff3f9b9fc4bea415761e4bf4a"
+  },
+  {
+    "model": "QuantTrio/Qwen3-Coder-30B-A3B-Instruct-AWQ",
+    "filename": "QuantTrio_Qwen3-Coder-30B-A3B-Instruct-AWQ.jinja",
+    "downloads": 290188,
+    "bytes": 6722,
+    "sha256": "672e747c77e990320152343b0a4951222e40de5645297905d89afba05586d827"
+  },
+  {
+    "model": "Jiunsong/supergemma4-26b-uncensored-gguf-v2",
+    "filename": "Jiunsong_supergemma4-26b-uncensored-gguf-v2.jinja",
+    "downloads": 286756,
+    "bytes": 16448,
+    "sha256": "85a08664d16d8f3be4416c92427b3ac10df1024ac566cc0b4bc3bab409393f98"
+  },
+  {
+    "model": "microsoft/Phi-3.5-mini-instruct",
+    "filename": "microsoft_Phi-3.5-mini-instruct.jinja",
+    "downloads": 285043,
+    "bytes": 430,
+    "sha256": "78d976a442bcde2f0be15aafbb8e3050e1104f86732266f68403251b89982a90"
+  },
+  {
+    "model": "LilaRest/gemma-4-31B-it-NVFP4-turbo",
+    "filename": "LilaRest_gemma-4-31B-it-NVFP4-turbo.jinja",
+    "downloads": 273113,
+    "bytes": 16447,
+    "sha256": "1d35a24a2a63cc600c0cab43628a6df4cd3318e959b03307cf5f9f7e29ecf783"
+  },
+  {
+    "model": "InternScience/Agents-A1-4B",
+    "filename": "InternScience_Agents-A1-4B.jinja",
+    "downloads": 268951,
+    "bytes": 8979,
+    "sha256": "dd65e4c6e20ea9e7d5d3d98d4f625c1e20136d2d0112b66dcf9db5d361ff5f02"
+  },
+  {
+    "model": "trl-internal-testing/tiny-CohereForCausalLM",
+    "filename": "trl-internal-testing_tiny-CohereForCausalLM.jinja",
+    "downloads": 261179,
+    "bytes": 1318,
+    "sha256": "90c33aee14aa2a226127516d48ee9184c9b90745d4a04c484621ec2e82fb712c"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Lfm2ForCausalLM",
+    "filename": "trl-internal-testing_tiny-Lfm2ForCausalLM.jinja",
+    "downloads": 256526,
+    "bytes": 1379,
+    "sha256": "cef187400d62a59507aab3a642ea9a8d2a2ef263562bc3430560e116945273cf"
+  },
+  {
+    "model": "MiniMaxAI/MiniMax-M2",
+    "filename": "MiniMaxAI_MiniMax-M2.jinja",
+    "downloads": 251183,
+    "bytes": 6780,
+    "sha256": "86cd6e574dec52bf6d7e678c5b46ceb5223d68b3a1130bbbc09d0a2dc0909438"
+  },
+  {
+    "model": "nvidia/Llama-3_3-Nemotron-Super-49B-v1_5-FP8",
+    "filename": "nvidia_Llama-3_3-Nemotron-Super-49B-v1_5-FP8.jinja",
+    "downloads": 246624,
+    "bytes": 3246,
+    "sha256": "1b13a386b158bb4033ad9960032530554c47a92d1735c7dfce715efcabf30e5c"
+  },
+  {
+    "model": "TIGER-Lab/VLM2Vec-Full",
+    "filename": "TIGER-Lab_VLM2Vec-Full.jinja",
+    "downloads": 244275,
+    "bytes": 220,
+    "sha256": "79e4ca4b7d902dc73772bbde0c62459f93871f4c17827e8e41ad3fa663e0da04"
+  },
+  {
+    "model": "stelterlab/Mistral-Small-24B-Instruct-2501-AWQ",
+    "filename": "stelterlab_Mistral-Small-24B-Instruct-2501-AWQ.jinja",
+    "downloads": 237786,
+    "bytes": 1597,
+    "sha256": "3934d199bfe5b6fab5cba1b5f8ee475e8d5738ac315f21cb09545b4e665cc005"
+  },
+  {
+    "model": "huggyllama/llama-7b",
+    "filename": "huggyllama_llama-7b.jinja",
+    "downloads": 232141,
+    "bytes": 1549,
+    "sha256": "13a22363292651f1ef995147d6c742b8ea9bbe070e2ce4fff896cc769d6f081e"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Lfm2ForCausalLM-2.5",
+    "filename": "trl-internal-testing_tiny-Lfm2ForCausalLM-2.5.jinja",
+    "downloads": 220073,
+    "bytes": 4621,
+    "sha256": "6d65c8804847ad74eea912dd7eca3dc1cf7a457b53a77f47d841a14121910963"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-V3.1",
+    "filename": "deepseek-ai_DeepSeek-V3.1.jinja",
+    "downloads": 219019,
+    "bytes": 2925,
+    "sha256": "45690185067ea25c073bff2d3e425a45ee2564d2bbf6cdf7d885e139d460b8e0"
+  },
+  {
+    "model": "nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+    "filename": "nvidia_Llama-3.1-Nemotron-Nano-8B-v1.jinja",
+    "downloads": 218735,
+    "bytes": 2004,
+    "sha256": "072b9ab45cddddd1c821b7ccb0d4be2b7a2b2070dd927ab14ce731cf09a34300"
+  },
+  {
+    "model": "ibm-granite/granite-guardian-3.3-8b",
+    "filename": "ibm-granite_granite-guardian-3.3-8b.jinja",
+    "downloads": 217324,
+    "bytes": 7255,
+    "sha256": "ddb691d71955c735aeca367b7405cf3e3622cf33788d6a1a7186965f0a4a69fc"
+  },
+  {
+    "model": "speakleash/Bielik-11B-v3.0-Instruct-awq",
+    "filename": "speakleash_Bielik-11B-v3.0-Instruct-awq.jinja",
+    "downloads": 211369,
+    "bytes": 209,
+    "sha256": "a805e50fed68938a076b07e2e602639611b50b1ced0e50f11eb92f1ba25be4dc"
+  },
+  {
+    "model": "trl-internal-testing/dummy-GPT2-correct-vocab",
+    "filename": "trl-internal-testing_dummy-GPT2-correct-vocab.jinja",
+    "downloads": 201693,
+    "bytes": 167,
+    "sha256": "9c1a02182a8e4736aeaf3576773f4734ab7162bad2a6c5bf3114bec61036a7c6"
+  },
+  {
+    "model": "inclusionAI/LLaDA2.0-mini",
+    "filename": "inclusionAI_LLaDA2.0-mini.jinja",
+    "downloads": 200722,
+    "bytes": 3972,
+    "sha256": "a503d55b21709d881b07ee2e9d8ce29505fa95d9f758379a9fc4ccc94272734a"
+  },
+  {
+    "model": "chbae624/vllm-translategemma-12b-it",
+    "filename": "chbae624_vllm-translategemma-12b-it.jinja",
+    "downloads": 193914,
+    "bytes": 17303,
+    "sha256": "ff2b09144adfdc0dc3b9366a4ec2d36852c28020d4ae42e327b42138a9497b20"
+  },
+  {
+    "model": "nvidia/MiniMax-M3-NVFP4",
+    "filename": "nvidia_MiniMax-M3-NVFP4.jinja",
+    "downloads": 192823,
+    "bytes": 11756,
+    "sha256": "11421244f67553498e5c8112dae02802025bcc4305ec45ad380af95c96f9fe64"
+  },
+  {
+    "model": "t-tech/T-lite-it-2.1",
+    "filename": "t-tech_T-lite-it-2.1.jinja",
+    "downloads": 191435,
+    "bytes": 4063,
+    "sha256": "30a75d10e60b57e2f260420163dd59720dacf9f63b9a8de070d65dd80a7b30f7"
+  },
+  {
+    "model": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit",
+    "filename": "mlx-community_Qwen2.5-Coder-7B-Instruct-4bit.jinja",
+    "downloads": 191337,
+    "bytes": 2509,
+    "sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-2.6B",
+    "filename": "LiquidAI_LFM2.5-2.6B.jinja",
+    "downloads": 191068,
+    "bytes": 5443,
+    "sha256": "ea663864491de7ade391839479860ca95541f892f72665c73251fbd4643b1bef"
+  },
+  {
+    "model": "zai-org/GLM-5.3-Flash",
+    "filename": "zai-org_GLM-5.3-Flash.jinja",
+    "downloads": 189793,
+    "bytes": 10644,
+    "sha256": "34d5ee66b12fa6446cdae131c352b8f68cd85369e0e6fda115583805fada3891"
+  },
+  {
+    "model": "bg-digitalservices/Gemma-4-26B-A4B-it-NVFP4",
+    "filename": "bg-digitalservices_Gemma-4-26B-A4B-it-NVFP4.jinja",
+    "downloads": 188206,
+    "bytes": 12045,
+    "sha256": "2dfbfc7d538912f4ea11d29d85b4e25d7bc26386e53f57529f1d707c28b5828c"
+  },
+  {
+    "model": "ai-sage/GigaChat3.1-Audio-10B-A1.8B",
+    "filename": "ai-sage_GigaChat3.1-Audio-10B-A1.8B.jinja",
+    "downloads": 184211,
+    "bytes": 28973,
+    "sha256": "12f52c126f74ffd3c3c38cc843bec48906b37b353b227c8c040a9e8e5bfc4a79"
+  },
+  {
+    "model": "nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+    "filename": "nvidia_Llama-3_3-Nemotron-Super-49B-v1.jinja",
+    "downloads": 183227,
+    "bytes": 751,
+    "sha256": "d07ec591ebf87912657423424c835d0960f41e3a7a45caac6673390f332ecc3b"
+  },
+  {
+    "model": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
+    "filename": "moonshotai_Kimi-Linear-48B-A3B-Instruct.jinja",
+    "downloads": 179785,
+    "bytes": 1850,
+    "sha256": "75e3cd76bd26b77c02507eb35073b66c8ffd0c88eab185ebc6f8c6e425161809"
+  },
+  {
+    "model": "nvidia/Kimi-K2.6-NVFP4",
+    "filename": "nvidia_Kimi-K2.6-NVFP4.jinja",
+    "downloads": 175920,
+    "bytes": 4022,
+    "sha256": "8bf859698fd4781c0e1e1c63ce74422aab27e53ccc5f47116317c64cda06132f"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Olmo3ForCausalLM",
+    "filename": "trl-internal-testing_tiny-Olmo3ForCausalLM.jinja",
+    "downloads": 171541,
+    "bytes": 1652,
+    "sha256": "6d549883b5ed12879e191845c256a30c7dfd4eced0a4f160060a3ea0199d9e3a"
+  },
+  {
+    "model": "microsoft/DialoGPT-medium",
+    "filename": "microsoft_DialoGPT-medium.jinja",
+    "downloads": 169503,
+    "bytes": 77,
+    "sha256": "5e038197c89daee5d4e03d3e0c8ac0fab5a25e2dc88f203f9c948f68889e416f"
+  },
+  {
+    "model": "nvidia/Nemotron-Labs-Diffusion-8B",
+    "filename": "nvidia_Nemotron-Labs-Diffusion-8B.jinja",
+    "downloads": 163464,
+    "bytes": 10498,
+    "sha256": "24901e3846b530e3ed20436b26ea1cd7b3768ab2b2645e31c47df1413ab289dc"
+  },
+  {
+    "model": "unsloth/Qwen3-14B-unsloth-bnb-4bit",
+    "filename": "unsloth_Qwen3-14B-unsloth-bnb-4bit.jinja",
+    "downloads": 162744,
+    "bytes": 4673,
+    "sha256": "96fd16d36fb085260f9eb1e717b2c4e6e8b9e75a5e6504f66c8d6b128d82784d"
+  },
+  {
+    "model": "ornith-ai/Ornith-1.5-9B",
+    "filename": "ornith-ai_Ornith-1.5-9B.jinja",
+    "downloads": 162342,
+    "bytes": 7593,
+    "sha256": "9dd2fbd270feaa1fbef2d4f634d7887c9c506e3bde140f8e7351c8944e8fd235"
+  },
+  {
+    "model": "ibm-granite/granite-3.0-8b-instruct",
+    "filename": "ibm-granite_granite-3.0-8b-instruct.jinja",
+    "downloads": 157195,
+    "bytes": 1185,
+    "sha256": "09d68eeb5c0eaa551adea6cc088a05c7298966f395f203126e76b74f5a77a8ff"
+  },
+  {
+    "model": "stepfun-ai/Step-3.5-Flash",
+    "filename": "stepfun-ai_Step-3.5-Flash.jinja",
+    "downloads": 153686,
+    "bytes": 5004,
+    "sha256": "b18b99dff7261214c43e0402cba9f573e3240be6f9bb7ccaa54bb8df97e49dca"
+  },
+  {
+    "model": "moonshotai/Kimi-K2-Instruct",
+    "filename": "moonshotai_Kimi-K2-Instruct.jinja",
+    "downloads": 153655,
+    "bytes": 2021,
+    "sha256": "39e8c195b474c1a4148046f41fedd177b2ff8f420fa376e52fcdddb829e8f0c5"
+  },
+  {
+    "model": "Hai929/The_GuageLLM_23M",
+    "filename": "Hai929_The_GuageLLM_23M.jinja",
+    "downloads": 151105,
+    "bytes": 438,
+    "sha256": "25c698b249bdb4a0d29542b5494d9ba44291d36ecf64affc4862f9d97387a7e2"
+  },
+  {
+    "model": "mlx-community/Kimi-K2.5",
+    "filename": "mlx-community_Kimi-K2.5.jinja",
+    "downloads": 150241,
+    "bytes": 3939,
+    "sha256": "e226722cfc8f8dfd1a6f6c8ea4d120fc05d6f57a031b0ce04616d536c9ef7adf"
+  },
+  {
+    "model": "ebircak/gemma-4-31B-it-4bit-W4A16-AWQ",
+    "filename": "ebircak_gemma-4-31B-it-4bit-W4A16-AWQ.jinja",
+    "downloads": 150135,
+    "bytes": 12030,
+    "sha256": "ad0327fea73ccec79e517ddbf53c21ed94adb937bc1c2e7a1eec0c8fec25adf4"
+  },
+  {
+    "model": "trl-internal-testing/tiny-FalconMambaForCausalLM",
+    "filename": "trl-internal-testing_tiny-FalconMambaForCausalLM.jinja",
+    "downloads": 118139,
+    "bytes": 804,
+    "sha256": "21b852f7ae96fcb457729e78a91d35b96e6bccd933845ade44ebe89431bba103"
+  },
+  {
+    "model": "ibm-granite/granite-4.0-h-tiny",
+    "filename": "ibm-granite_granite-4.0-h-tiny.jinja",
+    "downloads": 106828,
+    "bytes": 6418,
+    "sha256": "9524df67b77a7b25a2dfee898f75b316a157eb9d855b51e32aeac79d7c8a83ce"
+  },
+  {
+    "model": "unsloth/Qwen3-4B-Instruct-2507-unsloth-bnb-4bit",
+    "filename": "unsloth_Qwen3-4B-Instruct-2507-unsloth-bnb-4bit.jinja",
+    "downloads": 105533,
+    "bytes": 4040,
+    "sha256": "40c21f34cf67d8c760ef72f8ad3ae5afad514299d4b06e91dd9a8d705af7b541"
+  },
+  {
+    "model": "tokyotech-llm/Llama-3.1-Swallow-8B-Instruct-v0.5",
+    "filename": "tokyotech-llm_Llama-3.1-Swallow-8B-Instruct-v0.5.jinja",
+    "downloads": 105068,
+    "bytes": 862,
+    "sha256": "ab5a74b4b8e9bdd9e7a76ae59001de3dcdeef37987baceb26910805822a99f57"
+  },
+  {
+    "model": "yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2",
+    "filename": "yuxinlu1_gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2.jinja",
+    "downloads": 100949,
+    "bytes": 17466,
+    "sha256": "36e3a42e5cf14cd0020e72d92e1fdd9970f59b82170e421f0cbe1bb42bead3f0"
+  },
+  {
+    "model": "bloomer010/Ling-3.0-tiny-GGUF",
+    "filename": "bloomer010_Ling-3.0-tiny-GGUF.jinja",
+    "downloads": 99777,
+    "bytes": 6265,
+    "sha256": "ef75b06f1e94e0cabb4608d53bd07ac5c68345f8a816c80d2a246f64a65b9c92"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-8B-A1B",
+    "filename": "LiquidAI_LFM2.5-8B-A1B.jinja",
+    "downloads": 99727,
+    "bytes": 4762,
+    "sha256": "c5b67247c9f736f6c40eaa91ae1ef27dc67f5b041eedaadb97a1bea5030fb0ff"
+  },
+  {
+    "model": "BioMistral/BioMistral-7B",
+    "filename": "BioMistral_BioMistral-7B.jinja",
+    "downloads": 96033,
+    "bytes": 477,
+    "sha256": "7e995b379ec01747807246483647cd99030abf331653f1119e16d7ac041a3495"
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-V3.2-Exp",
+    "filename": "deepseek-ai_DeepSeek-V3.2-Exp.jinja",
+    "downloads": 93233,
+    "bytes": 3243,
+    "sha256": "6e50812c1ed791d81930e675021f2524b075f5f23558305b7eef5c030b4c61f2"
+  },
+  {
+    "model": "nvidia/DeepSeek-R1-0528-NVFP4-v2",
+    "filename": "nvidia_DeepSeek-R1-0528-NVFP4-v2.jinja",
+    "downloads": 92269,
+    "bytes": 2756,
+    "sha256": "3a3036eeb96ca0e48565fc1f19b4d7d3fa17ada32bb1b3d5ed539ae74cf22923"
+  },
+  {
+    "model": "mlx-community/Qwen3-0.6B-8bit",
+    "filename": "mlx-community_Qwen3-0.6B-8bit.jinja",
+    "downloads": 90293,
+    "bytes": 4614,
+    "sha256": "5595e8741bb5500f9d395e05a0aefe6ca1e8d54c5dd8b98bcf7760d895fdc6e6"
+  },
+  {
+    "model": "lmstudio-community/LFM2-24B-A2B-MLX-4bit",
+    "filename": "lmstudio-community_LFM2-24B-A2B-MLX-4bit.jinja",
+    "downloads": 89357,
+    "bytes": 2553,
+    "sha256": "013eed60546434b6967e3483153d8c5c37abcb1d667f8b1f914683f2a9411531"
+  },
+  {
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "filename": "unsloth_gpt-oss-20b-BF16.jinja",
+    "downloads": 89117,
+    "bytes": 15078,
+    "sha256": "445c3a7c29d9cf61860179de179f60b6cf24834518b491016993eba63c8b1ecc"
+  },
+  {
+    "model": "lmstudio-community/LFM2.5-1.2B-Instruct-MLX-8bit",
+    "filename": "lmstudio-community_LFM2.5-1.2B-Instruct-MLX-8bit.jinja",
+    "downloads": 87559,
+    "bytes": 3695,
+    "sha256": "6f0f155d014662a4c3eef76d6e8add75293d25ae87817b556e6e07c10c007fba"
+  },
+  {
+    "model": "internlm/internlm3-8b-instruct",
+    "filename": "internlm_internlm3-8b-instruct.jinja",
+    "downloads": 85242,
+    "bytes": 211,
+    "sha256": "49aa7cb516942cc5a17d45ed2939828e3b5e4188dc487a3c4b64a570e5b5111f"
+  },
+  {
+    "model": "XiaomiMiMo/MiMo-V2-Flash",
+    "filename": "XiaomiMiMo_MiMo-V2-Flash.jinja",
+    "downloads": 84416,
+    "bytes": 7186,
+    "sha256": "4beaf0261e25552e9f1d6a0bd98a18aa171ba6206f5c025ed404951564d007d7"
+  },
+  {
+    "model": "cyankiwi/KAT-Coder-V2.5-Dev-AWQ-INT4",
+    "filename": "cyankiwi_KAT-Coder-V2.5-Dev-AWQ-INT4.jinja",
+    "downloads": 83543,
+    "bytes": 7759,
+    "sha256": "e409e9daee03f51b2612d96f0a253027baec06abd1c2429e184380479662d416"
+  },
+  {
+    "model": "LiquidAI/LFM2-1.2B",
+    "filename": "LiquidAI_LFM2-1.2B.jinja",
+    "downloads": 81737,
+    "bytes": 3099,
+    "sha256": "5504d163d879bfb6fd4135b7fa3d56768b2e69dd718338f7b146750289f46ab0"
+  },
+  {
+    "model": "openai/gpt-oss-safeguard-20b",
+    "filename": "openai_gpt-oss-safeguard-20b.jinja",
+    "downloads": 79564,
+    "bytes": 16663,
+    "sha256": "589c73db2f7775c5f946b84bd4695fd3be3612e48ebb69a956dc38b7ec70236d"
+  },
+  {
+    "model": "ibm-granite/granite-4.0-tiny-preview",
+    "filename": "ibm-granite_granite-4.0-tiny-preview.jinja",
+    "downloads": 77116,
+    "bytes": 4566,
+    "sha256": "0bea7711316005a1c37c9941a7ee2a26311d223c979abee416aab0a402fc5b56"
+  },
+  {
+    "model": "Qwen/Qwen-AgentWorld-35B-A3B",
+    "filename": "Qwen_Qwen-AgentWorld-35B-A3B.jinja",
+    "downloads": 74836,
+    "bytes": 8051,
+    "sha256": "24f80538d671112a7a2505f931f7219f4af3d8d143cb587c8135e29b6f3d5cfd"
+  },
+  {
+    "model": "RedHatAI/Apertus-70B-Instruct-2509-quantized.w4a16",
+    "filename": "RedHatAI_Apertus-70B-Instruct-2509-quantized.w4a16.jinja",
+    "downloads": 73498,
+    "bytes": 13991,
+    "sha256": "00067a2e29980bd17baa6a745a54556295f9fdda712d41f9c9a886376988e363"
+  },
+  {
+    "model": "nvidia/Nemotron-H-8B-Base-8K",
+    "filename": "nvidia_Nemotron-H-8B-Base-8K.jinja",
+    "downloads": 73012,
+    "bytes": 397,
+    "sha256": "1f1676933e2d7470b0a115bf6c99f85001150501b5174112ad22c1af24d6fe06"
+  },
+  {
+    "model": "mconcat/Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-FP8-Dynamic",
+    "filename": "mconcat_Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-FP8-Dynamic.jinja",
+    "downloads": 71725,
+    "bytes": 4047,
+    "sha256": "0800c03b537cb0d60244f37ac6d717b06c42c4828a40853b1f9853791f9afdae"
+  },
+  {
+    "model": "RedHatAI/granite-3.1-2b-instruct-quantized.w4a16",
+    "filename": "RedHatAI_granite-3.1-2b-instruct-quantized.w4a16.jinja",
+    "downloads": 71087,
+    "bytes": 3543,
+    "sha256": "08962c2f15d56767854b46dfc4070b37f4c443551833bba65b417191735f3187"
+  },
+  {
+    "model": "typhoon-ai/llama3.1-typhoon2-8b-instruct",
+    "filename": "typhoon-ai_llama3.1-typhoon2-8b-instruct.jinja",
+    "downloads": 68102,
+    "bytes": 2409,
+    "sha256": "27215e3766e995115d6ef325728cc8e5243e85840890e4a66a1152bb7de5bc47"
+  },
+  {
+    "model": "Qwen/QwQ-32B",
+    "filename": "Qwen_QwQ-32B.jinja",
+    "downloads": 63587,
+    "bytes": 2763,
+    "sha256": "16488ad69d85833e5f66c50174f39834b688343337e9337f018deaa21b354117"
+  },
+  {
+    "model": "fdtn-ai/Foundation-Sec-1.1-8B-Instruct",
+    "filename": "fdtn-ai_Foundation-Sec-1.1-8B-Instruct.jinja",
+    "downloads": 63369,
+    "bytes": 493,
+    "sha256": "ac7498a36a719da630e99d48e6ebc4409de85a77556c2b6159eeb735bcbd11df"
+  },
+  {
+    "model": "moonshotai/Moonlight-16B-A3B-Instruct",
+    "filename": "moonshotai_Moonlight-16B-A3B-Instruct.jinja",
+    "downloads": 63345,
+    "bytes": 527,
+    "sha256": "0af7f5845651f3ba85a82d70d8af968a1da0a60f4c7bb662a9c305cfc9cc224c"
+  },
+  {
+    "model": "latam-gpt/Llama-3.1-70B-LatamGPT-SFT-1.0",
+    "filename": "latam-gpt_Llama-3.1-70B-LatamGPT-SFT-1.0.jinja",
+    "downloads": 62829,
+    "bytes": 393,
+    "sha256": "4f46ecd43418f216df8c26936c60e5d04bcc81db47db5d86fbe889f64212dd4c"
+  },
+  {
+    "model": "sbintuitions/sarashina2.2-0.5b-instruct-v0.1",
+    "filename": "sbintuitions_sarashina2.2-0.5b-instruct-v0.1.jinja",
+    "downloads": 60706,
+    "bytes": 2512,
+    "sha256": "037114fd990645ecdb1a75c802e9d25e4ddce2489e9476268221627e50055999"
+  },
+  {
+    "model": "katuni4ka/tiny-random-phi3",
+    "filename": "katuni4ka_tiny-random-phi3.jinja",
+    "downloads": 59331,
+    "bytes": 368,
+    "sha256": "68e5b97472ceec7523b68d3678958db46f568999a43221ae354a6ba0bcf0a611"
+  },
+  {
+    "model": "poolside/Laguna-XS-2.1",
+    "filename": "poolside_Laguna-XS-2.1.jinja",
+    "downloads": 58673,
+    "bytes": 3874,
+    "sha256": "2d3c724b3c2e9eb71fe9ccc5423ff268a370a8bfa89e9238b6de14fe000825c8"
+  },
+  {
+    "model": "tencent/Hy3-preview",
+    "filename": "tencent_Hy3-preview.jinja",
+    "downloads": 58315,
+    "bytes": 8700,
+    "sha256": "549094157c93822886286bb64fc1a823fac4d85bd47c4a3d812483f18baa2d6c"
+  },
+  {
+    "model": "RefalMachine/ruadapt_qwen2.5_7B_ext_u48_instruct",
+    "filename": "RefalMachine_ruadapt_qwen2.5_7B_ext_u48_instruct.jinja",
+    "downloads": 57223,
+    "bytes": 2373,
+    "sha256": "7aef6718907331ee2111b50aef54023064995121997aaf05839a897f028d409b"
+  },
+  {
+    "model": "unsloth/Qwen3-0.6B-unsloth-bnb-4bit",
+    "filename": "unsloth_Qwen3-0.6B-unsloth-bnb-4bit.jinja",
+    "downloads": 56625,
+    "bytes": 4905,
+    "sha256": "5da44855ab7e0641774d5ed0ff0b4f89671d01df7d316e54d06557a962211cb4"
+  },
+  {
+    "model": "nota-ai/Solar-Open2-250B-Nota-NVFP4",
+    "filename": "nota-ai_Solar-Open2-250B-Nota-NVFP4.jinja",
+    "downloads": 56141,
+    "bytes": 11444,
+    "sha256": "111eec19d6dd69146a4f29a084ea50a356aa907e83029e0d8d1c9dec883679c0"
+  },
+  {
+    "model": "Vikhrmodels/Vikhr-Nemo-12B-Instruct-R-21-09-24",
+    "filename": "Vikhrmodels_Vikhr-Nemo-12B-Instruct-R-21-09-24.jinja",
+    "downloads": 53892,
+    "bytes": 323,
+    "sha256": "61a3028ca0f1fafce19f5f9c6dd03339fb72968e3f0b4310680fed589071d93c"
+  },
+  {
+    "model": "XCurOS/XCurOS0.1-8B-Instruct",
+    "filename": "XCurOS_XCurOS0.1-8B-Instruct.jinja",
+    "downloads": 53594,
+    "bytes": 2511,
+    "sha256": "627ade10ea77b61d095970bfca1c1845487e31741de0062b2b899afca46a14a2"
+  },
+  {
+    "model": "microsoft/Phi-4-mini-reasoning",
+    "filename": "microsoft_Phi-4-mini-reasoning.jinja",
+    "downloads": 53540,
+    "bytes": 568,
+    "sha256": "cbb504cb43fec3f8877d709d9f7a729441e56f41cb4fddd382675fab35de7fe1"
+  },
+  {
+    "model": "codellama/CodeLlama-7b-Instruct-hf",
+    "filename": "codellama_CodeLlama-7b-Instruct-hf.jinja",
+    "downloads": 52365,
+    "bytes": 813,
+    "sha256": "ea2472f29dbd93c3eb696795f6403228fcc4b775518869c771f83fbae5c11dbf"
+  },
+  {
+    "model": "PrimeIntellect/Qwen3-0.6B",
+    "filename": "PrimeIntellect_Qwen3-0.6B.jinja",
+    "downloads": 50583,
+    "bytes": 6719,
+    "sha256": "12062a547e3e7fa24a53b57e6c42edd13d4a8a722974698bf66ac744671a2ab2"
+  },
+  {
+    "model": "nvidia/Nemotron-Cascade-2-30B-A3B",
+    "filename": "nvidia_Nemotron-Cascade-2-30B-A3B.jinja",
+    "downloads": 50466,
+    "bytes": 10925,
+    "sha256": "174391c306dcfb075b593e0d17e7410c48b92360543f70664a116c505984f129"
+  },
+  {
+    "model": "twinkle-ai/gemma-3-4B-T1-it",
+    "filename": "twinkle-ai_gemma-3-4B-T1-it.jinja",
+    "downloads": 49714,
+    "bytes": 4280,
+    "sha256": "c0b748461aa094c42ec8152e1e43c7b6598e20173e701d373c8d5f36d4465903"
+  },
+  {
+    "model": "XiaomiMiMo/MiMo-V2.5-Pro",
+    "filename": "XiaomiMiMo_MiMo-V2.5-Pro.jinja",
+    "downloads": 49222,
+    "bytes": 8788,
+    "sha256": "bafea0fe0bd53ef1156649859ca6eeec812ef1d95a62d08323841f2431067cc2"
+  },
+  {
+    "model": "skt/A.X-K2",
+    "filename": "skt_A.X-K2.jinja",
+    "downloads": 48881,
+    "bytes": 6281,
+    "sha256": "5dbfc6aec7156c983547b97ca858a6f41b9a1078469dfeae9a2847eb406608f5"
+  },
+  {
+    "model": "openbmb/MiniCPM4.1-8B",
+    "filename": "openbmb_MiniCPM4.1-8B.jinja",
+    "downloads": 48562,
+    "bytes": 297,
+    "sha256": "99e52ded933b5a2f785544a9219253e1d3fafcb89d97c1793861c9941a9c9ddb"
+  },
+  {
+    "model": "tencent/Hunyuan-A13B-Instruct",
+    "filename": "tencent_Hunyuan-A13B-Instruct.jinja",
+    "downloads": 47665,
+    "bytes": 794,
+    "sha256": "816b4f48ac106aa74c041ae835ececba878e43e50dfa85f1f5426d174bb2275a"
+  },
+  {
+    "model": "Nanbeige/Nanbeige4.2-3B",
+    "filename": "Nanbeige_Nanbeige4.2-3B.jinja",
+    "downloads": 47362,
+    "bytes": 8375,
+    "sha256": "ed118a3c5ddf1d24ffa43229de22bacd5b803be31acaafeb4c0fff0cefee551a"
+  },
+  {
+    "model": "optimum-intel-internal-testing/tiny-random-Phi3ForCausalLM",
+    "filename": "optimum-intel-internal-testing_tiny-random-Phi3ForCausalLM.jinja",
+    "downloads": 44663,
+    "bytes": 269,
+    "sha256": "268b6082ceb7176dc6ed80557a2f7837f9f0339592fbee677d405a553af15f88"
+  },
+  {
+    "model": "FastFlowLM/GPT-OSS-20B-NPU2",
+    "filename": "FastFlowLM_GPT-OSS-20B-NPU2.jinja",
+    "downloads": 44482,
+    "bytes": 16733,
+    "sha256": "9193461edd07f00b3819be84a93c0843741b63dfe5c8f69702dad65392d5849d"
+  },
+  {
+    "model": "moonshotai/Kimi-K2-Thinking",
+    "filename": "moonshotai_Kimi-K2-Thinking.jinja",
+    "downloads": 42605,
+    "bytes": 3450,
+    "sha256": "07a791b8563c5159054394745049c8e487986ecb34aaab77727e1b158bbe6a5c"
+  },
+  {
+    "model": "skt/A.X-4.0-Light",
+    "filename": "skt_A.X-4.0-Light.jinja",
+    "downloads": 41591,
+    "bytes": 4003,
+    "sha256": "15f2d4a602c42c90a1f03e13fe353510d745422a5c61b9abdefe47d5b77b5113"
+  },
+  {
+    "model": "allenai/Olmo-3-7B-Instruct-SFT",
+    "filename": "allenai_Olmo-3-7B-Instruct-SFT.jinja",
+    "downloads": 40084,
+    "bytes": 2638,
+    "sha256": "edbb35ef1219ad2273f716feed08f535a868e167be5b5518adc37ab2bcb8afe6"
+  },
+  {
+    "model": "naver-hyperclovax/HyperCLOVAX-SEED-Think-32B",
+    "filename": "naver-hyperclovax_HyperCLOVAX-SEED-Think-32B.jinja",
+    "downloads": 39777,
+    "bytes": 6644,
+    "sha256": "ee23efeac36266cb1b96a8ac9ea235815079c05424c4ec9882c6f6cb0175b8e3"
+  },
+  {
+    "model": "nvidia/Kimi-K2-Thinking-NVFP4",
+    "filename": "nvidia_Kimi-K2-Thinking-NVFP4.jinja",
+    "downloads": 39620,
+    "bytes": 3442,
+    "sha256": "95643124dbde216e29b04bb844f348124376bef826ae34916fa1440d5a2e2764"
+  },
+  {
+    "model": "moonshotai/Kimi-K2-Instruct-0905",
+    "filename": "moonshotai_Kimi-K2-Instruct-0905.jinja",
+    "downloads": 39204,
+    "bytes": 2023,
+    "sha256": "00938c355ca7195fd4f9c923e93af063846d4d5005e06999274f8db57b65bb0b"
+  },
+  {
+    "model": "neuralcrew/neutrino-instruct",
+    "filename": "neuralcrew_neutrino-instruct.jinja",
+    "downloads": 39086,
+    "bytes": 3959,
+    "sha256": "e16746b40344d6c5b5265988e0328a0bf7277be86f1c335156eae07e29c82826"
+  },
+  {
+    "model": "unsloth/gemma-3-270m-it",
+    "filename": "unsloth_gemma-3-270m-it.jinja",
+    "downloads": 38573,
+    "bytes": 1654,
+    "sha256": "af95fbef33b76a50e5f463ff9766f85ce84f5849d915c4bd6c1619d852ac3231"
+  },
+  {
+    "model": "OBLITERATUS/gemma-4-E4B-it-OBLITERATED",
+    "filename": "OBLITERATUS_gemma-4-E4B-it-OBLITERATED.jinja",
+    "downloads": 37952,
+    "bytes": 16317,
+    "sha256": "781d10940fbc44be40064b5d43a056fc486c84ceaa55538226368b57314132bf"
+  },
+  {
+    "model": "naver-hyperclovax/HyperCLOVAX-SEED-Vision-Instruct-3B",
+    "filename": "naver-hyperclovax_HyperCLOVAX-SEED-Vision-Instruct-3B.jinja",
+    "downloads": 36984,
+    "bytes": 4256,
+    "sha256": "8cfb02aeb1ca791946a5eba23930f97c3b9d96c2cdcfdf73ecf7e7f303b7e95a"
+  },
+  {
+    "model": "meituan-longcat/LongCat-Flash-Chat",
+    "filename": "meituan-longcat_LongCat-Flash-Chat.jinja",
+    "downloads": 36388,
+    "bytes": 5391,
+    "sha256": "4d9c94b9d8362d0dd2ef1090328dee20d0c7ee6c8607d31afcd5aa916c237818"
+  },
+  {
+    "model": "fdtn-ai/Foundation-Sec-8B-Instruct",
+    "filename": "fdtn-ai_Foundation-Sec-8B-Instruct.jinja",
+    "downloads": 36313,
+    "bytes": 3264,
+    "sha256": "6cec4bb58e125527d1a442481f3290179c917b6c715435ef1a6e36e1c3b459e2"
+  },
+  {
+    "model": "tencent/Hy3-FP8",
+    "filename": "tencent_Hy3-FP8.jinja",
+    "downloads": 35938,
+    "bytes": 10223,
+    "sha256": "7fc351fee674c13754656ba7f33a3ca426bfb7231039f48444360a3f3c5ecf3e"
+  },
+  {
+    "model": "vcruz305/Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-GGUF",
+    "filename": "vcruz305_Qwen3.8-27B-AEON-ULTIMATE-UNCENSORED-GGUF.jinja",
+    "downloads": 35761,
+    "bytes": 19262,
+    "sha256": "398edf5b5bb802fb6b9c9a8dba670d09f2aaeef6fdcaa0b2ca307265f59f78dc"
+  },
+  {
+    "model": "ByteDance-Seed/Seed-OSS-36B-Instruct",
+    "filename": "ByteDance-Seed_Seed-OSS-36B-Instruct.jinja",
+    "downloads": 35667,
+    "bytes": 7705,
+    "sha256": "3f9e0dc4adeb8032287d0129dc75b6298fee8698a52ab41e863dbc89929330d3"
+  },
+  {
+    "model": "lmstudio-community/gpt-oss-120b-MLX-8bit",
+    "filename": "lmstudio-community_gpt-oss-120b-MLX-8bit.jinja",
+    "downloads": 35574,
+    "bytes": 15934,
+    "sha256": "f8d9255777615591a7cc1a7c932f5a69e181128902295e1b81221d20d983cac7"
+  },
+  {
+    "model": "optimum-intel-internal-testing/tiny-random-ArceeForCausalLM",
+    "filename": "optimum-intel-internal-testing_tiny-random-ArceeForCausalLM.jinja",
+    "downloads": 35316,
+    "bytes": 815,
+    "sha256": "e8d5b5a546d3f19df16a5320c614fab05bdc4edd50e850f1afd947b503ea41cf"
+  },
+  {
+    "model": "GritLM/GritLM-7B",
+    "filename": "GritLM_GritLM-7B.jinja",
+    "downloads": 34862,
+    "bytes": 321,
+    "sha256": "69aee73b550c26c98fffe489d9c7eb39d7eae46fa9d0e56eed845d915ad70beb"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Llama4ForCausalLM",
+    "filename": "trl-internal-testing_tiny-Llama4ForCausalLM.jinja",
+    "downloads": 34711,
+    "bytes": 4949,
+    "sha256": "01a91bfb2e84c8055bf7b635898fef3cae0b69e42ac5634c212d308e0e9091bd"
+  },
+  {
+    "model": "upstage/SOLAR-10.7B-Instruct-v1.0",
+    "filename": "upstage_SOLAR-10.7B-Instruct-v1.0.jinja",
+    "downloads": 33879,
+    "bytes": 409,
+    "sha256": "b8e5e922a7a4ab5df61a904ef54639a27022fd84eb6b6434f09503afeca60eb4"
+  },
+  {
+    "model": "openbmb/MiniCPM-2B-sft-bf16",
+    "filename": "openbmb_MiniCPM-2B-sft-bf16.jinja",
+    "downloads": 33772,
+    "bytes": 162,
+    "sha256": "d9f25394f8be2d8a5fb234670a8596c7a12fa0d21896b5a757d77da8b8686944"
+  },
+  {
+    "model": "zai-org/GLM-4-9B-0414",
+    "filename": "zai-org_GLM-4-9B-0414.jinja",
+    "downloads": 33333,
+    "bytes": 1015,
+    "sha256": "db700f25fa300e53634c6fc78dee86b7fbd6d27e624edb855b18a4078c83a822"
+  },
+  {
+    "model": "poolside/Laguna-XS.2",
+    "filename": "poolside_Laguna-XS.2.jinja",
+    "downloads": 32745,
+    "bytes": 6232,
+    "sha256": "cefcef90515772c003776b3d7db3c088f4e0ee89f8470679b95cf83210dc9e06"
+  },
+  {
+    "model": "win10/EVE-27b-XENO-HAT-DeepSeek-V4-Flash",
+    "filename": "win10_EVE-27b-XENO-HAT-DeepSeek-V4-Flash.jinja",
+    "downloads": 32633,
+    "bytes": 8216,
+    "sha256": "51eb21a70c6498456868f63be2d234529831e801ecf8951d48e57f2b98779d8b"
+  },
+  {
+    "model": "bloomer010/Ling-3.0-flash-GGUF",
+    "filename": "bloomer010_Ling-3.0-flash-GGUF.jinja",
+    "downloads": 32581,
+    "bytes": 6325,
+    "sha256": "6142010bfd831bb6f687e424290bc16b9fd28c30ab61569e910dd3b043b49ff2"
+  },
+  {
+    "model": "lmstudio-community/Seed-OSS-36B-Instruct-MLX-8bit",
+    "filename": "lmstudio-community_Seed-OSS-36B-Instruct-MLX-8bit.jinja",
+    "downloads": 32540,
+    "bytes": 7757,
+    "sha256": "a5625c3b7eef12f6f19837e36a3a8d21e9c890b24c33cf464432f0df1788c1d8"
+  },
+  {
+    "model": "jica98/qwen3.5-4B-super-coder",
+    "filename": "jica98_qwen3.5-4B-super-coder.jinja",
+    "downloads": 31221,
+    "bytes": 7992,
+    "sha256": "8452ca85cb1e0ff04304c02f417a53305d5ba17f6eb9d5693343ad8355f985a8"
+  },
+  {
+    "model": "AI4Chem/ChemLLM-7B-Chat-1_5-DPO",
+    "filename": "AI4Chem_ChemLLM-7B-Chat-1_5-DPO.jinja",
+    "downloads": 31017,
+    "bytes": 897,
+    "sha256": "6c28bc594b57cfa539abc5b967b98a19089a3248bd7f879e7cf3abd7752432a5"
+  },
+  {
+    "model": "naver-hyperclovax/HyperCLOVAX-SEED-Think-14B",
+    "filename": "naver-hyperclovax_HyperCLOVAX-SEED-Think-14B.jinja",
+    "downloads": 30720,
+    "bytes": 4043,
+    "sha256": "69fd8d44f998a459476b1bfb3c047c4d60faaf5dfd0d45756ebef1be8f9ca255"
+  },
+  {
+    "model": "lmstudio-community/QwQ-32B-MLX-4bit",
+    "filename": "lmstudio-community_QwQ-32B-MLX-4bit.jinja",
+    "downloads": 30658,
+    "bytes": 2556,
+    "sha256": "0d7365e0d1d588790bc689975ab3f2f8102e57267ff22448ff10ad01010e58d3"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Qwen3MoeForCausalLM-ResponseTemplate",
+    "filename": "trl-internal-testing_tiny-Qwen3MoeForCausalLM-ResponseTemplate.jinja",
+    "downloads": 30280,
+    "bytes": 4235,
+    "sha256": "84d7d1cd63799dc1fc56580acb1ec5c51426c3b0581ddceb1dd6cfecc8f60e43"
+  },
+  {
+    "model": "MiniMaxAI/MiniMax-M2.1",
+    "filename": "MiniMaxAI_MiniMax-M2.1.jinja",
+    "downloads": 29937,
+    "bytes": 6772,
+    "sha256": "2aeb48049bf0f720e16706cf98309b534ca277cda04887da961866c6f1e108ae"
+  },
+  {
+    "model": "utter-project/EuroLLM-9B-Instruct-2512",
+    "filename": "utter-project_EuroLLM-9B-Instruct-2512.jinja",
+    "downloads": 29739,
+    "bytes": 295,
+    "sha256": "9850c24e4c4adc21d258566d1b1f0c1855c44256287143956631e892a38fc4de"
+  },
+  {
+    "model": "baidu/ERNIE-4.5-21B-A3B-PT",
+    "filename": "baidu_ERNIE-4.5-21B-A3B-PT.jinja",
+    "downloads": 29353,
+    "bytes": 754,
+    "sha256": "471fb571976770318fe6f27749e37940be8d29c0a7770558140f141f5906f2a2"
+  },
+  {
+    "model": "unsloth/Qwen3-8B",
+    "filename": "unsloth_Qwen3-8B.jinja",
+    "downloads": 29284,
+    "bytes": 4761,
+    "sha256": "8428c815ac94d82064e35ff1e841dcbe260e7e53a8d0bd3b94afa2eefa9bccab"
+  },
+  {
+    "model": "zianglih/JoyAI-LLM-Flash-MXFP8-last-6-BF16",
+    "filename": "zianglih_JoyAI-LLM-Flash-MXFP8-last-6-BF16.jinja",
+    "downloads": 29034,
+    "bytes": 6037,
+    "sha256": "4a9caa6c403f8dbcd2d1e957761278d11af53b15b76324436938d2eaafaec804"
+  },
+  {
+    "model": "microsoft/Phi-4-reasoning",
+    "filename": "microsoft_Phi-4-reasoning.jinja",
+    "downloads": 28973,
+    "bytes": 1658,
+    "sha256": "5a4c7c0b12bdbbc7110aebe80b15ac3d4dbabde85be466925dc2cf52d7698ceb"
+  },
+  {
+    "model": "utter-project/EuroLLM-1.7B-Instruct",
+    "filename": "utter-project_EuroLLM-1.7B-Instruct.jinja",
+    "downloads": 27596,
+    "bytes": 424,
+    "sha256": "a9092972f456a07522e83f2b4b0081542b05173afaceb705ccd2a12932f9e5f9"
+  },
+  {
+    "model": "openbmb/MiniCPM3-4B",
+    "filename": "openbmb_MiniCPM3-4B.jinja",
+    "downloads": 27466,
+    "bytes": 7597,
+    "sha256": "dbd75fe18b14711fa5968600a6f5c974d7d3e63e75fe163ecb99a1e5f94c38c9"
+  },
+  {
+    "model": "nvidia/Mistral-Medium-3.5-128B-NVFP4",
+    "filename": "nvidia_Mistral-Medium-3.5-128B-NVFP4.jinja",
+    "downloads": 27463,
+    "bytes": 11999,
+    "sha256": "6480e9efbdf1ab1018c5c974549d63307faacd2a0420191758cfeee3e6d6c092"
+  },
+  {
+    "model": "Qwen/Qwen3.8-2.4T-A95B",
+    "filename": "Qwen_Qwen3.8-2.4T-A95B.jinja",
+    "downloads": 27374,
+    "bytes": 7495,
+    "sha256": "40ce34a5bcbc0231462740761215bc31a83882a8b3a4b6aa1c6e869b95945e4e"
+  },
+  {
+    "model": "baseten/Llama-3.2-3B-Instruct-pythonic",
+    "filename": "baseten_Llama-3.2-3B-Instruct-pythonic.jinja",
+    "downloads": 27306,
+    "bytes": 4558,
+    "sha256": "048a8aa37fbadc222d002212874a2403def9ab1474e9e3261ac1153d6ae208f3"
+  },
+  {
+    "model": "upstage/Solar-Open2-250B",
+    "filename": "upstage_Solar-Open2-250B.jinja",
+    "downloads": 26733,
+    "bytes": 11721,
+    "sha256": "5da6ffcd2d06aacce4d9f1be10078ff57e0d8ddd589c97cc8f0001e9fbf33f3a"
+  },
+  {
+    "model": "openbmb/MiniCPM-SALA",
+    "filename": "openbmb_MiniCPM-SALA.jinja",
+    "downloads": 26725,
+    "bytes": 8819,
+    "sha256": "cd9c7b22820bb5577a0c3e944b3af34b0a3555e9c75df6de9790ffe0856fbacc"
+  },
+  {
+    "model": "RedHatAI/DeepSeek-V2.5-1210-FP8",
+    "filename": "RedHatAI_DeepSeek-V2.5-1210-FP8.jinja",
+    "downloads": 26338,
+    "bytes": 2120,
+    "sha256": "54d400beedcd17f464e10063e0577f6f798fa896266a912d8a366f8a2fcc0bca"
+  },
+  {
+    "model": "LGAI-EXAONE/EXAONE-4.0-32B",
+    "filename": "LGAI-EXAONE_EXAONE-4.0-32B.jinja",
+    "downloads": 26141,
+    "bytes": 5487,
+    "sha256": "de64119ec8394ec3619221283a05fc8019c9a319cbdf2a471fe1ee8c36119616"
+  },
+  {
+    "model": "lmstudio-community/Phi-4-reasoning-plus-MLX-4bit",
+    "filename": "lmstudio-community_Phi-4-reasoning-plus-MLX-4bit.jinja",
+    "downloads": 24838,
+    "bytes": 1767,
+    "sha256": "4e88dcaabb2b09ddb706f789a9ca66bc60dc4cb05fc142ae20b418b46198829e"
+  },
+  {
+    "model": "poolside/Laguna-M.1-NVFP4",
+    "filename": "poolside_Laguna-M.1-NVFP4.jinja",
+    "downloads": 24727,
+    "bytes": 6116,
+    "sha256": "5f1bf14725b6a0e662678e7ca66d7b347bbaa436b09db038472045aba37da2f2"
+  },
+  {
+    "model": "BSC-LT/salamandra-7b-instruct",
+    "filename": "BSC-LT_salamandra-7b-instruct.jinja",
+    "downloads": 24713,
+    "bytes": 2370,
+    "sha256": "f29ce782f0aa83be045a7ee8b7488adc154fb2e8f36ff57067940ca32c691229"
+  },
+  {
+    "model": "empero-ai/Qwythos-9B-Claude-Mythos-5-1M",
+    "filename": "empero-ai_Qwythos-9B-Claude-Mythos-5-1M.jinja",
+    "downloads": 24626,
+    "bytes": 7950,
+    "sha256": "2dda373b9705a692af9a9b65cd402d597ff87b9e917d0e737510bc5f75d74529"
+  },
+  {
+    "model": "mlabonne/NeuralMonarch-7B",
+    "filename": "mlabonne_NeuralMonarch-7B.jinja",
+    "downloads": 24341,
+    "bytes": 188,
+    "sha256": "da877606ea461c2dec8ec532808d1f53d838456fd8a1f188480e5511fa1c3062"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-2.6B-Base",
+    "filename": "LiquidAI_LFM2.5-2.6B-Base.jinja",
+    "downloads": 24290,
+    "bytes": 4294,
+    "sha256": "46cd92afe7fee81fc1d71c19a140fd74d89e5e971b272230c5444475aa1b0bf9"
+  },
+  {
+    "model": "yujiepan/deepseek-v3-tiny-random",
+    "filename": "yujiepan_deepseek-v3-tiny-random.jinja",
+    "downloads": 24097,
+    "bytes": 2305,
+    "sha256": "c03b9f24789a92b4bfab159476e6271b5b396318feacbdccc802ab305e4f0260"
+  },
+  {
+    "model": "KISTI-KONI/KONI-Llama3.1-8B-Instruct-20241024",
+    "filename": "KISTI-KONI_KONI-Llama3.1-8B-Instruct-20241024.jinja",
+    "downloads": 23583,
+    "bytes": 5233,
+    "sha256": "e48d5eef56395d41cc720037247694aa97ec1704bd6002d7f5cebb0d528942b1"
+  },
+  {
+    "model": "K-intelligence/Midm-2.0-Base-Instruct",
+    "filename": "K-intelligence_Midm-2.0-Base-Instruct.jinja",
+    "downloads": 23018,
+    "bytes": 5899,
+    "sha256": "af6fe088a0d58f0b6ba00143fa9e6f639a4456d88fa978fe8a58a5d1bba70138"
+  },
+  {
+    "model": "Featherless-Chat-Models/llama2-13b-chat-hf",
+    "filename": "Featherless-Chat-Models_llama2-13b-chat-hf.jinja",
+    "downloads": 22642,
+    "bytes": 661,
+    "sha256": "bf7482e07a6444a78693dec80ea6c92a812f77365e8b553661a502a6f46c2c7a"
+  },
+  {
+    "model": "zai-org/GLM-Z1-32B-0414",
+    "filename": "zai-org_GLM-Z1-32B-0414.jinja",
+    "downloads": 22627,
+    "bytes": 1292,
+    "sha256": "adee3accece2e4a347280cb16580b3575d6164f2a0f4ac58a1a8392a346eb241"
+  },
+  {
+    "model": "LGAI-EXAONE/K-EXAONE-236B-A23B",
+    "filename": "LGAI-EXAONE_K-EXAONE-236B-A23B.jinja",
+    "downloads": 22240,
+    "bytes": 5861,
+    "sha256": "fdb4ee5f147172f967129b448c312a9017cd0760947206ec26d3f49025cf80d4"
+  },
+  {
+    "model": "AtomicChat/DeepSeek-V4-Flash-0731-GGUF",
+    "filename": "AtomicChat_DeepSeek-V4-Flash-0731-GGUF.jinja",
+    "downloads": 22142,
+    "bytes": 7646,
+    "sha256": "aec3d906bce80d43a9e6e89922c04e8e752c05f71f10040ba3f61b746ebacd6d"
+  },
+  {
+    "model": "microsoft/bitnet-b1.58-2B-4T",
+    "filename": "microsoft_bitnet-b1.58-2B-4T.jinja",
+    "downloads": 22094,
+    "bytes": 250,
+    "sha256": "dae57a011117d68afc11906cd5bfe7124df8027a2fcfe5134a7184aaba26fc1b"
+  },
+  {
+    "model": "CohereLabs/North-Mini-Code-1.0",
+    "filename": "CohereLabs_North-Mini-Code-1.0.jinja",
+    "downloads": 22049,
+    "bytes": 12397,
+    "sha256": "d8366efb9f07c571da620ce6a924594fc52c80273a0fbb46a38b643972df95fd"
+  },
+  {
+    "model": "AvitoTech/avibe",
+    "filename": "AvitoTech_avibe.jinja",
+    "downloads": 22028,
+    "bytes": 2902,
+    "sha256": "4176a8a000cc40d3aa0928784716345fe35ec0211c5c15fbbb77434f57e49e7e"
+  },
+  {
+    "model": "lmstudio-community/LFM2-1.2B-MLX-8bit",
+    "filename": "lmstudio-community_LFM2-1.2B-MLX-8bit.jinja",
+    "downloads": 21790,
+    "bytes": 3162,
+    "sha256": "fd34e93727a7a0a13003224dcb97b0fc2debfd955fea4afad29e3d8314cbd079"
+  },
+  {
+    "model": "Qwen/QwQ-32B-Preview",
+    "filename": "Qwen_QwQ-32B-Preview.jinja",
+    "downloads": 21576,
+    "bytes": 2585,
+    "sha256": "8523238ee7675c71ff297fb3bf4c48da234104b209663a3f63e7eeeef4ca7685"
+  },
+  {
+    "model": "ByteDance/Ouro-1.4B",
+    "filename": "ByteDance_Ouro-1.4B.jinja",
+    "downloads": 21094,
+    "bytes": 503,
+    "sha256": "609d03c963c8d8d0519c9212df62280bc6dd561013259c3b6cd0ee43f7910f58"
+  },
+  {
+    "model": "unsloth/LFM2.5-1.2B-Instruct",
+    "filename": "unsloth_LFM2.5-1.2B-Instruct.jinja",
+    "downloads": 21002,
+    "bytes": 1783,
+    "sha256": "f05bf4b967dc993bdc7a2fe6e43759ee218eb0eb340d68b063e1c4f8ad148176"
+  },
+  {
+    "model": "microsoft/Phi-3-medium-128k-instruct",
+    "filename": "microsoft_Phi-3-medium-128k-instruct.jinja",
+    "downloads": 20686,
+    "bytes": 254,
+    "sha256": "605841622bcb6572225608f09ec2afcdfb9fb50844ef52715a12689f7b9278b1"
+  },
+  {
+    "model": "inclusionAI/Ling-3.0-tiny",
+    "filename": "inclusionAI_Ling-3.0-tiny.jinja",
+    "downloads": 20519,
+    "bytes": 6041,
+    "sha256": "eb6226c94ae38058f875d159f86a206b3a165828c0e7d6bda664ae14667f798a"
+  },
+  {
+    "model": "mlx-community/DeepSeek-V4-Flash-2bit-DQ",
+    "filename": "mlx-community_DeepSeek-V4-Flash-2bit-DQ.jinja",
+    "downloads": 20304,
+    "bytes": 883,
+    "sha256": "718a756ad62609c2539a4a4c0fa4279306773e47df105674c01f10fcb0f18c6e"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-JP-202606",
+    "filename": "LiquidAI_LFM2.5-1.2B-JP-202606.jinja",
+    "downloads": 19720,
+    "bytes": 1296,
+    "sha256": "89e790f027916b5a2bca145a6a8454e06ffc7a5043bf3b6d97829aff86bb543f"
+  },
+  {
+    "model": "arcee-ai/Trinity-Mini",
+    "filename": "arcee-ai_Trinity-Mini.jinja",
+    "downloads": 19424,
+    "bytes": 2860,
+    "sha256": "97eba9fdb6e0a23122d1aefba507c835a65ad382441fc76c18d2b40981f7f1ae"
+  },
+  {
+    "model": "inclusionAI/Ling-3.0-flash",
+    "filename": "inclusionAI_Ling-3.0-flash.jinja",
+    "downloads": 19289,
+    "bytes": 6073,
+    "sha256": "b4ab3a1c8f748e6f874d9aea102333efe7ab82528e8ab81c2eb155851e8705c6"
+  },
+  {
+    "model": "Salesforce/Llama-xLAM-2-8b-fc-r",
+    "filename": "Salesforce_Llama-xLAM-2-8b-fc-r.jinja",
+    "downloads": 19288,
+    "bytes": 3281,
+    "sha256": "a6bf4a9bde562b4e510f1e9fef09d549a6ef1431fa4bf100aecfa126c23b6fe2"
+  },
+  {
+    "model": "m8than/Mistral-Nemo-Instruct-2407-lenient-chatfix",
+    "filename": "m8than_Mistral-Nemo-Instruct-2407-lenient-chatfix.jinja",
+    "downloads": 18870,
+    "bytes": 3338,
+    "sha256": "b9bb9ad9435558870d0a2a61eddfc8496091bd774faf7d5ef950c247aca35010"
+  },
+  {
+    "model": "Intel/neural-chat-7b-v3-3",
+    "filename": "Intel_neural-chat-7b-v3-3.jinja",
+    "downloads": 18838,
+    "bytes": 1061,
+    "sha256": "76631d0a2e61d8eccfe1f2f34892649ea8394c9be904a6c679e81c7b3d3909b2"
+  },
+  {
+    "model": "microsoft/Phi-3-small-8k-instruct",
+    "filename": "microsoft_Phi-3-small-8k-instruct.jinja",
+    "downloads": 18718,
+    "bytes": 218,
+    "sha256": "b0e53f5e7bae6fdb93013abeceef343e8841cce87def2601e7269a53439b5740"
+  },
+  {
+    "model": "m8than/gemma-2-9b-it",
+    "filename": "m8than_gemma-2-9b-it.jinja",
+    "downloads": 18077,
+    "bytes": 325,
+    "sha256": "cd00f098978cd5001381d5f80a2b860463c8338238ceafa1f8ecd87fa8a262c8"
+  },
+  {
+    "model": "tiiuae/Falcon3-7B-Instruct",
+    "filename": "tiiuae_Falcon3-7B-Instruct.jinja",
+    "downloads": 17776,
+    "bytes": 2092,
+    "sha256": "914ccd80356f5822d1a50d97546e37f60c04ed831fe431aa40346574ec266901"
+  },
+  {
+    "model": "allenai/OLMoE-1B-7B-0924-Instruct",
+    "filename": "allenai_OLMoE-1B-7B-0924-Instruct.jinja",
+    "downloads": 17560,
+    "bytes": 401,
+    "sha256": "1ca918f1bbf9c4d4de517e7fc5d1fa80ce0be74fb8df8a66b74d931a6b8bdf0a"
+  },
+  {
+    "model": "MiniMaxAI/MiniMax-Text-01-hf",
+    "filename": "MiniMaxAI_MiniMax-Text-01-hf.jinja",
+    "downloads": 17417,
+    "bytes": 1091,
+    "sha256": "b6b016d76dedfa80480897d1d8dbe00f8c187cae1d6ecd7b0865bf42e095429f"
+  },
+  {
+    "model": "Salesforce/xLAM-8x22b-r",
+    "filename": "Salesforce_xLAM-8x22b-r.jinja",
+    "downloads": 17234,
+    "bytes": 1056,
+    "sha256": "943fa5208ef2678712fdddeb705ac720a63ec48138e6b4e596d77c213811db0b"
+  },
+  {
+    "model": "Nanbeige/Nanbeige4.1-3B",
+    "filename": "Nanbeige_Nanbeige4.1-3B.jinja",
+    "downloads": 17201,
+    "bytes": 5527,
+    "sha256": "757f108242fb797d23b79f72c088cb5b4bc37fb3744e29dc8771c1dc2b1cb335"
+  },
+  {
+    "model": "tomg-group-umd/huginn-0125",
+    "filename": "tomg-group-umd_huginn-0125.jinja",
+    "downloads": 17095,
+    "bytes": 737,
+    "sha256": "212f717bf4150380050b542a623aae7bb00d91207c071595984eb42124d17556"
+  },
+  {
+    "model": "huihui-ai/Huihui-gpt-oss-20b-BF16-abliterated",
+    "filename": "huihui-ai_Huihui-gpt-oss-20b-BF16-abliterated.jinja",
+    "downloads": 16945,
+    "bytes": 15392,
+    "sha256": "507276286525af4511bae17f2a78222038c175f542fd1f9c523fd59e5e51bdfa"
+  },
+  {
+    "model": "tiiuae/Falcon-H1-7B-Instruct",
+    "filename": "tiiuae_Falcon-H1-7B-Instruct.jinja",
+    "downloads": 16860,
+    "bytes": 1151,
+    "sha256": "b4bb2b3167994b1bfae42fb74d7166f94340bbea2d9dba3f2591e3261adcfb4e"
+  },
+  {
+    "model": "nvidia/DeepSeek-V4-Flash-nvfp4-DSpark",
+    "filename": "nvidia_DeepSeek-V4-Flash-nvfp4-DSpark.jinja",
+    "downloads": 16586,
+    "bytes": 495,
+    "sha256": "e56606dddd06eb8fce41defa1f51e519b605499d15d2e03efb88f20af2eaf7e0"
+  },
+  {
+    "model": "arcee-ai/Trinity-Nano-Preview",
+    "filename": "arcee-ai_Trinity-Nano-Preview.jinja",
+    "downloads": 16571,
+    "bytes": 2712,
+    "sha256": "c295e73aea820982584a1f874fa71c61b1f3e6856adc6ef1d7efe339b936f2ad"
+  },
+  {
+    "model": "mixtao/MixTAO-7Bx2-MoE-v8.1",
+    "filename": "mixtao_MixTAO-7Bx2-MoE-v8.1.jinja",
+    "downloads": 16491,
+    "bytes": 383,
+    "sha256": "9e094b8751d91c5592d3e69423ec9ea83fe2bc4d94492446fcf6ade887ea19ad"
+  },
+  {
+    "model": "allenai/Olmo-3.1-32B-Instruct",
+    "filename": "allenai_Olmo-3.1-32B-Instruct.jinja",
+    "downloads": 16343,
+    "bytes": 2748,
+    "sha256": "49a944c9814e130bd3cc80a2420c55ff22e24a4e4ba97009aa60000909b5eac3"
+  },
+  {
+    "model": "ministral/Ministral-3b-instruct",
+    "filename": "ministral_Ministral-3b-instruct.jinja",
+    "downloads": 16331,
+    "bytes": 283,
+    "sha256": "1651f276aebc3ebd08df6a623600e060a39a0332adce9b85dee38c00f2cb411a"
+  },
+  {
+    "model": "baidu/ERNIE-4.5-21B-A3B-Thinking",
+    "filename": "baidu_ERNIE-4.5-21B-A3B-Thinking.jinja",
+    "downloads": 16328,
+    "bytes": 3659,
+    "sha256": "e141f14fb656c78182da82e2d900e404c021112a7f2df1953db26cab705c06f0"
+  },
+  {
+    "model": "01-ai/Yi-1.5-9B-Chat",
+    "filename": "01-ai_Yi-1.5-9B-Chat.jinja",
+    "downloads": 16258,
+    "bytes": 441,
+    "sha256": "91aa728ae59c8e30443382f44f48d594b5f7afe91a449c0e5ed0e920a71d60a2"
+  },
+  {
+    "model": "migtissera/Tess-2.0-Llama-3-8B",
+    "filename": "migtissera_Tess-2.0-Llama-3-8B.jinja",
+    "downloads": 16249,
+    "bytes": 509,
+    "sha256": "9bdc1b40251e8d8c162ff5a51d1eb1bf464c4ff34d82cc971e02de7a4d3cd370"
+  },
+  {
+    "model": "QuantTrio/Qwen3-VL-30B-A3B-Thinking-AWQ",
+    "filename": "QuantTrio_Qwen3-VL-30B-A3B-Thinking-AWQ.jinja",
+    "downloads": 15945,
+    "bytes": 5199,
+    "sha256": "36e042fe45641f067b1f2381fcc8955d10d956a3ed333ecdf7f7eb0916f68956"
+  },
+  {
+    "model": "meituan-longcat/LongCat-Flash-Lite",
+    "filename": "meituan-longcat_LongCat-Flash-Lite.jinja",
+    "downloads": 15628,
+    "bytes": 4950,
+    "sha256": "c4c14789c9a349aa03135f1adc37f79f3ec9daf68b4f53cac447ff0adc236023"
+  },
+  {
+    "model": "sarvamai/sarvam-30b",
+    "filename": "sarvamai_sarvam-30b.jinja",
+    "downloads": 15388,
+    "bytes": 3143,
+    "sha256": "07a8ca6f96384a6878c9aa6d4e0616ae57f5937fa8d0ff014855704fa26a0ef4"
+  },
+  {
+    "model": "QuantTrio/GLM-5.2-Int4-Int8Mix",
+    "filename": "QuantTrio_GLM-5.2-Int4-Int8Mix.jinja",
+    "downloads": 15348,
+    "bytes": 5223,
+    "sha256": "c0af2261920a1c05f6b75c3718b1667bedef645a0b5fc7a3eea2803b56aa2ed3"
+  },
+  {
+    "model": "Featherless-Chat-Models/Mistral-7B-Instruct-v0.2",
+    "filename": "Featherless-Chat-Models_Mistral-7B-Instruct-v0.2.jinja",
+    "downloads": 15279,
+    "bytes": 841,
+    "sha256": "2c0489947dedf07d1d007ee91dd2764009ea2b6ffb39bd61be2a020433b9206a"
+  },
+  {
+    "model": "ai21labs/AI21-Jamba2-3B",
+    "filename": "ai21labs_AI21-Jamba2-3B.jinja",
+    "downloads": 15192,
+    "bytes": 3147,
+    "sha256": "d027ed3478d927b912afb0984fd3e9671c6e8d2af49de78800ea6a46c530c6cf"
+  },
+  {
+    "model": "yanolja/YanoljaNEXT-EEVE-Instruct-10.8B",
+    "filename": "yanolja_YanoljaNEXT-EEVE-Instruct-10.8B.jinja",
+    "downloads": 15160,
+    "bytes": 629,
+    "sha256": "f02c534193010c4bd1e40fe3dd501147fa46cebadb0769d97217a2c785028783"
+  },
+  {
+    "model": "lmstudio-community/Devstral-Small-2507-MLX-8bit",
+    "filename": "lmstudio-community_Devstral-Small-2507-MLX-8bit.jinja",
+    "downloads": 14859,
+    "bytes": 5696,
+    "sha256": "dbbbd9479677462b107cf457bf2f00381d51138a5dcdf3eedf1b37b7cd61f5e6"
+  },
+  {
+    "model": "upstage/Solar-Open-100B",
+    "filename": "upstage_Solar-Open-100B.jinja",
+    "downloads": 14794,
+    "bytes": 7300,
+    "sha256": "4618a1ec1a3442b9723d661d72bb1776d1bf8ebd7281a3bf3edd8bfd80e5ad4e"
+  },
+  {
+    "model": "DeepHat/DeepHat-V1-7B",
+    "filename": "DeepHat_DeepHat-V1-7B.jinja",
+    "downloads": 14701,
+    "bytes": 3545,
+    "sha256": "47bf3910019343156cca986d578e87a988f3df53ecb54d0a76cbb93aa1ed4689"
+  },
+  {
+    "model": "allenai/Olmo-3-7B-Think-SFT",
+    "filename": "allenai_Olmo-3-7B-Think-SFT.jinja",
+    "downloads": 14354,
+    "bytes": 1560,
+    "sha256": "fb2b8736121ab4001112a9ccfb33c0081230536c861c706bf24b1b390964c1cd"
+  },
+  {
+    "model": "moonshotai/Kimi-K2-Base",
+    "filename": "moonshotai_Kimi-K2-Base.jinja",
+    "downloads": 14070,
+    "bytes": 1249,
+    "sha256": "0d19c3a601c02d8f788799efcaceee9f0cda955e165b9c137ea9f7198fea4d37"
+  },
+  {
+    "model": "ByteDance/Ouro-2.6B-Thinking",
+    "filename": "ByteDance_Ouro-2.6B-Thinking.jinja",
+    "downloads": 13735,
+    "bytes": 599,
+    "sha256": "e3578d45da91b4a0515c7654f13ee92380bf835b04c30135543de3dddb817cfc"
+  },
+  {
+    "model": "bharatgenai/Param2-17B-A2.4B-Thinking",
+    "filename": "bharatgenai_Param2-17B-A2.4B-Thinking.jinja",
+    "downloads": 13041,
+    "bytes": 4052,
+    "sha256": "c47f4ad083ba847b8fbb2a8989eb175ed0a4229baad6522feacc24c920df7532"
+  },
+  {
+    "model": "ai21labs/AI21-Jamba-Reasoning-3B",
+    "filename": "ai21labs_AI21-Jamba-Reasoning-3B.jinja",
+    "downloads": 12831,
+    "bytes": 5142,
+    "sha256": "6e3792152925b6b4d5d701ec224d3bb3f20d560f8b80d992bd5be179cf0b2010"
+  },
+  {
+    "model": "ai-sage/GigaChat3-10B-A1.8B",
+    "filename": "ai-sage_GigaChat3-10B-A1.8B.jinja",
+    "downloads": 12827,
+    "bytes": 14076,
+    "sha256": "0191f3eda864fc7f7643ea468e1b74d59658f2cb47a1673d3ea0a5c247d511ba"
+  },
+  {
+    "model": "trl-internal-testing/tiny-DbrxForCausalLM",
+    "filename": "trl-internal-testing_tiny-DbrxForCausalLM.jinja",
+    "downloads": 12366,
+    "bytes": 1844,
+    "sha256": "faf1f8b675beeabd4ddbb89b93bb03f94f097b3bb1ff5dfa8e99e70674a9cdbb"
+  },
+  {
+    "model": "nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
+    "filename": "nvidia_Llama-3.1-Nemotron-70B-Instruct-HF.jinja",
+    "downloads": 12089,
+    "bytes": 4521,
+    "sha256": "73e87b1667d87ab7d7b579107f01151b29ce7f3ccdd1018fdc397e78be76219d"
+  },
+  {
+    "model": "nvidia/Nemotron-H-8B-Reasoning-128K",
+    "filename": "nvidia_Nemotron-H-8B-Reasoning-128K.jinja",
+    "downloads": 12086,
+    "bytes": 695,
+    "sha256": "41255c20ea26cd7ee937602c208c8d0c099a9ce70b7c2ffc6f1f91299a46fe82"
+  },
+  {
+    "model": "allenai/Olmo-3-32B-Think",
+    "filename": "allenai_Olmo-3-32B-Think.jinja",
+    "downloads": 12031,
+    "bytes": 1434,
+    "sha256": "eba6e269f669706e5c788e370160dad953137f3fa7014fa69d03c7b3ad9f0e72"
+  },
+  {
+    "model": "openbmb/MiniCPM5-1B-Base",
+    "filename": "openbmb_MiniCPM5-1B-Base.jinja",
+    "downloads": 11863,
+    "bytes": 9060,
+    "sha256": "865063bd21a7fa5bc5921afb979bcd7ae6926229e7eed7235a8bf97040e6573c"
+  },
+  {
+    "model": "skt/A.X-K1",
+    "filename": "skt_A.X-K1.jinja",
+    "downloads": 11455,
+    "bytes": 4271,
+    "sha256": "fce37d0efda9d10928c84f64cb37f3c6e693638c3561967333af06560cb9e78f"
+  },
+  {
+    "model": "inclusionAI/Ling-lite-1.5",
+    "filename": "inclusionAI_Ling-lite-1.5.jinja",
+    "downloads": 11342,
+    "bytes": 293,
+    "sha256": "194900ce7bc7190dbe359ba6f83d54656bc3be8780abaa97a1d01bf1a9c5489c"
+  },
+  {
+    "model": "OrionStarAI/Orion-14B-Chat",
+    "filename": "OrionStarAI_Orion-14B-Chat.jinja",
+    "downloads": 11298,
+    "bytes": 274,
+    "sha256": "0a810fe4b9851f7fb59031cba7185e33dace1f5f8318c0277dbe753f7efa914c"
+  },
+  {
+    "model": "tencent/Youtu-LLM-2B",
+    "filename": "tencent_Youtu-LLM-2B.jinja",
+    "downloads": 11107,
+    "bytes": 4125,
+    "sha256": "22b9b42250ff4d3515d18040bc586843dc8fa1508a6b6b58d223274d7a3e6e50"
+  },
+  {
+    "model": "kakaocorp/kanana-2-30b-a3b-instruct-2601",
+    "filename": "kakaocorp_kanana-2-30b-a3b-instruct-2601.jinja",
+    "downloads": 11100,
+    "bytes": 4019,
+    "sha256": "2738b0eedca78aff025b6a155321dfd2c0ed66f402dd50fc73781ca23d644e9f"
+  },
+  {
+    "model": "nvidia/Nemotron-Mini-4B-Instruct",
+    "filename": "nvidia_Nemotron-Mini-4B-Instruct.jinja",
+    "downloads": 10893,
+    "bytes": 876,
+    "sha256": "2304588c46939e3db49efe4bee8a85970e0b8d2c182aed45b266169642a5b12c"
+  },
+  {
+    "model": "arcee-ai/AFM-4.5B",
+    "filename": "arcee-ai_AFM-4.5B.jinja",
+    "downloads": 10884,
+    "bytes": 1358,
+    "sha256": "eb848e2fcce292dc03edc47fc134535d2b0581e9f29c7709a18f7336eeb3fc2f"
+  },
+  {
+    "model": "unsloth/gpt-oss-20b",
+    "filename": "unsloth_gpt-oss-20b.jinja",
+    "downloads": 10806,
+    "bytes": 17246,
+    "sha256": "076aaddd4609ab0f415e0c69828a87aab31b484c91abb08cc3fcefade05d5cf5"
+  },
+  {
+    "model": "sahilchachra/Qwen3.6-35B-A3B-uncensored-heretic-AWQ",
+    "filename": "sahilchachra_Qwen3.6-35B-A3B-uncensored-heretic-AWQ.jinja",
+    "downloads": 10784,
+    "bytes": 12015,
+    "sha256": "c2aa7c3e2460e0041b6840e51f9bd8d8709b0da91f18d54502f5f7f08ff99983"
+  },
+  {
+    "model": "unsloth/GLM-4.5-Air",
+    "filename": "unsloth_GLM-4.5-Air.jinja",
+    "downloads": 10747,
+    "bytes": 3364,
+    "sha256": "15a206ef798293a877c992af1ea4c5aac10dbbda1074ee8acda12f894ca55fb4"
+  },
+  {
+    "model": "openchat/openchat-3.5-0106",
+    "filename": "openchat_openchat-3.5-0106.jinja",
+    "downloads": 10722,
+    "bytes": 222,
+    "sha256": "901b10d47195fadb5692137ecd4b2733730be9d32fde6c6eae23e5153712525e"
+  },
+  {
+    "model": "North-ML1/Qwen3.8-Smol-uo",
+    "filename": "North-ML1_Qwen3.8-Smol-uo.jinja",
+    "downloads": 10693,
+    "bytes": 7755,
+    "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+  },
+  {
+    "model": "zai-org/glm-4-9b-chat-hf",
+    "filename": "zai-org_glm-4-9b-chat-hf.jinja",
+    "downloads": 10636,
+    "bytes": 2893,
+    "sha256": "27288f957f8364c990a2ce13bf5f8bf86921c4bce467ce698c76dcc69466d821"
+  },
+  {
+    "model": "nvidia/Llama3-ChatQA-1.5-8B",
+    "filename": "nvidia_Llama3-ChatQA-1.5-8B.jinja",
+    "downloads": 10476,
+    "bytes": 690,
+    "sha256": "cd3636885332999fc1931dc2a0070f767bc5b2af643ab05c6dc48806add23b3f"
+  },
+  {
+    "model": "openchat/openchat-3.6-8b-20240522",
+    "filename": "openchat_openchat-3.6-8b-20240522.jinja",
+    "downloads": 10386,
+    "bytes": 619,
+    "sha256": "2e2a1fc91d942edd0883b788adfaa3fc179fbddd1e28b1bc11d56f00db2f43ce"
+  },
+  {
+    "model": "Jackrong/DeepSeek-V4-Pro-Qwen3.5-4B",
+    "filename": "Jackrong_DeepSeek-V4-Pro-Qwen3.5-4B.jinja",
+    "downloads": 10079,
+    "bytes": 9059,
+    "sha256": "02d01fc2955dfad64d469780ae92245461a06f467dde7d3d157f823eda681abc"
+  },
+  {
+    "model": "qnguyen3/nanoLLaVA",
+    "filename": "qnguyen3_nanoLLaVA.jinja",
+    "downloads": 9783,
+    "bytes": 314,
+    "sha256": "6684b04d6b4f5bd501372ee9ea51f8382ec849da9486869f0e12b01a9fd323ae"
+  },
+  {
+    "model": "OBLITERATUS/Qwen3.6-27B-OBLITERATED",
+    "filename": "OBLITERATUS_Qwen3.6-27B-OBLITERATED.jinja",
+    "downloads": 9632,
+    "bytes": 8263,
+    "sha256": "9b05cace1365ad4fecbf7e2297af258aada48303f04b7596dc205eb2a57f1d66"
+  },
+  {
+    "model": "01-ai/Yi-Coder-9B-Chat",
+    "filename": "01-ai_Yi-Coder-9B-Chat.jinja",
+    "downloads": 9563,
+    "bytes": 477,
+    "sha256": "75f5fed5cd66cc75ae786ae18dfc2963a864001767000af694111675e947e0d5"
+  },
+  {
+    "model": "dots-studio/dots.llm1.base",
+    "filename": "dots-studio_dots.llm1.base.jinja",
+    "downloads": 9520,
+    "bytes": 555,
+    "sha256": "0f8fc9184b0674d099ef005364c5620e0705a20118df9564b89cc171b3f43472"
+  },
+  {
+    "model": "SeaLLMs/SeaLLM-7B-v2",
+    "filename": "SeaLLMs_SeaLLM-7B-v2.jinja",
+    "downloads": 9512,
+    "bytes": 294,
+    "sha256": "de4b9473a8c5dcb891a08f94f54e939d736eb489910b138a0aef7cf8185ae5e9"
+  },
+  {
+    "model": "IQuestLab/IQuest-Coder-V1-40B-Loop-Instruct",
+    "filename": "IQuestLab_IQuest-Coder-V1-40B-Loop-Instruct.jinja",
+    "downloads": 9478,
+    "bytes": 3229,
+    "sha256": "816a7e6cdd5eb7c482755f2f010fd64a8f4f3254143a190fdd1e48b100efdc8e"
+  },
+  {
+    "model": "SmallDoge/Doge-320M",
+    "filename": "SmallDoge_Doge-320M.jinja",
+    "downloads": 9383,
+    "bytes": 4654,
+    "sha256": "57900cef3814d7960bb0cbae55c0ef52c6a73231d0e81938b41ae4bb9446dcd0"
+  },
+  {
+    "model": "alpindale/WizardLM-2-8x22B",
+    "filename": "alpindale_WizardLM-2-8x22B.jinja",
+    "downloads": 9280,
+    "bytes": 866,
+    "sha256": "dc4c51f66b77d5e058ac9eae3ee0b78f7ca680cdb4dc427fb630c850528a4cb0"
+  },
+  {
+    "model": "humain-ai/ALLaM-7B-Instruct-preview",
+    "filename": "humain-ai_ALLaM-7B-Instruct-preview.jinja",
+    "downloads": 9256,
+    "bytes": 816,
+    "sha256": "f1dff938141b507da4a409b6bb3431382088a97a963acd246a41f2f344ae831f"
+  },
+  {
+    "model": "lmstudio-community/Devstral-Small-2505-MLX-4bit",
+    "filename": "lmstudio-community_Devstral-Small-2505-MLX-4bit.jinja",
+    "downloads": 9059,
+    "bytes": 1590,
+    "sha256": "abf41beccbd34014b52ada4fdefaa0572201d40f85ff8114f1fa5dde0949c89a"
+  },
+  {
+    "model": "inclusionAI/Ring-2.5-1T",
+    "filename": "inclusionAI_Ring-2.5-1T.jinja",
+    "downloads": 9054,
+    "bytes": 4158,
+    "sha256": "95dabe62a30357999f46daeb946f5e6a4314d50e549715d810ef1a2ee548b27a"
+  },
+  {
+    "model": "ghost-x/ghost-8b-beta-1608",
+    "filename": "ghost-x_ghost-8b-beta-1608.jinja",
+    "downloads": 9034,
+    "bytes": 1081,
+    "sha256": "9c32e2d1500907d1f23aee0a2e21260a6bd580fcad8c45f0e70a737cb6002b39"
+  },
+  {
+    "model": "llm-jp/llm-jp-4-8b-instruct",
+    "filename": "llm-jp_llm-jp-4-8b-instruct.jinja",
+    "downloads": 9011,
+    "bytes": 16752,
+    "sha256": "4b0db696f02c22cbcaf281ddd19d7d4632058b73b1f4c184b58a9bc3cec170c1"
+  },
+  {
+    "model": "zai-org/glm-edge-4b-chat",
+    "filename": "zai-org_glm-edge-4b-chat.jinja",
+    "downloads": 8904,
+    "bytes": 305,
+    "sha256": "92d6b9097a4a1514d7905de211d86698509da9880947c6f5b6f7491c5a1e650e"
+  },
+  {
+    "model": "shenzhi-wang/Llama3-8B-Chinese-Chat",
+    "filename": "shenzhi-wang_Llama3-8B-Chinese-Chat.jinja",
+    "downloads": 8900,
+    "bytes": 653,
+    "sha256": "6270872d56e8b2e8cb3a5ed69fd93eeafa669320e8cedf6c18ec769f81bb9048"
+  },
+  {
+    "model": "zai-org/GLM-5.3",
+    "filename": "zai-org_GLM-5.3.jinja",
+    "downloads": 8804,
+    "bytes": 10465,
+    "sha256": "69bb3ab52067898e2466b855407636de559568947f367945842aabcb7fcc1705"
+  },
+  {
+    "model": "RadixArk/Muse-Glimmer-q4-MLX",
+    "filename": "RadixArk_Muse-Glimmer-q4-MLX.jinja",
+    "downloads": 8725,
+    "bytes": 9992,
+    "sha256": "cfc67e5f349f37690dfd31ed1f18bc4442a9dd32fe39a648f993cb4eb3cae678"
+  },
+  {
+    "model": "RedHatAI/Mistral-Nemo-Instruct-2407-FP8",
+    "filename": "RedHatAI_Mistral-Nemo-Instruct-2407-FP8.jinja",
+    "downloads": 8481,
+    "bytes": 1053,
+    "sha256": "6b1fd7807826615a3befd86aa0a9fbfce6a98acb0f4dd66726be76b078011156"
+  },
+  {
+    "model": "sudo-0x2a/Qwen3.6-27B-NVFP4-GPTQ",
+    "filename": "sudo-0x2a_Qwen3.6-27B-NVFP4-GPTQ.jinja",
+    "downloads": 8461,
+    "bytes": 8169,
+    "sha256": "1b69c7915645134d959640a60cd0b5af3e90e8608c9ea2b71d846fcb26177de3"
+  },
+  {
+    "model": "allenai/tulu-2-7b",
+    "filename": "allenai_tulu-2-7b.jinja",
+    "downloads": 8459,
+    "bytes": 306,
+    "sha256": "bf61473d7119388a9093c4e55e4d83651e68e1cfa985a82093a0d1a2ac114514"
+  },
+  {
+    "model": "EschaLabs/Qwen3.6-35B-A3B-Escha-W2",
+    "filename": "EschaLabs_Qwen3.6-35B-A3B-Escha-W2.jinja",
+    "downloads": 8457,
+    "bytes": 16289,
+    "sha256": "d203f3342d8a7f8474dd55563eece3a26e71b21c6f667c9db9c93b762b3bf997"
+  },
+  {
+    "model": "nvidia/Mistral-NeMo-Minitron-8B-Instruct",
+    "filename": "nvidia_Mistral-NeMo-Minitron-8B-Instruct.jinja",
+    "downloads": 8375,
+    "bytes": 397,
+    "sha256": "4e79ef3bc9b2842028001d0d34ed911e59285ac9f1eb435b52f27ce3e635f7b7"
+  },
+  {
+    "model": "SeaLLMs/SeaLLM-7B-v2.5",
+    "filename": "SeaLLMs_SeaLLM-7B-v2.5.jinja",
+    "downloads": 8336,
+    "bytes": 301,
+    "sha256": "5397d51f95224605411d288d6ca5ccba8cafe4d031370bba8296337242d772a4"
+  },
+  {
+    "model": "ibm-granite/granite-3b-code-instruct-2k",
+    "filename": "ibm-granite_granite-3b-code-instruct-2k.jinja",
+    "downloads": 8307,
+    "bytes": 376,
+    "sha256": "e84ee90c8a81a15d98c58d6b541fc5a5f207507e88f5d8338b64040e40430161"
+  },
+  {
+    "model": "OpenBuddy/openbuddy-yi1.5-9b-v21.1-32k",
+    "filename": "OpenBuddy_openbuddy-yi1.5-9b-v21.1-32k.jinja",
+    "downloads": 8297,
+    "bytes": 199,
+    "sha256": "37482d393c6983b822ba4df97d7ec5bc322613209a0ce52a8f6ce10ba05507dd"
+  },
+  {
+    "model": "huihui-ai/Huihui-Qwen3.6-35B-A3B-Claude-4.7-Opus-abliterated",
+    "filename": "huihui-ai_Huihui-Qwen3.6-35B-A3B-Claude-4.7-Opus-abliterated.jinja",
+    "downloads": 8296,
+    "bytes": 8057,
+    "sha256": "55d4931433fe502b794226ee7f4d206a6bdd436ac9f80eb7d8ebb4c639f9ea0c"
+  },
+  {
+    "model": "winninghealth/WiNGPT2-Llama-3-8B-Chat",
+    "filename": "winninghealth_WiNGPT2-Llama-3-8B-Chat.jinja",
+    "downloads": 8270,
+    "bytes": 264,
+    "sha256": "62ba22db02c2c76374d15b7da91cf8e4c1bd6e5b3946c0c765dad30b9042c623"
+  },
+  {
+    "model": "rombodawg/rombos_Replete-Coder-Llama3-8B",
+    "filename": "rombodawg_rombos_Replete-Coder-Llama3-8B.jinja",
+    "downloads": 8268,
+    "bytes": 868,
+    "sha256": "4896a1bd8c987d6b5c8d8ed73e05b2740b9cd251c8356d0a9d2f2b50a718a75a"
+  },
+  {
+    "model": "MaziyarPanahi/Llama-3-8B-Instruct-v0.10",
+    "filename": "MaziyarPanahi_Llama-3-8B-Instruct-v0.10.jinja",
+    "downloads": 8252,
+    "bytes": 484,
+    "sha256": "47d5a7b4840c2ff2dfa0828b2465a654bef3a6cdfe032e5e105f395e4ceee812"
+  },
+  {
+    "model": "Azure99/blossom-v5.1-9b",
+    "filename": "Azure99_blossom-v5.1-9b.jinja",
+    "downloads": 8234,
+    "bytes": 376,
+    "sha256": "4ce4f1f3a3b35a846ebab3eb6111ce12169f5f9bf6535c8316a608f3c1a20d76"
+  },
+  {
+    "model": "UnicomLLM/Unichat-llama3-Chinese-8B-28K",
+    "filename": "UnicomLLM_Unichat-llama3-Chinese-8B-28K.jinja",
+    "downloads": 8228,
+    "bytes": 536,
+    "sha256": "fa6197d0735271d2fa853259b127948c1fdcfc5af4cc2b8f9e2b471a7acb42b1"
+  },
+  {
+    "model": "abacusai/Smaug-34B-v0.1",
+    "filename": "abacusai_Smaug-34B-v0.1.jinja",
+    "downloads": 8222,
+    "bytes": 500,
+    "sha256": "8bbf4e8f9c73ee27d975aa4a3e60d5311ff1aaa1fee7ea2ac25fc6f7a3983390"
+  },
+  {
+    "model": "abacusai/Smaug-Mixtral-v0.1",
+    "filename": "abacusai_Smaug-Mixtral-v0.1.jinja",
+    "downloads": 8220,
+    "bytes": 518,
+    "sha256": "6fefcd889b03da0140388ae3ca23450cad352628cca85760a9a32565e630b98e"
+  },
+  {
+    "model": "TIGER-Lab/MAmmoTH2-8B-Plus",
+    "filename": "TIGER-Lab_MAmmoTH2-8B-Plus.jinja",
+    "downloads": 8216,
+    "bytes": 629,
+    "sha256": "549feab6a3ca0e94b96f1e3414f42b5705a6eacb63597b2338617e753406f5fe"
+  },
+  {
+    "model": "augmxnt/shisa-gamma-7b-v1",
+    "filename": "augmxnt_shisa-gamma-7b-v1.jinja",
+    "downloads": 8210,
+    "bytes": 513,
+    "sha256": "9a03c64d4dd75a73958871b53b50b8cf83322b0574783d4969d56d679bcf54cb"
+  },
+  {
+    "model": "qnguyen3/Master-Yi-9B",
+    "filename": "qnguyen3_Master-Yi-9B.jinja",
+    "downloads": 8210,
+    "bytes": 483,
+    "sha256": "151dcbed9fbd8f6f020e6c12f8cf7c848c1edfc6f7138648b922282e77d6e2ea"
+  },
+  {
+    "model": "StanfordAIMI/CheXagent-2-3b",
+    "filename": "StanfordAIMI_CheXagent-2-3b.jinja",
+    "downloads": 8204,
+    "bytes": 399,
+    "sha256": "24d54a1f30c3309be8c2d2be5eebb23be08522dc0b4f264e7ee58f9b9e8a56a3"
+  },
+  {
+    "model": "OpenBuddy/openbuddy-deepseek-67b-v18.1-4k",
+    "filename": "OpenBuddy_openbuddy-deepseek-67b-v18.1-4k.jinja",
+    "downloads": 8203,
+    "bytes": 471,
+    "sha256": "ae1e70ab7a767de12126b51802ca42fccdaebb178eec60403a4734ca89e298dd"
+  },
+  {
+    "model": "SenseLLM/ReflectionCoder-DS-33B",
+    "filename": "SenseLLM_ReflectionCoder-DS-33B.jinja",
+    "downloads": 8201,
+    "bytes": 710,
+    "sha256": "99fdd6c2d89f50faa366507dbeb24804ad76c12e1134f7e2135abce306da5308"
+  },
+  {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct-AWQ",
+    "filename": "Qwen_Qwen2.5-VL-3B-Instruct-AWQ.jinja",
+    "downloads": 380532,
+    "bytes": 1017,
+    "sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb"
+  },
+  {
+    "model": "unsloth/gemma-4-E2B-it-NVFP4",
+    "filename": "unsloth_gemma-4-E2B-it-NVFP4.jinja",
+    "downloads": 353975,
+    "bytes": 18810,
+    "sha256": "241c50d86bdfe5e43307da87f559cd2416aacd67a8de46c15acc0105ef2200b7"
+  },
+  {
+    "model": "moonshotai/Kimi-VL-A3B-Instruct",
+    "filename": "moonshotai_Kimi-VL-A3B-Instruct.jinja",
+    "downloads": 334507,
+    "bytes": 1032,
+    "sha256": "172c7450a66b9b3644538888ffa24d02047e535e9d1f911564460203fbf7e8e8"
+  },
+  {
+    "model": "ibm-granite/granite-docling-258M",
+    "filename": "ibm-granite_granite-docling-258M.jinja",
+    "downloads": 294747,
+    "bytes": 588,
+    "sha256": "a4b0bf4348b014acca131da664d05b61e39d5dc8af980f1913846a57ccc6d289"
+  },
+  {
+    "model": "RedHatAI/gemma-4-31B-it-FP8-dynamic",
+    "filename": "RedHatAI_gemma-4-31B-it-FP8-dynamic.jinja",
+    "downloads": 289104,
+    "bytes": 18682,
+    "sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82"
+  },
+  {
+    "model": "OpenGVLab/InternVL2_5-4B",
+    "filename": "OpenGVLab_InternVL2_5-4B.jinja",
+    "downloads": 276055,
+    "bytes": 875,
+    "sha256": "09a5c48046d889ee1e7fae9feefb2cc3e745ea9bf1724d924fbea82ea73a9b86"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-VL-1.6B",
+    "filename": "LiquidAI_LFM2.5-VL-1.6B.jinja",
+    "downloads": 265973,
+    "bytes": 2596,
+    "sha256": "c20dd9d9f7497c9e520eb51203500604b00f19c9ad54d883066d93a8b8ee8d09"
+  },
+  {
+    "model": "QuantTrio/Qwen3.5-27B-AWQ",
+    "filename": "QuantTrio_Qwen3.5-27B-AWQ.jinja",
+    "downloads": 265016,
+    "bytes": 6831,
+    "sha256": "f65b282893f535fa766fdc7dfa0e15056b68776a4731986a9406a2f9692e81fb"
+  },
+  {
+    "model": "dots-studio/dots.ocr",
+    "filename": "dots-studio_dots.ocr.jinja",
+    "downloads": 258292,
+    "bytes": 496,
+    "sha256": "9056e46fa585ec1c92950dabe4717dcdbdf2d7f6e8588a924045c20f3ea43e42"
+  },
+  {
+    "model": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-INSTRUCT-HERETIC-UNCENSORED",
+    "filename": "DavidAU_Qwen3.5-9B-Claude-4.6-HighIQ-INSTRUCT-HERETIC-UNCENSORED.jinja",
+    "downloads": 256796,
+    "bytes": 7792,
+    "sha256": "96ce96aef90781b057bebcfe6d9a88b7c2f4d4a33aa49e54e3c6019a95992a54"
+  },
+  {
+    "model": "Infomaniak-AI/vllm-translategemma-4b-it",
+    "filename": "Infomaniak-AI_vllm-translategemma-4b-it.jinja",
+    "downloads": 255304,
+    "bytes": 17302,
+    "sha256": "5fe67942c81c51bafa6e78b623d128f9323c15dee9694135f9c4bc62d2353f45"
+  },
+  {
+    "model": "thinkingmachines/Inkling-Small-NVFP4",
+    "filename": "thinkingmachines_Inkling-Small-NVFP4.jinja",
+    "downloads": 251329,
+    "bytes": 6294,
+    "sha256": "0aa1aa0c729d90176dcaa00c440c8faffca2957ffb2cc4b79456ee6d02bcf43b"
+  },
+  {
+    "model": "trl-internal-testing/tiny-LlavaNextForConditionalGeneration",
+    "filename": "trl-internal-testing_tiny-LlavaNextForConditionalGeneration.jinja",
+    "downloads": 244209,
+    "bytes": 663,
+    "sha256": "2c17243a977fd0643fb549a509a8e2684f45517df0f9f608d5893b719f16569f"
+  },
+  {
+    "model": "maci0/Qwopus3.6-27B-Coder-NVFP4",
+    "filename": "maci0_Qwopus3.6-27B-Coder-NVFP4.jinja",
+    "downloads": 242928,
+    "bytes": 4718,
+    "sha256": "f2e03cfdf930fb26e7c88ca83abc3a0c1e7c5b1fe68ee43ba81d0c47c8460ceb"
+  },
+  {
+    "model": "zai-org/GLM-4.1V-9B-Thinking",
+    "filename": "zai-org_GLM-4.1V-9B-Thinking.jinja",
+    "downloads": 238994,
+    "bytes": 922,
+    "sha256": "847603d3ed14387a2b45c197f8d07ddee0f9938051549c727cbc894facfea78b"
+  },
+  {
+    "model": "trl-internal-testing/tiny-LlavaForConditionalGeneration",
+    "filename": "trl-internal-testing_tiny-LlavaForConditionalGeneration.jinja",
+    "downloads": 227920,
+    "bytes": 674,
+    "sha256": "6fef09c05345e88b9f85e80bcb3491003332050750586568bdf91cfa81965d0c"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Gemma4ForConditionalGeneration",
+    "filename": "trl-internal-testing_tiny-Gemma4ForConditionalGeneration.jinja",
+    "downloads": 194671,
+    "bytes": 16804,
+    "sha256": "33204f1acb5bd0002713e16a593847f24ceeafe711ed88bda2a352dc996a3373"
+  },
+  {
+    "model": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "filename": "HuggingFaceTB_SmolVLM2-2.2B-Instruct.jinja",
+    "downloads": 178546,
+    "bytes": 403,
+    "sha256": "830005085ddd94cec605b6e21b885b28ffad6e3f82ee6a212c523533e8f04f01"
+  },
+  {
+    "model": "gittensor-model-hub/Qwen3.8-27B-NVFP4-RTX5090",
+    "filename": "gittensor-model-hub_Qwen3.8-27B-NVFP4-RTX5090.jinja",
+    "downloads": 167507,
+    "bytes": 14221,
+    "sha256": "0a20a4673d45476ed88dcb4a60b6af35ca202ae470fee6fd2bd419758aabd9ab"
+  },
+  {
+    "model": "OpenGVLab/InternVL3-1B-hf",
+    "filename": "OpenGVLab_InternVL3-1B-hf.jinja",
+    "downloads": 157886,
+    "bytes": 481,
+    "sha256": "b3e3fa7cdeceec1d3dfe0d17b77724baf3857714e688f3a700261567e96140eb"
+  },
+  {
+    "model": "datalab-to/lift",
+    "filename": "datalab-to_lift.jinja",
+    "downloads": 156559,
+    "bytes": 2872,
+    "sha256": "86f17a85672e7f367b5e6c6de6f67f53ede0fba4abb3d67c583a6ef647c1aa85"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-Parse-v1.1",
+    "filename": "nvidia_NVIDIA-Nemotron-Parse-v1.1.jinja",
+    "downloads": 148484,
+    "bytes": 66,
+    "sha256": "7df8081f3147549d351144cfde6e04e5d04770ad3c51c7644d7d9ae6eac2f19c"
+  },
+  {
+    "model": "allenai/Molmo2-8B",
+    "filename": "allenai_Molmo2-8B.jinja",
+    "downloads": 125007,
+    "bytes": 3169,
+    "sha256": "ec66862fda57dc1aef90a21b2a0f64c18a280e2483206449bd251a73b8993101"
+  },
+  {
+    "model": "unsloth/gemma-4-26B-A4B-it-NVFP4",
+    "filename": "unsloth_gemma-4-26B-A4B-it-NVFP4.jinja",
+    "downloads": 124517,
+    "bytes": 18924,
+    "sha256": "845f1ee48e39fc942fe190da9df6a1c5db229e17a96ea08966ad1c9274e73d1b"
+  },
+  {
+    "model": "amd/MiniMax-M3-MXFP4",
+    "filename": "amd_MiniMax-M3-MXFP4.jinja",
+    "downloads": 121888,
+    "bytes": 11756,
+    "sha256": "1eb8e86bc391d3c76bda868ff593353a46347ccadaa8c20fdb4f02f04d16d2ab"
+  },
+  {
+    "model": "kakaocorp/kanana-1.5-v-3b-instruct",
+    "filename": "kakaocorp_kanana-1.5-v-3b-instruct.jinja",
+    "downloads": 111616,
+    "bytes": 2861,
+    "sha256": "bcc0393c5d2fa8f7ad99e3da3e892d5046ed4e8505e6c854415779bd2660652d"
+  },
+  {
+    "model": "QuantTrio/Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-v2-AWQ",
+    "filename": "QuantTrio_Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-v2-AWQ.jinja",
+    "downloads": 110214,
+    "bytes": 4211,
+    "sha256": "ae8a1b27c3bac461eb5f6c78d5d39cbe29427ad91c9d2da8378e236b8a38448d"
+  },
+  {
+    "model": "zai-org/GLM-4.6V-Flash",
+    "filename": "zai-org_GLM-4.6V-Flash.jinja",
+    "downloads": 105687,
+    "bytes": 4605,
+    "sha256": "bf6cfe131f9af1cdbe0e1e4bda8cd56154e63d95d50df697155654bde7b387fd"
+  },
+  {
+    "model": "nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-FP8",
+    "filename": "nvidia_NVIDIA-Nemotron-Nano-12B-v2-VL-FP8.jinja",
+    "downloads": 102042,
+    "bytes": 8616,
+    "sha256": "f98c2d2d577b64d7881d0e84a271d354ea773209a6288da3b817fcc2fb3bb684"
+  },
+  {
+    "model": "unsloth/Qwen3.5-2B",
+    "filename": "unsloth_Qwen3.5-2B.jinja",
+    "downloads": 98391,
+    "bytes": 7991,
+    "sha256": "ea210e5b4997b7b1d3af5ee3ad34e7677ffe38df7469e8d88089789b5a27fae5"
+  },
+  {
+    "model": "mlx-community/Devstral-Small-2-24B-Instruct-2512-4bit",
+    "filename": "mlx-community_Devstral-Small-2-24B-Instruct-2512-4bit.jinja",
+    "downloads": 98331,
+    "bytes": 5320,
+    "sha256": "ed825380b678dad25046e0a92ef5c64a57178ccaba7e780b5ed581e91a4fd6ac"
+  },
+  {
+    "model": "ibm-granite/granite-vision-4.1-4b",
+    "filename": "ibm-granite_granite-vision-4.1-4b.jinja",
+    "downloads": 97898,
+    "bytes": 12124,
+    "sha256": "7047d55e44c123cb57d9939fce61a7592dc286c1f3c8b64186219cf795ffa185"
+  },
+  {
+    "model": "LGAI-EXAONE/EXAONE-4.5-33B",
+    "filename": "LGAI-EXAONE_EXAONE-4.5-33B.jinja",
+    "downloads": 94327,
+    "bytes": 5930,
+    "sha256": "e4ece7acc79ba82121d4d57791fb7ecb796e39185087197377da5d2286bec0e5"
+  },
+  {
+    "model": "internlm/Intern-S1-Pro",
+    "filename": "internlm_Intern-S1-Pro.jinja",
+    "downloads": 92960,
+    "bytes": 5440,
+    "sha256": "dd86d4606368cb062c9abed5707d12c1afce62081e7c0d5e3be784f60f4eb461"
+  },
+  {
+    "model": "unsloth/gemma-3n-E4B-it",
+    "filename": "unsloth_gemma-3n-E4B-it.jinja",
+    "downloads": 90927,
+    "bytes": 1626,
+    "sha256": "ac03dcb3b09726f1e50ac55ae58fc8d5930eadc3b3a12cb04286dc1d82ac8001"
+  },
+  {
+    "model": "lued/Qwen3.8-27B-INT8-W8A16-MTP",
+    "filename": "lued_Qwen3.8-27B-INT8-W8A16-MTP.jinja",
+    "downloads": 89788,
+    "bytes": 9993,
+    "sha256": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce"
+  },
+  {
+    "model": "unsloth/Muse-Glimmer-30B",
+    "filename": "unsloth_Muse-Glimmer-30B.jinja",
+    "downloads": 87358,
+    "bytes": 7167,
+    "sha256": "114f55ebdc1804c1af371197b9fdf2d6bb925966c9dfe46b73782a71bc07965e"
+  },
+  {
+    "model": "OpenGVLab/InternVL3_5-1B",
+    "filename": "OpenGVLab_InternVL3_5-1B.jinja",
+    "downloads": 86143,
+    "bytes": 475,
+    "sha256": "cabb34545cf3d04f4d256439f6b8e9f6fcf61edaaee3b8cb5c0937a7ea6206d7"
+  },
+  {
+    "model": "Blackfrost-AI/Muse-Glimmer-30B-Abliterated-GGUF",
+    "filename": "Blackfrost-AI_Muse-Glimmer-30B-Abliterated-GGUF.jinja",
+    "downloads": 86093,
+    "bytes": 12357,
+    "sha256": "303d3e4c670b9372ad0c45933680629046f7364d5f4dd0b9123f55e4436f44f8"
+  },
+  {
+    "model": "openbmb/MiniCPM-V-4.6-Thinking",
+    "filename": "openbmb_MiniCPM-V-4.6-Thinking.jinja",
+    "downloads": 81487,
+    "bytes": 7300,
+    "sha256": "8a2210dffde6b0ccce5b16990da83c159f24d3667b4565da682c456c16a4fd6e"
+  },
+  {
+    "model": "baidu/Qianfan-OCR",
+    "filename": "baidu_Qianfan-OCR.jinja",
+    "downloads": 80084,
+    "bytes": 3592,
+    "sha256": "645f5920e77aaad66fa68e2744728ef3f75f982265c399cf8439a48ac776e2be"
+  },
+  {
+    "model": "hamishivi/Qwen3.5-4B",
+    "filename": "hamishivi_Qwen3.5-4B.jinja",
+    "downloads": 78234,
+    "bytes": 7741,
+    "sha256": "d0eee281dec542894f3864ff2320c3f5998cdb8ab88e31366042ee4ebf4ca6b9"
+  },
+  {
+    "model": "fancyfeast/llama-joycaption-beta-one-hf-llava",
+    "filename": "fancyfeast_llama-joycaption-beta-one-hf-llava.jinja",
+    "downloads": 75094,
+    "bytes": 1253,
+    "sha256": "690ae19ffaaa83dc51fa2bf5b4f335d8d29f359a774d83df5a57b5dd8e5cabdc"
+  },
+  {
+    "model": "openbmb/MiniCPM-V-4_5-AWQ",
+    "filename": "openbmb_MiniCPM-V-4_5-AWQ.jinja",
+    "downloads": 70388,
+    "bytes": 4229,
+    "sha256": "56786063c90f9f67402d4d9af27f5c17f206467d577dc04d6dcfee2d57c8a2f0"
+  },
+  {
+    "model": "zai-org/GLM-4.5V",
+    "filename": "zai-org_GLM-4.5V.jinja",
+    "downloads": 69702,
+    "bytes": 3858,
+    "sha256": "999121db064241176a762275d08f382b79cc8e59c1ed956a1cc19242a1225394"
+  },
+  {
+    "model": "baidu/ERNIE-4.5-VL-28B-A3B-PT",
+    "filename": "baidu_ERNIE-4.5-VL-28B-A3B-PT.jinja",
+    "downloads": 68625,
+    "bytes": 3076,
+    "sha256": "7194ad21096a9e62f04f1fc2d10770f89a82b970a7b062b27880434b1200ec39"
+  },
+  {
+    "model": "rhymes-ai/Aria",
+    "filename": "rhymes-ai_Aria.jinja",
+    "downloads": 68344,
+    "bytes": 530,
+    "sha256": "29db97c11cbf2e255964a251ad3b8e00f10f419a5713800a30c8f47814f5f41f"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Idefics3ForConditionalGeneration",
+    "filename": "trl-internal-testing_tiny-Idefics3ForConditionalGeneration.jinja",
+    "downloads": 63237,
+    "bytes": 408,
+    "sha256": "0d7e56ca41705b79932de707b22bc855c3cfcefae62f1ac5e458560654883d2e"
+  },
+  {
+    "model": "YannQi/R-4B",
+    "filename": "YannQi_R-4B.jinja",
+    "downloads": 59519,
+    "bytes": 1024,
+    "sha256": "b6361273dea6b7b37c9d3010ddb1e4a0a24fb55908bb763a1d5599f778d7adb7"
+  },
+  {
+    "model": "goldhub/Qwen3.8-27B-BF16-INT4-W4A16-G32-AutoRound",
+    "filename": "goldhub_Qwen3.8-27B-BF16-INT4-W4A16-G32-AutoRound.jinja",
+    "downloads": 57043,
+    "bytes": 24094,
+    "sha256": "55d027bfded4407d214e5718e2f2804de73e8439148297397655ff507a30f2a5"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-VL-450M",
+    "filename": "LiquidAI_LFM2.5-VL-450M.jinja",
+    "downloads": 55729,
+    "bytes": 3836,
+    "sha256": "309e586e2eda3d7f2db1e2a045bfb07f4c83798b23f7ac587954426302d508e9"
+  },
+  {
+    "model": "trl-internal-testing/tiny-DiffusionGemmaForBlockDiffusion",
+    "filename": "trl-internal-testing_tiny-DiffusionGemmaForBlockDiffusion.jinja",
+    "downloads": 54055,
+    "bytes": 18575,
+    "sha256": "9aeb7eac68ad87bba7567e9d4597ff203e5609f1b427d9e823437d0142cc61bf"
+  },
+  {
+    "model": "llmfan46/gemma-4-31B-it-uncensored-heretic",
+    "filename": "llmfan46_gemma-4-31B-it-uncensored-heretic.jinja",
+    "downloads": 52075,
+    "bytes": 23077,
+    "sha256": "24d32be0f96bbea1b9e1afd89e19bd4a632ab567c90555c7284be65f5e7f7609"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Lfm2VlForConditionalGeneration-2.5",
+    "filename": "trl-internal-testing_tiny-Lfm2VlForConditionalGeneration-2.5.jinja",
+    "downloads": 50265,
+    "bytes": 5436,
+    "sha256": "86f4770449a4797c9b4212d110b0cc70fb993c1ce960095bcfb12eea22f61cca"
+  },
+  {
+    "model": "Open-Bee/Bee-8B-RL",
+    "filename": "Open-Bee_Bee-8B-RL.jinja",
+    "downloads": 50220,
+    "bytes": 1106,
+    "sha256": "28c2662b7fc7de74267371b7c97e8961b4346126e218b3da05c8ada106627714"
+  },
+  {
+    "model": "numind/NuExtract-2.0-2B",
+    "filename": "numind_NuExtract-2.0-2B.jinja",
+    "downloads": 48867,
+    "bytes": 5893,
+    "sha256": "5c60d7b191e5441e0918e2d513ce400f4c6fa628aa83f7cf7a4f668262a9edc5"
+  },
+  {
+    "model": "stepfun-ai/Step-3.7-Flash",
+    "filename": "stepfun-ai_Step-3.7-Flash.jinja",
+    "downloads": 44518,
+    "bytes": 5723,
+    "sha256": "f428623fc81c940c35be3509fbffc086b4b4360d8800e46103e6f34d02891633"
+  },
+  {
+    "model": "LiquidAI/LFM2-VL-450M",
+    "filename": "LiquidAI_LFM2-VL-450M.jinja",
+    "downloads": 44323,
+    "bytes": 434,
+    "sha256": "cf0af741b36248dfe460af825b0b3acb3c651cf7dd40a74c29447f60b75d2b9b"
+  },
+  {
+    "model": "stepfun-ai/Step3-VL-10B",
+    "filename": "stepfun-ai_Step3-VL-10B.jinja",
+    "downloads": 44152,
+    "bytes": 4700,
+    "sha256": "84ae90f45e8da12c4a108a267c595dcf3854de531e51738589ad59ac598e9841"
+  },
+  {
+    "model": "CohereLabs/command-a-plus-05-2026-bf16",
+    "filename": "CohereLabs_command-a-plus-05-2026-bf16.jinja",
+    "downloads": 43463,
+    "bytes": 12171,
+    "sha256": "d10a9670a452470da190b176b3e2e9eba9eae5994ca73bb291a9917782a1eb56"
+  },
+  {
+    "model": "stepfun-ai/step3",
+    "filename": "stepfun-ai_step3.jinja",
+    "downloads": 42393,
+    "bytes": 3107,
+    "sha256": "7d8abc03991c80c0aa03e3869f213355d83120247610c1b03b1563669eaa8fbd"
+  },
+  {
+    "model": "Skywork/Skywork-R1V-38B",
+    "filename": "Skywork_Skywork-R1V-38B.jinja",
+    "downloads": 41294,
+    "bytes": 2247,
+    "sha256": "bfcd9a1ad0fb7969782383b90030fed1fe3afaa39b033197ed37b6d78d73f2e8"
+  },
+  {
+    "model": "openbmb/MiniCPM-V-4.6-BNB",
+    "filename": "openbmb_MiniCPM-V-4.6-BNB.jinja",
+    "downloads": 41146,
+    "bytes": 7301,
+    "sha256": "dfe1fa43a3444f065406d3a2b9aa315602f5c146b80cf22e0426a6c1466d85aa"
+  },
+  {
+    "model": "PaddlePaddle/PaddleOCR-VL-1.6",
+    "filename": "PaddlePaddle_PaddleOCR-VL-1.6.jinja",
+    "downloads": 37354,
+    "bytes": 1474,
+    "sha256": "2f27812dab7f333e471884e0c803d807f11953d5453140dfb1aaba234f872bc8"
+  },
+  {
+    "model": "DavidAU/Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-MTP",
+    "filename": "DavidAU_Qwen3.6-27B-Fable-Fusion-711-Uncensored-Heretic-NM-DAU-MTP.jinja",
+    "downloads": 33505,
+    "bytes": 11803,
+    "sha256": "55d303e739d92ef68816d7e152b4058b15261fd1a1edce508d546b9657924f64"
+  },
+  {
+    "model": "CohereLabs/North-Micro-Vision-Instruct",
+    "filename": "CohereLabs_North-Micro-Vision-Instruct.jinja",
+    "downloads": 30937,
+    "bytes": 1356,
+    "sha256": "4012981a315c325cf0d07b8f9e2fb04fbcc933dbdf5de38b37c2ce80e6b37962"
+  },
+  {
+    "model": "lkhl/VideoLLaMA3-2B-Image-HF",
+    "filename": "lkhl_VideoLLaMA3-2B-Image-HF.jinja",
+    "downloads": 30186,
+    "bytes": 1221,
+    "sha256": "5f9f1e86b7762d5825c88c94703ac403b613d00595ce9dade559c5f01f4173fd"
+  },
+  {
+    "model": "huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated",
+    "filename": "huihui-ai_Huihui-Qwen3-VL-8B-Instruct-abliterated.jinja",
+    "downloads": 28594,
+    "bytes": 5412,
+    "sha256": "24a1eb036569714fc3efe7908495159c19ac5138f652c9e524475e40ce87d716"
+  },
+  {
+    "model": "Vishva007/gemma-4-E4B-it-W4A16-AutoRound-GPTQ",
+    "filename": "Vishva007_gemma-4-E4B-it-W4A16-AutoRound-GPTQ.jinja",
+    "downloads": 28516,
+    "bytes": 16793,
+    "sha256": "88afc0a4ed5ac685c8c92702f18fafa8f201c18bba1c12d02135d95039348764"
+  },
+  {
+    "model": "zai-org/AutoGLM-Phone-9B",
+    "filename": "zai-org_AutoGLM-Phone-9B.jinja",
+    "downloads": 28442,
+    "bytes": 1455,
+    "sha256": "d758178244b68c9ed01fdb2ebd60e3f8f7d3368bedb33b1ad4d9ef1ed255f13d"
+  },
+  {
+    "model": "optimum-intel-internal-testing/tiny-random-llava-next-mistral",
+    "filename": "optimum-intel-internal-testing_tiny-random-llava-next-mistral.jinja",
+    "downloads": 27596,
+    "bytes": 663,
+    "sha256": "ac1751256d0e7c19dcbac63d0feebee11bf81b86015276d08ee8b1f9ba0a42bc"
+  },
+  {
+    "model": "dangvansam/chandra-ocr-2-NVFP4A16",
+    "filename": "dangvansam_chandra-ocr-2-NVFP4A16.jinja",
+    "downloads": 24932,
+    "bytes": 7622,
+    "sha256": "0d158f349ca965f7eea9db0eb45cd177b85bb0e4ae05dcdd0f060da8f7d41812"
+  },
+  {
+    "model": "allenai/Molmo-7B-D-0924",
+    "filename": "allenai_Molmo-7B-D-0924.jinja",
+    "downloads": 22312,
+    "bytes": 559,
+    "sha256": "da43ec0f874875746836a479429372aa1ef50feca3c45adcb4ae09240b8a4d7d"
+  },
+  {
+    "model": "m8than/gemma-3-12b-it-lenientchatfix",
+    "filename": "m8than_gemma-3-12b-it-lenientchatfix.jinja",
+    "downloads": 21840,
+    "bytes": 1272,
+    "sha256": "e8d4c99c7b46031b5b46d753c58bd2089e9f272f2ea6fe272876dfe11d0a4e42"
+  },
+  {
+    "model": "deepseek-community/deepseek-vl-1.3b-chat",
+    "filename": "deepseek-community_deepseek-vl-1.3b-chat.jinja",
+    "downloads": 21748,
+    "bytes": 1229,
+    "sha256": "2c1e4eb031afffb4b6112c14e98419327da0173105d51b82b78b0b34bdc7052f"
+  },
+  {
+    "model": "thisisiron/Ovis2-1B-hf",
+    "filename": "thisisiron_Ovis2-1B-hf.jinja",
+    "downloads": 21554,
+    "bytes": 480,
+    "sha256": "8e2a6064150f1ee4c0296e78c653a9a96e215b4ca57f0c79cc8587e1865f0323"
+  },
+  {
+    "model": "m8than/gemma-3-27b-lenientchatfix",
+    "filename": "m8than_gemma-3-27b-lenientchatfix.jinja",
+    "downloads": 21313,
+    "bytes": 1273,
+    "sha256": "850b0dc592b191512cd7fc812d022154eb1d08106d885144b403f85fe1457ab1"
+  },
+  {
+    "model": "lmstudio-community/Mistral-Small-3.2-24B-Instruct-2506-MLX-6bit",
+    "filename": "lmstudio-community_Mistral-Small-3.2-24B-Instruct-2506-MLX-6bit.jinja",
+    "downloads": 20955,
+    "bytes": 2888,
+    "sha256": "b0f58f04a0b9b6d57252425680efcd90c82898e11727204886f0b96b94bfa593"
+  },
+  {
+    "model": "cyankiwi/Ovis2.6-30B-A3B-AWQ-4bit",
+    "filename": "cyankiwi_Ovis2.6-30B-A3B-AWQ-4bit.jinja",
+    "downloads": 18287,
+    "bytes": 1456,
+    "sha256": "03e4518bc37071fcaf7983acd701235b2e49d2aac58a0660f3dd0fe1f501bd9b"
+  },
+  {
+    "model": "coolthor/Gemma-4-E4B-it-NVFP4A16",
+    "filename": "coolthor_Gemma-4-E4B-it-NVFP4A16.jinja",
+    "downloads": 18281,
+    "bytes": 11926,
+    "sha256": "55572b8d3c8342044e25874c73fe5234b661fa0a57a57f6ef75b58e03d7d959a"
+  },
+  {
+    "model": "TitanML/DeepSeek-OCR-2",
+    "filename": "TitanML_DeepSeek-OCR-2.jinja",
+    "downloads": 18015,
+    "bytes": 844,
+    "sha256": "dbfe0874d85e43b70b419ebe1fc9f960d665ba68930822370d192c38e48f45f3"
+  },
+  {
+    "model": "MiniMaxAI/MiniMax-VL-01",
+    "filename": "MiniMaxAI_MiniMax-VL-01.jinja",
+    "downloads": 17059,
+    "bytes": 1359,
+    "sha256": "292c8789abea01b5a5a52a261220635ff97b7c7e4b56f468e6e91b09f6fd7203"
+  },
+  {
+    "model": "KamilaMila/FastVLM-7B",
+    "filename": "KamilaMila_FastVLM-7B.jinja",
+    "downloads": 14259,
+    "bytes": 588,
+    "sha256": "ad809602a44b2c1dda6a63f37d542ecf72ac6be3018c5530c840df4da55f06ab"
+  },
+  {
+    "model": "baseten/GLM-5.2-Vision-NVFP4",
+    "filename": "baseten_GLM-5.2-Vision-NVFP4.jinja",
+    "downloads": 13925,
+    "bytes": 5204,
+    "sha256": "6d172cae09cb494bd825a6b14d07e7b32a2c26988afe43d8bc2bbda91aab99c8"
+  },
+  {
+    "model": "mlx-community/gemma-4-E2B-it-qat-mobile",
+    "filename": "mlx-community_gemma-4-E2B-it-qat-mobile.jinja",
+    "downloads": 13875,
+    "bytes": 18569,
+    "sha256": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5"
+  },
+  {
+    "model": "lightonai/LightOnOCR-2-1B-bbox-soup",
+    "filename": "lightonai_LightOnOCR-2-1B-bbox-soup.jinja",
+    "downloads": 13665,
+    "bytes": 720,
+    "sha256": "0942a43ee0ba48a608814e0b40ac9cb70bcc29ea72f19c84b1bf2597f05aa2bd"
+  },
+  {
+    "model": "mlx-community/DeepSeek-OCR-2-6bit",
+    "filename": "mlx-community_DeepSeek-OCR-2-6bit.jinja",
+    "downloads": 12479,
+    "bytes": 191,
+    "sha256": "b4e4771e69892ebc712ed6986bcce490c65041d1545e85599cd4a531cfab98a5"
+  },
+  {
+    "model": "unsloth/Llama-3.2-11B-Vision-Instruct",
+    "filename": "unsloth_Llama-3.2-11B-Vision-Instruct.jinja",
+    "downloads": 12287,
+    "bytes": 4909,
+    "sha256": "e407323269d15bba92fc431b5b7d757e66d920d01b45cae58149a692d7697d3c"
+  },
+  {
+    "model": "unsloth/aya-vision-32b",
+    "filename": "unsloth_aya-vision-32b.jinja",
+    "downloads": 11971,
+    "bytes": 1697,
+    "sha256": "8c823929f403a447b8d4ba2ca662428d144f859aeaeb961bbb0c7700794cffc2"
+  },
+  {
+    "model": "webhie/Qwen3.6-27B-int4-AutoRound-Code",
+    "filename": "webhie_Qwen3.6-27B-int4-AutoRound-Code.jinja",
+    "downloads": 11795,
+    "bytes": 11328,
+    "sha256": "594b3ac70e3dc226c84a223d1d4e571df6f54477999eb55f2ece0395b0c56ce0"
+  },
+  {
+    "model": "Jackrong/Qwopus3.5-9B-Coder",
+    "filename": "Jackrong_Qwopus3.5-9B-Coder.jinja",
+    "downloads": 11204,
+    "bytes": 8862,
+    "sha256": "87910752386a0605e9bfca20f48127a91292a256822f3af71ac6f5059b395980"
+  },
+  {
+    "model": "internlm/Intern-S1",
+    "filename": "internlm_Intern-S1.jinja",
+    "downloads": 11048,
+    "bytes": 4561,
+    "sha256": "d513edc4ab2a6a568468d70837bdf2c1f3e3b8d3faebe54acd9be2f271759045"
+  },
+  {
+    "model": "froggeric/Qwen3.6-35B-A3B-Uncensored-Heretic-MLX-4bit",
+    "filename": "froggeric_Qwen3.6-35B-A3B-Uncensored-Heretic-MLX-4bit.jinja",
+    "downloads": 10882,
+    "bytes": 11269,
+    "sha256": "94e944287ffaf8c3ed8b5840a0c92fd4ca3caefa721f4f5e31e92605e63f1ad4"
+  },
+  {
+    "model": "Blackfrost-AI/Qwen3.8-27B-ABLITERATED-NVFP4",
+    "filename": "Blackfrost-AI_Qwen3.8-27B-ABLITERATED-NVFP4.jinja",
+    "downloads": 10610,
+    "bytes": 8953,
+    "sha256": "514d5304fcac63bda60e6faf860d5657010cf43cbc4c633c8bf678ee184e7a37"
+  },
+  {
+    "model": "prithivMLmods/Gliese-Qwen3.5-9B-Abliterated-Caption",
+    "filename": "prithivMLmods_Gliese-Qwen3.5-9B-Abliterated-Caption.jinja",
+    "downloads": 10464,
+    "bytes": 12304,
+    "sha256": "5d10a943331b2241ba5db77934c3ed61ea4e9b5b1df98ad4101221f924ba6dba"
+  },
+  {
+    "model": "xlangai/OpenCUA-7B",
+    "filename": "xlangai_OpenCUA-7B.jinja",
+    "downloads": 9536,
+    "bytes": 915,
+    "sha256": "ff93b1e1c3b355575245b64b88928cf1c003e90677e61a71bd3d85c2312823e3"
+  },
+  {
+    "model": "sahilchachra/Leanstral-1.5-119B-A6B-NVFP4",
+    "filename": "sahilchachra_Leanstral-1.5-119B-A6B-NVFP4.jinja",
+    "downloads": 9087,
+    "bytes": 5919,
+    "sha256": "d2e401920cd1705145a059bb6cb2374ae74d8abb8b46e25edc44d0944c148b2a"
+  },
+  {
+    "model": "tiny-random/mistral-3",
+    "filename": "tiny-random_mistral-3.jinja",
+    "downloads": 8956,
+    "bytes": 6206,
+    "sha256": "39f03c383413f531fd302c06c7e982ad98c83f0657a8339ae25478ccb81fdcda"
+  },
+  {
+    "model": "nm-testing/pixtral-12b-FP8-dynamic",
+    "filename": "nm-testing_pixtral-12b-FP8-dynamic.jinja",
+    "downloads": 8649,
+    "bytes": 1517,
+    "sha256": "38a902bac2a4746013ef6ac711f7c6d7b7bdf27c3e96995acffa4b1bae843925"
+  },
+  {
+    "model": "PaddlePaddle/PaddleOCR-VL",
+    "filename": "PaddlePaddle_PaddleOCR-VL.jinja",
+    "downloads": 8581,
+    "bytes": 1472,
+    "sha256": "ab4f984a185809daf6d36ebb6efa7a27c5fe7772ed7b0f0cabd3a1b30a2069cd"
+  },
+  {
+    "model": "deepseek-ai/deepseek-vl2-small",
+    "filename": "deepseek-ai_deepseek-vl2-small.jinja",
+    "downloads": 8110,
+    "bytes": 886,
+    "sha256": "8ba1ca9a4c606d3f324a0c800a5004ae2e08eea7e917e1cb04c6b38fb5feebfc"
+  },
+  {
+    "model": "Ngixdev/OmniCoder-Qwen3.5-9B-Claude-4.6-Opus-Uncensored-v2-GGUF",
+    "filename": "Ngixdev_OmniCoder-Qwen3.5-9B-Claude-4.6-Opus-Uncensored-v2-GGUF.jinja",
+    "downloads": 7840,
+    "bytes": 7939,
+    "sha256": "b5847dc84d549a68e401857e95fbcc2ac225a6b90a5c02c875769166a6639cb9"
+  },
+  {
+    "model": "Qwen/Qwen2-VL-2B",
+    "filename": "Qwen_Qwen2-VL-2B.jinja",
+    "downloads": 7832,
+    "bytes": 391,
+    "sha256": "a29683960735715f0320c6329f6ebfac8650720ebcb82ccb0a2426bf772b13ba"
+  },
+  {
+    "model": "zai-org/GLM-4.6V",
+    "filename": "zai-org_GLM-4.6V.jinja",
+    "downloads": 7729,
+    "bytes": 4638,
+    "sha256": "c8e315709efdd22116af6c0bddab4c77ce24167f7ff6e14a14b5a05d4b3bbaf6"
+  },
+  {
+    "model": "trl-internal-testing/tiny-Idefics2ForConditionalGeneration",
+    "filename": "trl-internal-testing_tiny-Idefics2ForConditionalGeneration.jinja",
+    "downloads": 7569,
+    "bytes": 391,
+    "sha256": "ad18adf35123e30b9da6c5e45f617d965ea54ebaa8efec8a478a26ab66505c2f"
+  },
+  {
+    "model": "Blackfrost-AI/Qwen3.8-27B-ABLITERATED-BF16",
+    "filename": "Blackfrost-AI_Qwen3.8-27B-ABLITERATED-BF16.jinja",
+    "downloads": 7306,
+    "bytes": 10345,
+    "sha256": "68a28b548649fad7774e74a601a0bf2799a0b8db422143224d2679c8360f3384"
+  },
+  {
+    "model": "unsloth/Mistral-Small-3.2-24B-Instruct-2506-bnb-4bit",
+    "filename": "unsloth_Mistral-Small-3.2-24B-Instruct-2506-bnb-4bit.jinja",
+    "downloads": 7153,
+    "bytes": 14722,
+    "sha256": "cafc16d39f41333a645464fea4b5f6bef86924c541e3e96071bcb7ebf107a6e8"
+  },
+  {
+    "model": "microsoft/Phi-4-reasoning-vision-15B",
+    "filename": "microsoft_Phi-4-reasoning-vision-15B.jinja",
+    "downloads": 6981,
+    "bytes": 2620,
+    "sha256": "d4f7e0679020301b30848fc15b857b4d5df3a97adaaa64c83e49b0be00cf2393"
+  },
+  {
+    "model": "coder3101/gemma-4-31B-it-heretic",
+    "filename": "coder3101_gemma-4-31B-it-heretic.jinja",
+    "downloads": 6919,
+    "bytes": 16433,
+    "sha256": "9bb06ad109d3d31b523c938ac377c234a1e8440aae7ded6bd720622f1766aced"
+  },
+  {
+    "model": "unsloth/medgemma-1.5-4b-it",
+    "filename": "unsloth_medgemma-1.5-4b-it.jinja",
+    "downloads": 6483,
+    "bytes": 1638,
+    "sha256": "42245274a9e05c6a52192104f7ef21575c5bf2f60e8506af3874cbed669dd150"
+  },
+  {
+    "model": "Hcompany/Holo2-4B",
+    "filename": "Hcompany_Holo2-4B.jinja",
+    "downloads": 5816,
+    "bytes": 5287,
+    "sha256": "b108b97275bba4e7f878239ebd8b8fc4ced123cbbf30d688982acb188464b7b5"
+  },
+  {
+    "model": "ServiceNow-AI/Apriel-1.6-15b-Thinker",
+    "filename": "ServiceNow-AI_Apriel-1.6-15b-Thinker.jinja",
+    "downloads": 5745,
+    "bytes": 7672,
+    "sha256": "469ffd31af1eab0f3a798613f4fddefda0bf2468348a1d45e41a1a119cf2e386"
+  },
+  {
+    "model": "TheCluster/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-MLX-mxfp4",
+    "filename": "TheCluster_Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-MLX-mxfp4.jinja",
+    "downloads": 5739,
+    "bytes": 7759,
+    "sha256": "d5ddb788d5f3df12e32244954037eb535409d24eeb48c2429d7588af4e7b69a7"
+  },
+  {
+    "model": "PassingByPixels/Qwen3.6-27B-Architect-Polaris2-Fable-B-F451-NVFP4",
+    "filename": "PassingByPixels_Qwen3.6-27B-Architect-Polaris2-Fable-B-F451-NVFP4.jinja",
+    "downloads": 5722,
+    "bytes": 11839,
+    "sha256": "433d0ae6e6fbeae536915aae4cfc95aecb2a8ef006839dd6699a347d7c63b397"
+  },
+  {
+    "model": "XiaomiMiMo/MiMo-VL-7B-RL",
+    "filename": "XiaomiMiMo_MiMo-VL-7B-RL.jinja",
+    "downloads": 5684,
+    "bytes": 2471,
+    "sha256": "10490379c20af484107413cc5fd93f6e587d0cb4364a183a89ab68849406b80d"
+  },
+  {
+    "model": "Atomic-Germ/Qwen3.8-Distilled-4B-NPU2",
+    "filename": "Atomic-Germ_Qwen3.8-Distilled-4B-NPU2.jinja",
+    "downloads": 5305,
+    "bytes": 27167,
+    "sha256": "c47c82b0544752d454f4e427228d9d9d8c3df64c9e446cbd0229362f67948009"
+  },
+  {
+    "model": "unsloth/Qwen3.6-27B-UD-MLX-4bit",
+    "filename": "unsloth_Qwen3.6-27B-UD-MLX-4bit.jinja",
+    "downloads": 5185,
+    "bytes": 7757,
+    "sha256": "687ac76c7b83362b7b55fe805a4a51963bb489905dc1f3e36ffcbdba6c29b89d"
+  },
+  {
+    "model": "lued/Qwen3.8-27B-INT8-W8A16-DFlash2",
+    "filename": "lued_Qwen3.8-27B-INT8-W8A16-DFlash2.jinja",
+    "downloads": 5117,
+    "bytes": 9123,
+    "sha256": "1eac5fe7eeec6864ac515af7bbb283a9f51d2eef29c399e36e12680de82170bc"
+  },
+  {
+    "model": "ATH-MaaS/Ovis2.5-9B",
+    "filename": "ATH-MaaS_Ovis2.5-9B.jinja",
+    "downloads": 5097,
+    "bytes": 1658,
+    "sha256": "2ad1e4fc7e7002b2d28e1f0ec4440479a0370c1e638dd7ead306917888081c0e"
+  },
+  {
+    "model": "DavidAU/gemma-4-31B-it-Mystery-Fine-Tune-HERETIC-UNCENSORED-Thinking-Instruct-GGUF",
+    "filename": "DavidAU_gemma-4-31B-it-Mystery-Fine-Tune-HERETIC-UNCENSORED-Thinking-Instruct-GGUF.jinja",
+    "downloads": 5040,
+    "bytes": 16483,
+    "sha256": "97c8fc3256d010ea63ed07aa7389b6fcb1553aca05f65e1784dd7434ac418125"
+  },
+  {
+    "model": "orcarouter/GLM-5.3-Flash-MLX",
+    "filename": "orcarouter_GLM-5.3-Flash-MLX.jinja",
+    "downloads": 4975,
+    "bytes": 8617,
+    "sha256": "41cff9af7b3a86c96751b107a8444f245fbda0bd5320b636a5bb1f7f4ba1a5c3"
+  },
+  {
+    "model": "ZJU-AI4H/Hulu-Med-4B",
+    "filename": "ZJU-AI4H_Hulu-Med-4B.jinja",
+    "downloads": 4683,
+    "bytes": 1621,
+    "sha256": "9cbf6eae47b8dde3bbfe6fa428944a021d1514652184975e70cdc427f59e6a54"
+  },
+  {
+    "model": "Grimxlock/Qwen3.8-27B-Abliterated-GGUF",
+    "filename": "Grimxlock_Qwen3.8-27B-Abliterated-GGUF.jinja",
+    "downloads": 4616,
+    "bytes": 9120,
+    "sha256": "ebb1d2c55a199f42ac9082021f7ba22d87f1713a9a9f7a146887acd60700bc6e"
+  },
+  {
+    "model": "unsloth/Llama-4-Scout-17B-16E-Instruct",
+    "filename": "unsloth_Llama-4-Scout-17B-16E-Instruct.jinja",
+    "downloads": 4433,
+    "bytes": 7364,
+    "sha256": "93c6a232af67e2b3bc9218179ec3fea5176ec88b2a4a4fb66e51feb2ef63c0bd"
+  },
+  {
+    "model": "optimum-intel-internal-testing/tiny-random-Idefics3ForConditionalGeneration",
+    "filename": "optimum-intel-internal-testing_tiny-random-Idefics3ForConditionalGeneration.jinja",
+    "downloads": 4317,
+    "bytes": 409,
+    "sha256": "12265fec97055f693ae25d392f72be3e9d64a12ea5fd7eaf640ec825c5d55b9f"
+  },
+  {
+    "model": "numind/NuExtract3-W4A16",
+    "filename": "numind_NuExtract3-W4A16.jinja",
+    "downloads": 4289,
+    "bytes": 6752,
+    "sha256": "31e44d28615d268efdc3dcf59cb59bd2d51714d517455fbad97518d351b84119"
+  },
+  {
+    "model": "ByteDance-Seed/UI-TARS-7B-DPO",
+    "filename": "ByteDance-Seed_UI-TARS-7B-DPO.jinja",
+    "downloads": 4275,
+    "bytes": 278,
+    "sha256": "cdd855e0e827ac8bd75fa344417bcc379034ba8b3544dd0fc7e72b359d952b2a"
+  },
+  {
+    "model": "mlx-community/FastVLM-0.5B-bf16",
+    "filename": "mlx-community_FastVLM-0.5B-bf16.jinja",
+    "downloads": 4060,
+    "bytes": 1027,
+    "sha256": "cbc511d5547eae0ce255aff4f2f3e43c1cc54052045c380db0fe4980b28f879b"
+  },
+  {
+    "model": "MichaelAnthony/gemma4-e2b-Snowfox-MLX",
+    "filename": "MichaelAnthony_gemma4-e2b-Snowfox-MLX.jinja",
+    "downloads": 4051,
+    "bytes": 18955,
+    "sha256": "c0e1a4e78b51cbe4924a195b1939a1e0728e86054736d92f370692d1709abb4c"
+  },
+  {
+    "model": "JianhuiWei/qwen35_4b_sft_VE",
+    "filename": "JianhuiWei_qwen35_4b_sft_VE.jinja",
+    "downloads": 3663,
+    "bytes": 8185,
+    "sha256": "6fe92d6cb1a67096ced6baee924da5dc3e89e200b496b4e2b8f8ae2af6bfa65d"
+  },
+  {
+    "model": "onprem-ai/Apertus-v1.5-70B-FP8",
+    "filename": "onprem-ai_Apertus-v1.5-70B-FP8.jinja",
+    "downloads": 3379,
+    "bytes": 17645,
+    "sha256": "4c75c61ef483ea0b1e8891c55d876908dfbe5cdaf0a9b8ffa97733da9f889218"
+  },
+  {
+    "model": "jenerallee78/Qwen3.8-27B-Abliterated-SFT",
+    "filename": "jenerallee78_Qwen3.8-27B-Abliterated-SFT.jinja",
+    "downloads": 3255,
+    "bytes": 8950,
+    "sha256": "1bffd744ab18e11623af60636410ca4a1f3e544c9fc52d3ddee6bf3da341419f"
+  },
+  {
+    "model": "Minthy/ToriiGate-0.5",
+    "filename": "Minthy_ToriiGate-0.5.jinja",
+    "downloads": 3218,
+    "bytes": 4756,
+    "sha256": "e3b489732886f4f143b043cce0aaeb4dff5279347704d6e323fec9e1b2f53c9e"
+  },
+  {
+    "model": "peculiar-ragdoll/Nail-Qwen3.6-35B-A3B-MLX",
+    "filename": "peculiar-ragdoll_Nail-Qwen3.6-35B-A3B-MLX.jinja",
+    "downloads": 3060,
+    "bytes": 17211,
+    "sha256": "5088d69f387cbbc5d981ae344cef52b893444bdb50ff6aa440673aa598beb9bd"
+  },
+  {
+    "model": "ibm-granite/granite-vision-3.2-2b",
+    "filename": "ibm-granite_granite-vision-3.2-2b.jinja",
+    "downloads": 3008,
+    "bytes": 1294,
+    "sha256": "e12c4dc646c106495214104412193be02c4a68ea52418bb530c769aa45d9dfa8"
+  },
+  {
+    "model": "nvidia/Ising-Calibration-1.5-31B-BF16",
+    "filename": "nvidia_Ising-Calibration-1.5-31B-BF16.jinja",
+    "downloads": 2986,
+    "bytes": 3130,
+    "sha256": "db6d2e247fee65f2af245de33eadef049e424b537f2454645d0fffe078931ce9"
+  },
+  {
+    "model": "Jackrong/Qwopus3.6-27B-v2-FP8",
+    "filename": "Jackrong_Qwopus3.6-27B-v2-FP8.jinja",
+    "downloads": 2941,
+    "bytes": 6994,
+    "sha256": "c43d5c848023d51b02bb489ddeec0576aaa661f5f812df65d92eac1c3939b806"
+  },
+  {
+    "model": "llmfan46/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-NVFP4-Experts-Only",
+    "filename": "llmfan46_Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-NVFP4-Experts-Only.jinja",
+    "downloads": 2890,
+    "bytes": 11793,
+    "sha256": "e7018ebe03fa07c44c7eea46fa3734173a90237a02b7c352d3260914b40d7c6f"
+  },
+  {
+    "model": "baidu/ERNIE-4.5-VL-28B-A3B-Thinking",
+    "filename": "baidu_ERNIE-4.5-VL-28B-A3B-Thinking.jinja",
+    "downloads": 2537,
+    "bytes": 7276,
+    "sha256": "2e7f97e714ea2947f661fabfb3df3aab9ffd9c82efcf1a81893dea8001ef2218"
+  },
+  {
+    "model": "nightmedia/Qwen3.8-27B-Cold-Fusion-GAIN-V1.1-Fable-mxfp8-mlx",
+    "filename": "nightmedia_Qwen3.8-27B-Cold-Fusion-GAIN-V1.1-Fable-mxfp8-mlx.jinja",
+    "downloads": 2466,
+    "bytes": 8989,
+    "sha256": "8998cae288a2d15e41338de3e6018cfc01d5870b010c6eebdf7dd463b7a3ae24"
+  },
+  {
+    "model": "JANGQ-AI/MiniMax-M2.7-JANGTQ",
+    "filename": "JANGQ-AI_MiniMax-M2.7-JANGTQ.jinja",
+    "downloads": 858,
+    "bytes": 6639,
+    "sha256": "951597cca274422d9bbdaca57e9ad72f34f97e4ae106996dafd91f12b6a1c734"
+  },
+  {
+    "model": "nvidia/Riva-Translate-4B-Instruct-v2",
+    "filename": "nvidia_Riva-Translate-4B-Instruct-v2.jinja",
+    "downloads": 2074,
+    "bytes": 5512,
+    "sha256": "44ff345241be02576c74a434f45cac495854abdd3fa542a574976dfa4b5cc173"
+  },
+  {
+    "model": "nightmedia/Qwen3.6-35B-A3B-Text-qx64-mlx",
+    "filename": "nightmedia_Qwen3.6-35B-A3B-Text-qx64-mlx.jinja",
+    "downloads": 40,
+    "bytes": 7801,
+    "sha256": "f5e16d2c246a938a10d3e068babc9928bb1c3fa4228cad90a8ef1969593f8168"
+  },
+  {
+    "model": "Kasper-Bankler/gemma-4-E2B-Alignment-Study",
+    "filename": "Kasper-Bankler_gemma-4-E2B-Alignment-Study.jinja",
+    "downloads": 449,
+    "bytes": 16660,
+    "sha256": "79c4afe64bc46172e10442fbf510f60b1aeb6cae4ce9aeafe3e83b1b02cb316c"
+  },
+  {
+    "model": "HuggingFaceTB/nanowhale-100m-base",
+    "filename": "HuggingFaceTB_nanowhale-100m-base.jinja",
+    "downloads": 716,
+    "bytes": 1098,
+    "sha256": "5b36e3f50d9941012ae66d0496b8a76ac0401448ab7d3f6e4ed092547d052ed1"
+  },
+  {
+    "model": "yujiepan/deepseek-v4-tiny-random",
+    "filename": "yujiepan_deepseek-v4-tiny-random.jinja",
+    "downloads": 445,
+    "bytes": 11858,
+    "sha256": "c3f06ef01ca187c2a14151ab7464e4060a11380c4d082b4c8bcbf266ad932274"
+  },
+  {
+    "model": "HebArabNlpProject/Hebatron",
+    "filename": "HebArabNlpProject_Hebatron.jinja",
+    "downloads": 1135,
+    "bytes": 12463,
+    "sha256": "6a4adaac505943ccd03c9388faefec030664268a61229fdb9c17ea6276350dd5"
+  },
+  {
+    "model": "ThingAI/ARK-135M",
+    "filename": "ThingAI_ARK-135M.jinja",
+    "downloads": 196,
+    "bytes": 376,
+    "sha256": "81201035ad9a39d7a5cd24314f123e7b85e7804742e69b1f2f96557cf1fb26e5"
+  },
+  {
+    "model": "SveBorg/gemmpen-lora",
+    "filename": "SveBorg_gemmpen-lora.jinja",
+    "downloads": 0,
+    "bytes": 2375,
+    "sha256": "b728115a285347b56516c9d06b73caf7383960feb77bed92cd43b45ba8e6d87b"
+  },
+  {
+    "model": "principled-intelligence/claim-extractor-2B-q-2605",
+    "filename": "principled-intelligence_claim-extractor-2B-q-2605.jinja",
+    "downloads": 89,
+    "bytes": 7816,
+    "sha256": "7f0e529032c25183bcd66c7f238da2d377f43be754a94e2725a58c4e16d2ed67"
+  },
+  {
+    "model": "LLMWildling/gemma-4-125b-a12b",
+    "filename": "LLMWildling_gemma-4-125b-a12b.jinja",
+    "downloads": 47,
+    "bytes": 16404,
+    "sha256": "0cf49a62b4e7c3a96eacac8195e65c525f21eda8e44de8a555849c9e6a55dfff"
+  },
+  {
+    "model": "sczzz/RaDaR-32B",
+    "filename": "sczzz_RaDaR-32B.jinja",
+    "downloads": 344,
+    "bytes": 551,
+    "sha256": "e99f3b95221f5c0c7513f7e477e6c60d71faaa3630ae95c8da40a568184b1316"
+  },
+  {
+    "model": "syntropy-ai/Soren-1-Small",
+    "filename": "syntropy-ai_Soren-1-Small.jinja",
+    "downloads": 115,
+    "bytes": 13075,
+    "sha256": "08a5ee5c0eb18bca651461afd8be0cb569aa884cc4ec10ca31cb5d9b46dfd6b7"
+  },
+  {
+    "model": "divinetribe/Hermes-4-14B-abliterated-4bit-mlx",
+    "filename": "divinetribe_Hermes-4-14B-abliterated-4bit-mlx.jinja",
+    "downloads": 1067,
+    "bytes": 3894,
+    "sha256": "6a0543ce2179f4b132ec309a37a6d2889cfb889fbf8ec343cfd26d4f6c2a710e"
+  },
+  {
+    "model": "DarkArtsForge/MN-Raven-12B-v1",
+    "filename": "DarkArtsForge_MN-Raven-12B-v1.jinja",
+    "downloads": 24,
+    "bytes": 4032,
+    "sha256": "e79cbc0176277147d5c4e8178f26a788a196a7197a610b2630be2b70a9cd1fef"
+  },
+  {
+    "model": "pnoid/Mistral-Small-3.2-24B-OpenThoughts-Distill-v1-mlx-4bit",
+    "filename": "pnoid_Mistral-Small-3.2-24B-OpenThoughts-Distill-v1-mlx-4bit.jinja",
+    "downloads": 59,
+    "bytes": 415,
+    "sha256": "d99c0a28fd4eebd7ba2cc0309651f6d7c5486024989bc42f6bb4cc558d553689"
+  },
+  {
+    "model": "LLMWildling/gemma-4-120b-a12b-coder",
+    "filename": "LLMWildling_gemma-4-120b-a12b-coder.jinja",
+    "downloads": 61,
+    "bytes": 19998,
+    "sha256": "f7c3e8725dbe72f9a8051887086c194756d5c0793d651fb820017eb68687d450"
+  },
+  {
+    "model": "ShyliaSafetensors/Ariel-Alloy-V1-24B-Heretic",
+    "filename": "ShyliaSafetensors_Ariel-Alloy-V1-24B-Heretic.jinja",
+    "downloads": 501,
+    "bytes": 2722,
+    "sha256": "1cc83bea71dc2dd6bb4f4a8cbc74fdd059238646807d3bced9195dd7b22cb8a3"
+  },
+  {
+    "model": "deadbydawn101/RavenX-OpenFable-Qwopus-Coder-Holo3-Qwen3.6-35B-A3B-MTP-mlx",
+    "filename": "deadbydawn101_RavenX-OpenFable-Qwopus-Coder-Holo3-Qwen3.6-35B-A3B-MTP-mlx.jinja",
+    "downloads": 154,
+    "bytes": 11847,
+    "sha256": "1f80b2f6f68d0ecfb9c66a2712f6e11844130dd56f12089b83f64baddebf290f"
+  },
+  {
+    "model": "srikarkashyap/telugu-gpt-moe-sangraha-10k",
+    "filename": "srikarkashyap_telugu-gpt-moe-sangraha-10k.jinja",
+    "downloads": 19,
+    "bytes": 966,
+    "sha256": "c1cd316bee295a56291051cfa61eadb797fe8866168d9730993860a5042c1f29"
+  },
+  {
+    "model": "AliceThirty/G4-Alice-v1.2-31B",
+    "filename": "AliceThirty_G4-Alice-v1.2-31B.jinja",
+    "downloads": 39,
+    "bytes": 17828,
+    "sha256": "f36aaa3ddf70471ab2008c8e9a1c7b36e1019b63d7b025399b1e5fc228926381"
+  },
+  {
+    "model": "MobiusDevelopment/gemma4-E2B-it-qat-Q4-unsloth-heretic",
+    "filename": "MobiusDevelopment_gemma4-E2B-it-qat-Q4-unsloth-heretic.jinja",
+    "downloads": 1475,
+    "bytes": 17154,
+    "sha256": "7b6c1bcb70c9ed021aac728785c3d769bb5c04377e0fb43dd1e787be48fa817f"
+  },
+  {
+    "model": "c4tdr0ut/grok-oss-Revenant-70B",
+    "filename": "c4tdr0ut_grok-oss-Revenant-70B.jinja",
+    "downloads": 781,
+    "bytes": 4568,
+    "sha256": "13fa181e503beab67515cef88b2ade67234338b325ac72180147e9cbe4efbd4d"
+  },
+  {
+    "model": "ai-sage/GigaChat3.5-432B-A28B-bf16",
+    "filename": "ai-sage_GigaChat3.5-432B-A28B-bf16.jinja",
+    "downloads": 72,
+    "bytes": 39947,
+    "sha256": "65df8dbb000fd18f9cf5e80e4fcd1de13b1af97d14874356e8bee01cf3e5f4f8"
+  },
+  {
+    "model": "nitrai-research/OpenGCM-v2",
+    "filename": "nitrai-research_OpenGCM-v2.jinja",
+    "downloads": 294,
+    "bytes": 7910,
+    "sha256": "1e9cdc9aae9ceec02320957613ba98dadf0a652ed146e89bea44ab1952cd7b03"
+  },
+  {
+    "model": "sll0107/Qwen3-8B-finance-v2",
+    "filename": "sll0107_Qwen3-8B-finance-v2.jinja",
+    "downloads": 26,
+    "bytes": 70,
+    "sha256": "858775f43d29216ddac9dfb6e9c0499c3acc68d5dbe5fac0274ecd005f600fc3"
+  },
+  {
+    "model": "Jackrong/Qwopus3.6-35B-A3B-Coder-FP8",
+    "filename": "Jackrong_Qwopus3.6-35B-A3B-Coder-FP8.jinja",
+    "downloads": 1469,
+    "bytes": 7888,
+    "sha256": "80c9def27eab7d87956d009a21fb3b40815be2c6eb76cc45b96ef67482217d55"
+  },
+  {
+    "model": "BSC-LT/ALIA-40b-instruct-2606",
+    "filename": "BSC-LT_ALIA-40b-instruct-2606.jinja",
+    "downloads": 1902,
+    "bytes": 1030,
+    "sha256": "bb4cd41f59eacd804a32820f8851569a574c692ab8da26cba2d58579c4fe8412"
+  },
+  {
+    "model": "llmfan46/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic",
+    "filename": "llmfan46_gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-uncensored-heretic.jinja",
+    "downloads": 460,
+    "bytes": 21488,
+    "sha256": "e16f7e1ac8c9d5cd66ae147a727b1bc3083e59e70a1a5cd625af99f63204cfa6"
+  },
+  {
+    "model": "greghavens/fabletron-nemotron-3-super-120b-NVFP4",
+    "filename": "greghavens_fabletron-nemotron-3-super-120b-NVFP4.jinja",
+    "downloads": 93,
+    "bytes": 10753,
+    "sha256": "a82afb06b1f5fb76a950bc050804bc5c46fa575a3e24dee8a343d4f3c8c79e77"
+  },
+  {
+    "model": "meituan-longcat/LongCat-2.0-FP8",
+    "filename": "meituan-longcat_LongCat-2.0-FP8.jinja",
+    "downloads": 200,
+    "bytes": 10156,
+    "sha256": "d426adef28c9bdaa462c47826085d15de18f26805c7173eee889d464b82eeafa"
+  },
+  {
+    "model": "littlelearner/littlelearner-5b-grpo-math-expert",
+    "filename": "littlelearner_littlelearner-5b-grpo-math-expert.jinja",
+    "downloads": 646,
+    "bytes": 208,
+    "sha256": "3dc9aaf14db01800884c3bf144cf51d815ac993b2743d23cc1269b7d5251a807"
+  },
+  {
+    "model": "spitfire4794/Alo-70m",
+    "filename": "spitfire4794_Alo-70m.jinja",
+    "downloads": 290,
+    "bytes": 232,
+    "sha256": "d82a37c3884a85637012b3051d2f080d57359783b395a6733a7cc77f21d92eba"
+  },
+  {
+    "model": "Neura-Tech-AI/Nexa-AI-4B-Instruct",
+    "filename": "Neura-Tech-AI_Nexa-AI-4B-Instruct.jinja",
+    "downloads": 186,
+    "bytes": 2541,
+    "sha256": "909b8201ab72ad15f0fcb9c9e683dca1efb18e5ecf1e7b01e8b70003bf98dc45"
+  },
+  {
+    "model": "Jiunsong/SuperHY3-abliterated-NVFP4",
+    "filename": "Jiunsong_SuperHY3-abliterated-NVFP4.jinja",
+    "downloads": 494,
+    "bytes": 13275,
+    "sha256": "d43f685d1919e708cf47e1353f72b17354ada7bc91e04fd3225190b5f25ae490"
+  },
+  {
+    "model": "opencerebral/Boris-125M-Instruct",
+    "filename": "opencerebral_Boris-125M-Instruct.jinja",
+    "downloads": 398,
+    "bytes": 362,
+    "sha256": "c9b8a9c09a4cabb0652eef62607a374e9500c8b862eb30ad2fc9c57b7f1faa48"
+  },
+  {
+    "model": "Jackrong/DeepSeek-V4-Pro-Qwen3.5-9B",
+    "filename": "Jackrong_DeepSeek-V4-Pro-Qwen3.5-9B.jinja",
+    "downloads": 1764,
+    "bytes": 8736,
+    "sha256": "f7e41c826a3eea86dbd6ed2e204f0fc03262fcf720144e1dbb9b6d3e44e333a1"
+  },
+  {
+    "model": "NyayaLabs98/nyaya-3b-v3",
+    "filename": "NyayaLabs98_nyaya-3b-v3.jinja",
+    "downloads": 561,
+    "bytes": 2561,
+    "sha256": "8aa40ce145adb73cb3a75194dc0224702a95850ec5275cabb728496bbd749fc6"
+  },
+  {
+    "model": "NullSense/Nanbeige4.2-3B-FP8-Dynamic",
+    "filename": "NullSense_Nanbeige4.2-3B-FP8-Dynamic.jinja",
+    "downloads": 361,
+    "bytes": 8362,
+    "sha256": "cb1699773afe04d17eacf8d0802feabac9ec10c3061e280f3121754aa749d87d"
+  },
+  {
+    "model": "kakaocorp/kanana-2-1.3b-instruct",
+    "filename": "kakaocorp_kanana-2-1.3b-instruct.jinja",
+    "downloads": 3159,
+    "bytes": 10725,
+    "sha256": "b8ee6b31575eada17ebbe73d3f1ac65d3efde64f0a25ff922031dec7e1cae3e3"
+  },
+  {
+    "model": "nagohachi/Llama-3.2-tiny-lm-japanese-500m-base-v2",
+    "filename": "nagohachi_Llama-3.2-tiny-lm-japanese-500m-base-v2.jinja",
+    "downloads": 31,
+    "bytes": 475,
+    "sha256": "a33e73d8d611c58254e0e314555b8cb689e50b15066ed5098526467b49374a5d"
+  },
+  {
+    "model": "LGAI-EXAONE/K-EXAONE-2.0-750B-A37B-DSpark",
+    "filename": "LGAI-EXAONE_K-EXAONE-2.0-750B-A37B-DSpark.jinja",
+    "downloads": 1154,
+    "bytes": 6647,
+    "sha256": "36ecfaea7aea43acd6eb47042563f5282441e1c49fe5142707222ab6868d53f8"
+  },
+  {
+    "model": "aimeri/spoomplesmaxx-whiskeyjack-12B",
+    "filename": "aimeri_spoomplesmaxx-whiskeyjack-12B.jinja",
+    "downloads": 83,
+    "bytes": 19018,
+    "sha256": "e2427c07024b2af6bbc446807338afe51a615771d2201ca79b7b6e4ff9c728e9"
+  },
+  {
+    "model": "dlab-spp/vanilla-3b-instruct",
+    "filename": "dlab-spp_vanilla-3b-instruct.jinja",
+    "downloads": 541,
+    "bytes": 328,
+    "sha256": "c224688016c82a7cfc2d2b77f535138be63018051ff2aba87618cc6acf4b86a2"
+  },
+  {
+    "model": "Skoba777/Osaurus-AppleScript-16B-A4B-JANG_4M",
+    "filename": "Skoba777_Osaurus-AppleScript-16B-A4B-JANG_4M.jinja",
+    "downloads": 80,
+    "bytes": 17811,
+    "sha256": "d5ce49ce670058e90cc623c0284c21c8fcd778c30f5be1891b00f022bedee2fe"
+  },
+  {
+    "model": "maxzt/Roswaal-8B",
+    "filename": "maxzt_Roswaal-8B.jinja",
+    "downloads": 137,
+    "bytes": 398,
+    "sha256": "3e3e4ccd01b95ae100e861475e34dd42d044d15858f876bb73fe2934fe1603db"
+  },
+  {
+    "model": "SupraLabs/Supra2-100M-Base",
+    "filename": "SupraLabs_Supra2-100M-Base.jinja",
+    "downloads": 1127,
+    "bytes": 155,
+    "sha256": "9a6ac2cf411f21cf1fa155617d146256deee33e64c43eace6c36fd9eb3dd5a2a"
+  },
+  {
+    "model": "FesarovLab/Parable-Nanbeige4.2-3B-Claude-Fable-5-heretic",
+    "filename": "FesarovLab_Parable-Nanbeige4.2-3B-Claude-Fable-5-heretic.jinja",
+    "downloads": 181,
+    "bytes": 8570,
+    "sha256": "5ced81014283211bb50053e016abced7ec87a7c72d79f714df081ab49bbcdaf5"
+  },
+  {
+    "model": "kurakurai/Luth-2-2B",
+    "filename": "kurakurai_Luth-2-2B.jinja",
+    "downloads": 554,
+    "bytes": 9048,
+    "sha256": "51ee21a3564dd60ffc0abb83e75c06afe75a9cf143fa6946b43d37cffed2f56f"
+  },
+  {
+    "model": "Vortecks/G9v3-3B-Heretic-Abliterated",
+    "filename": "Vortecks_G9v3-3B-Heretic-Abliterated.jinja",
+    "downloads": 645,
+    "bytes": 9060,
+    "sha256": "cc945752db555d60949b16989df4ccfeb52a313d6b4b5c5229dd786e2e9fcf1c"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-2.6B-MLX-4bit",
+    "filename": "LiquidAI_LFM2.5-2.6B-MLX-4bit.jinja",
+    "downloads": 2240,
+    "bytes": 5496,
+    "sha256": "aadd425edb1d42fe9288e5de3624c21c1c03099129b9cfea5978f1bc67222c0a"
+  },
+  {
+    "model": "RWKV/RWKV7-1.5B-20260805",
+    "filename": "RWKV_RWKV7-1.5B-20260805.jinja",
+    "downloads": 753,
+    "bytes": 2389,
+    "sha256": "55b3119550c7fee19d81f6ef5bc08db815f4e0d9cf4cd9722c0bba30151cac37"
+  },
+  {
+    "model": "Unt1l1f1nd/esp32-tinylm",
+    "filename": "Unt1l1f1nd_esp32-tinylm.jinja",
+    "downloads": 405,
+    "bytes": 65,
+    "sha256": "c4123e078b4bdc0f5f63fa38eca171496c1d7ee48987353469d9d611d0428e66"
+  },
+  {
+    "model": "ermiaazarkhalili/Gemma4-E4B-SFT-Fable5",
+    "filename": "ermiaazarkhalili_Gemma4-E4B-SFT-Fable5.jinja",
+    "downloads": 253,
+    "bytes": 1500,
+    "sha256": "820e11953919b2a0c2b022c02747e13e7dc6ff3e41c2013db720555474092406"
+  },
+  {
+    "model": "Ateron/Gemma-4-Dark-Thoughts-31B",
+    "filename": "Ateron_Gemma-4-Dark-Thoughts-31B.jinja",
+    "downloads": 702,
+    "bytes": 19073,
+    "sha256": "8375280d2273aa1166ca393c7fc50ee21a932fd04bc439388ec2c23ae2d84615"
+  },
+  {
+    "model": "r0b0tlab/Ling-3.0-flash-NVFP4",
+    "filename": "r0b0tlab_Ling-3.0-flash-NVFP4.jinja",
+    "downloads": 2196,
+    "bytes": 6074,
+    "sha256": "64c729789d792df96c7ea857a98a2f9ebca70ef575ea6785bd206962911d3803"
+  },
+  {
+    "model": "inclusionAI/Ling-3.0-flash-base",
+    "filename": "inclusionAI_Ling-3.0-flash-base.jinja",
+    "downloads": 1826,
+    "bytes": 4449,
+    "sha256": "765eb42bb2ae9fceb43e8d388e9c6f4a7c1075a84b00dd7a3a317224f4d567bf"
+  },
+  {
+    "model": "keyvan-ai/Mankei-Boarisch",
+    "filename": "keyvan-ai_Mankei-Boarisch.jinja",
+    "downloads": 526,
+    "bytes": 532,
+    "sha256": "57d27e84e113af9ecba7bec2eacc2114222f3921e5f905cb35e900968454c3c0"
+  },
+  {
+    "model": "Indexnusrefather/Nyx-RP-9B-Preview-2608-v0.1",
+    "filename": "Indexnusrefather_Nyx-RP-9B-Preview-2608-v0.1.jinja",
+    "downloads": 552,
+    "bytes": 6701,
+    "sha256": "ccfafa940a1dfc517763f0b3a5e2d413562386ac3847e8c3f3fc43b55e473c62"
+  },
+  {
+    "model": "IAmSkyDra/SEA-Instruct-URA-LLaMA-2.1-8B",
+    "filename": "IAmSkyDra_SEA-Instruct-URA-LLaMA-2.1-8B.jinja",
+    "downloads": 459,
+    "bytes": 569,
+    "sha256": "e3338453690ca204f005df099d377c0592141dc07626b8e92572efca8980ee97"
+  },
+  {
+    "model": "ibm-granite/granite-4.2-3b-nvfp4",
+    "filename": "ibm-granite_granite-4.2-3b-nvfp4.jinja",
+    "downloads": 283,
+    "bytes": 9013,
+    "sha256": "f0ba43f79b3cabca5e5a7584c77aec92f49feae45cdf7779c87d9fc54cd90258"
+  },
+  {
+    "model": "Indexnusrefather/Erebus-RP-12B-Instruct-2608-v1",
+    "filename": "Indexnusrefather_Erebus-RP-12B-Instruct-2608-v1.jinja",
+    "downloads": 42,
+    "bytes": 1579,
+    "sha256": "e0a1e0983c75b0198f1045cbb20c64506a9ffb30925bd44feba0b91acf2d4f43"
+  },
+  {
+    "model": "OliverSundaram/Llama-3.2-1B-MathCodeInstruct-5k",
+    "filename": "OliverSundaram_Llama-3.2-1B-MathCodeInstruct-5k.jinja",
+    "downloads": 1056,
+    "bytes": 4707,
+    "sha256": "ee2941cefc7d0e91d3bb63e04efbd54506a8c7922d0e259da738716104743411"
+  },
+  {
+    "model": "DarwinAnim8or/Trouper-v2-12b",
+    "filename": "DarwinAnim8or_Trouper-v2-12b.jinja",
+    "downloads": 327,
+    "bytes": 3035,
+    "sha256": "9e08a5c6cf26eaf0389c34c898f9b5c58427fd282dce7dade7223918396c90ff"
+  },
+  {
+    "model": "mondk/claude_Deepseek-R1-Qwen3_safetensors",
+    "filename": "mondk_claude_Deepseek-R1-Qwen3_safetensors.jinja",
+    "downloads": 191,
+    "bytes": 5265,
+    "sha256": "97ee3167ef705d0e9e5dc1610dd019322c60b51dd3823ad51eb5562092e320bc"
+  },
+  {
+    "model": "circle1018/Qwen3.5-0.8B_finetuned",
+    "filename": "circle1018_Qwen3.5-0.8B_finetuned.jinja",
+    "downloads": 875,
+    "bytes": 7908,
+    "sha256": "306abaf09cf3a6c0d14128373a72925bda3d7de2616a5642804d9768c7d2f78c"
+  },
+  {
+    "model": "mondk/Safetensors.claude-sonnet-phi-4-mini",
+    "filename": "mondk_Safetensors.claude-sonnet-phi-4-mini.jinja",
+    "downloads": 0,
+    "bytes": 398,
+    "sha256": "46bcd040271c497ee454c7ff577615abf2853ba2971b472e417468ac2bf47f52"
+  },
+  {
+    "model": "sxiong/DeepControl-Qwen2.5-7B",
+    "filename": "sxiong_DeepControl-Qwen2.5-7B.jinja",
+    "downloads": 706,
+    "bytes": 696,
+    "sha256": "21bca87969fda81cd4db4895f0a4f651edb6689b1d3b56d25b37980120c5a110"
+  },
+  {
+    "model": "26B-Suite/Dark-Goetia-26B-A4B-v2",
+    "filename": "26B-Suite_Dark-Goetia-26B-A4B-v2.jinja",
+    "downloads": 0,
+    "bytes": 16793,
+    "sha256": "cc5d4dc73704c61589dd51c1fbe36e6c83c9bd3a1ff9964890dc20750d2f0026"
+  },
+  {
+    "model": "mlx-community/cyberneurova-Qwen3.8-27B-8bit",
+    "filename": "mlx-community_cyberneurova-Qwen3.8-27B-8bit.jinja",
+    "downloads": 347,
+    "bytes": 9263,
+    "sha256": "200ef5d1b375b4f5070617cf065c549fb409135fd047cb7a0d4d2d29f509e8f0"
+  },
+  {
+    "model": "SousiOmine/Lumi-v2-llm-jp-4-8b",
+    "filename": "SousiOmine_Lumi-v2-llm-jp-4-8b.jinja",
+    "downloads": 1728,
+    "bytes": 9299,
+    "sha256": "156429241e863e991225731c456db375cba0d9921ab5ec01cac96cb6e3ed73dc"
+  },
+  {
+    "model": "axonlabsai/Ranger-7B",
+    "filename": "axonlabsai_Ranger-7B.jinja",
+    "downloads": 782,
+    "bytes": 3922,
+    "sha256": "24afc33a58a5173031d623d30fc6b766dbeda05e3ae690446dd928699388e43a"
+  },
+  {
+    "model": "insraq/Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated",
+    "filename": "insraq_Qwen3.5-4B-EmperoAI-Qwen3.8-Distill-Heretic-Abliterated.jinja",
+    "downloads": 917,
+    "bytes": 7909,
+    "sha256": "a92e1dd97cb1cb175c9b70c0828e146bea4371c2643319b661b777e89811972e"
+  },
+  {
+    "model": "SmallAICreator/AuroraGPT-Qwen-Distill",
+    "filename": "SmallAICreator_AuroraGPT-Qwen-Distill.jinja",
+    "downloads": 333,
+    "bytes": 1526,
+    "sha256": "2697fb09ed4b2e142779e7d83dc14923a40c09317bd3d714341c3458919ab2b7"
+  },
+  {
+    "model": "BytedTsinghua-SIA/Open-MOPD-SmolLM3-3B-Final",
+    "filename": "BytedTsinghua-SIA_Open-MOPD-SmolLM3-3B-Final.jinja",
+    "downloads": 517,
+    "bytes": 5430,
+    "sha256": "cff8df19903bed3739bdca371a74eebd8c44f308b4c165b2809c5c97cd69cf47"
+  },
+  {
+    "model": "Unseen1980/daedalus-150m-instruct",
+    "filename": "Unseen1980_daedalus-150m-instruct.jinja",
+    "downloads": 334,
+    "bytes": 198,
+    "sha256": "f91864928fccff928b3068ca784db6275e655e400ccbb28f61d92c0090caf3b3"
+  },
+  {
+    "model": "rostlabs/rost-1b-base",
+    "filename": "rostlabs_rost-1b-base.jinja",
+    "downloads": 3353,
+    "bytes": 569,
+    "sha256": "9b19711e2f9f31a89f52dae2253e07b220353b243623adc219e011892b74a8b7"
+  },
+  {
+    "model": "nkthebass/tinybrainbot-100m-v3-base",
+    "filename": "nkthebass_tinybrainbot-100m-v3-base.jinja",
+    "downloads": 976,
+    "bytes": 177,
+    "sha256": "df15c172dc2aa56bbe6bf1fc8231c87e79b3f52cec834a8003230bdff97411d6"
+  },
+  {
+    "model": "chartreuse-verte/prose-rewriter-4b-v1.2",
+    "filename": "chartreuse-verte_prose-rewriter-4b-v1.2.jinja",
+    "downloads": 1796,
+    "bytes": 1402,
+    "sha256": "825dcb1cd1e4d306b1af92f406a8f2e8b4648b6a60f32171d03fad8bc5bb6405"
+  },
+  {
+    "model": "anoane/DeepSeek-V4-Flash-0731-exl3-hybrid-2.72bpw",
+    "filename": "anoane_DeepSeek-V4-Flash-0731-exl3-hybrid-2.72bpw.jinja",
+    "downloads": 698,
+    "bytes": 3696,
+    "sha256": "404f17eaf15d6bebad0058c80ab2f888401ea6c5fb837aa285cc6361578ad73b"
+  },
+  {
+    "model": "shrugging-shoulders/Amberlight-Lux-12B",
+    "filename": "shrugging-shoulders_Amberlight-Lux-12B.jinja",
+    "downloads": 621,
+    "bytes": 511,
+    "sha256": "d2f89d9408e2218ef25f0c8ded35df2d432de9f5c1520b3aefbf4db0c885f3fa"
+  },
+  {
+    "model": "HarmenWessels/Ministral-3-14B-Instruct-int4-symg128-ov",
+    "filename": "HarmenWessels_Ministral-3-14B-Instruct-int4-symg128-ov.jinja",
+    "downloads": 11,
+    "bytes": 7624,
+    "sha256": "cda6b781b5ea16094c2af1c415b91a9e3f3f19ac2254c35fcfef6fd3a32a7993"
+  },
+  {
+    "model": "Asilarkness/Budgie-500m",
+    "filename": "Asilarkness_Budgie-500m.jinja",
+    "downloads": 1330,
+    "bytes": 188,
+    "sha256": "d790cdb74d7e6fd57300c3ad0009ba1f7ee36908bc6720eb5b6709783142fc6a"
+  },
+  {
+    "model": "prathamkode/particle-1.6",
+    "filename": "prathamkode_particle-1.6.jinja",
+    "downloads": 213,
+    "bytes": 254,
+    "sha256": "45e5c597e67d20b9822ad6f9f81f0ccfa9d2fbde13650b5cd1d34b0615687f92"
+  },
+  {
+    "model": "fairleap-ai/fairleap-v1-clm-sahabatai-8b-adapter",
+    "filename": "fairleap-ai_fairleap-v1-clm-sahabatai-8b-adapter.jinja",
+    "downloads": 14,
+    "bytes": 3535,
+    "sha256": "3993d8c46cfd834c1dbf139d9c7334132a06061c7fe3eb114dcfd06ca42f2af0"
+  },
+  {
+    "model": "Scriptease/colorhex-1b",
+    "filename": "Scriptease_colorhex-1b.jinja",
+    "downloads": 357,
+    "bytes": 1534,
+    "sha256": "3cb7c5da795557bca16f7dfc2c8784d575870b51b1b00f8405896498fccdea3c"
+  },
+  {
+    "model": "Muse-research/Muse2-230M",
+    "filename": "Muse-research_Muse2-230M.jinja",
+    "downloads": 717,
+    "bytes": 201,
+    "sha256": "66edfb854931c933d3ac94f507626dd4fa2d5ca0a9b1036b11729d296a7392ac"
+  },
+  {
+    "model": "SurjoLabs/Spark-2A",
+    "filename": "SurjoLabs_Spark-2A.jinja",
+    "downloads": 349,
+    "bytes": 208,
+    "sha256": "386c1484a61472d125667b6cec21082dece739161a586a0a0dc50d77d12de765"
+  },
+  {
+    "model": "FredyRivera-dev/MiniCPM5-1B",
+    "filename": "FredyRivera-dev_MiniCPM5-1B.jinja",
+    "downloads": 294,
+    "bytes": 9515,
+    "sha256": "c6d8235a3dc636ddef1b771e4ee5e204cbb681da3c63e3c5c33b22c0835515ec"
+  },
+  {
+    "model": "linguai/Jamba2-3B-Turkish-SFT-v1",
+    "filename": "linguai_Jamba2-3B-Turkish-SFT-v1.jinja",
+    "downloads": 150,
+    "bytes": 338,
+    "sha256": "a9e1df787257733cecb4cba1cf38a5fdf464332be58a50a2b57c9c0147318856"
+  },
+  {
+    "model": "Flexan/FuckYou-1.0",
+    "filename": "Flexan_FuckYou-1.0.jinja",
+    "downloads": 529,
+    "bytes": 4256,
+    "sha256": "51fa65c79bb57f058dc7ef8734884bd325fe9d45bb03a61bfef59785d3bc2da9"
+  },
+  {
+    "model": "zyr-AGENT/zyr3",
+    "filename": "zyr-AGENT_zyr3.jinja",
+    "downloads": 2275,
+    "bytes": 115,
+    "sha256": "1775ade89ecb75b675144d19b8e361d11b3e51d8a9ba1873b93da37a7a553d22"
+  },
+  {
+    "model": "abenzerps/Apodex-1.1-mini-MLX",
+    "filename": "abenzerps_Apodex-1.1-mini-MLX.jinja",
+    "downloads": 569,
+    "bytes": 8831,
+    "sha256": "d139c773f9995a01434c0266ab2bd8d9859de30e56a27128c63d3439c57ddec0"
+  },
+  {
+    "model": "KellHect/Borealis-Code-1.0",
+    "filename": "KellHect_Borealis-Code-1.0.jinja",
+    "downloads": 229,
+    "bytes": 12116,
+    "sha256": "7299cab11194e11bae9c889890fe09a61d37213199f0cd6456f0d69cd4dfeb75"
+  },
+  {
+    "model": "moeshawky/Qwen-Sharper-Chat-Templates",
+    "filename": "moeshawky_Qwen-Sharper-Chat-Templates.jinja",
+    "downloads": 0,
+    "bytes": 29564,
+    "sha256": "6774bafb9fc7b05988e47e68d5b05e47c1c8ef5cf9e23b6409037c283132e902"
+  },
+  {
+    "model": "kerzgrr/Tercet-base",
+    "filename": "kerzgrr_Tercet-base.jinja",
+    "downloads": 188,
+    "bytes": 738,
+    "sha256": "bfc59ebd0d960e3d7f88a9beade19d4060151385a987f6f391071005320e16f2"
+  },
+  {
+    "model": "KeinNiemand/DeepSeek-V4-Flash-0731-IK_GGUF",
+    "filename": "KeinNiemand_DeepSeek-V4-Flash-0731-IK_GGUF.jinja",
+    "downloads": 1655,
+    "bytes": 13772,
+    "sha256": "e643c31fcec17f342f72296e02c46d35846bf4c70f6a0271f23bad73fd4eb645"
+  },
+  {
+    "model": "assassindesign/Elly-768-MoE-4bit",
+    "filename": "assassindesign_Elly-768-MoE-4bit.jinja",
+    "downloads": 65,
+    "bytes": 3895,
+    "sha256": "97c6a9ef3f8d35044f435bb7773f1af160a7328ab6e8d2e9d67702941320a711"
+  },
+  {
+    "model": "AlazarM/LongCat-Flash-Lite-Sparse-4bit",
+    "filename": "AlazarM_LongCat-Flash-Lite-Sparse-4bit.jinja",
+    "downloads": 32,
+    "bytes": 10110,
+    "sha256": "5db7447c8ac82eb4a3ba1e42e351d81de7d5df109ee78d7bbf0c1d921cf4a27b"
+  },
+  {
+    "model": "UX4567/Kripalini-AI-3B-Instruct",
+    "filename": "UX4567_Kripalini-AI-3B-Instruct.jinja",
+    "downloads": 68,
+    "bytes": 317,
+    "sha256": "207d95e52d59feb6d84bfa0f6309d40fb8c4b51c92b6305d0dc9e06b08ea7722"
+  },
+  {
+    "model": "AMAImedia/Hy4-preview",
+    "filename": "AMAImedia_Hy4-preview.jinja",
+    "downloads": 111,
+    "bytes": 14674,
+    "sha256": "8a9925228e1c72edc6806b985ba06a4df2cc4ff803b4710a6d6e25d0ac03fae2"
+  },
+  {
+    "model": "shimbaaa/shifu-smart",
+    "filename": "shimbaaa_shifu-smart.jinja",
+    "downloads": 0,
+    "bytes": 13946,
+    "sha256": "0dbaf70819c970c9bacd7125be8e9db46b7bc0e6ed3bc303d92bd58fb9dd604a"
+  },
+  {
+    "model": "Silicone-Moss/Darkhn-M3.2-36B-Animus-V12.0-Heretic-Uncensored",
+    "filename": "Silicone-Moss_Darkhn-M3.2-36B-Animus-V12.0-Heretic-Uncensored.jinja",
+    "downloads": 7,
+    "bytes": 2247,
+    "sha256": "f16ed8bc523b2ff575aabe0b436a49f52e7ebdbd245f8fd1f5b35044017d8489"
+  },
+  {
+    "model": "ReadyArt/MS3.2-The-Omega-Directive-24B-Unslop-v2.0",
+    "filename": "ReadyArt_MS3.2-The-Omega-Directive-24B-Unslop-v2.0.jinja",
+    "downloads": 39,
+    "bytes": 2670,
+    "sha256": "5f42291cf1b71a8eeae031eafd5bdc669586dbbbebba344a5d641322af152aa7"
+  },
+  {
+    "model": "DavidAU/Qwen3-48B-A4B-Savant-Commander-Distill-12X-Closed-Open-Heretic-Uncensored",
+    "filename": "DavidAU_Qwen3-48B-A4B-Savant-Commander-Distill-12X-Closed-Open-Heretic-Uncensored.jinja",
+    "downloads": 98,
+    "bytes": 5143,
+    "sha256": "dc1fea314c72cc2a3bd4a114bc3f7e9684c146c02c1a3c5365dca139c18981fb"
+  },
+  {
+    "model": "Indexnusrefather/Super-Slop-Machina-Roleplay-1.2b-ERP-Tolerant-V2",
+    "filename": "Indexnusrefather_Super-Slop-Machina-Roleplay-1.2b-ERP-Tolerant-V2.jinja",
+    "downloads": 697,
+    "bytes": 1827,
+    "sha256": "65fc3846d705a68ecd96d59c52023e961e5e839434a341b0b94b516294744f41"
+  }
+]

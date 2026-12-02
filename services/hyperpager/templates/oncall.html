@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}On call{% endblock %}
+{% block content %}
+<h1>On call</h1>
+<p class="muted">As of <time datetime="{{ at }}">{{ at }}</time> · <a href="/oncall/me">My shifts</a></p>
+
+{% for team in teams %}
+<h2>{{ team.name }}</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Schedule</th><th scope="col">Now</th><th scope="col">Next</th></tr></thead>
+        <tbody>
+        {% for schedule in team.schedules %}
+        <tr>
+            <td>{{ schedule.name }}</td>
+            <td>{% if schedule.now %}{{ schedule.now.name }} <span class="muted">until <time datetime="{{ schedule.now.end }}">{{ schedule.now.end }}</time></span>{% else %}<span class="pill">nobody</span>{% endif %}</td>
+            <td>{% if schedule.next %}{{ schedule.next.name }} <span class="muted">from <time datetime="{{ schedule.next.start }}">{{ schedule.next.start }}</time></span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="muted">No schedule yet.</p>
+{% endfor %}
+
+<h2>Services</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Paged first now</th></tr></thead>
+        <tbody>
+        {% for service in services %}
+        <tr>
+            <td>{{ service.name }}</td>
+            <td>{% if not service.has_policy %}<span class="pill">no escalation policy</span>{% elif service.paged %}{{ service.paged | join(", ") }}{% else %}<span class="pill">nobody</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="2" class="muted">No service yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

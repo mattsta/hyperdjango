@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Webhooks{% endblock %}
+{% block content %}
+<h2>Webhooks</h2>
+<p class="muted">Your organization's endpoints. Every event is signed (<code>Hyper-Signature</code>),
+   retried with backoff and deduplicated by its event id; a secret is shown once, when it is made.</p>
+{% for e in hooks.endpoints %}
+<div class="card endpoint" id="endpoint-{{ e.id }}">
+    <strong>{{ e.url }}</strong>
+    {% if e.active %}<span class="pill">active</span>{% else %}<span class="pill">paused</span>{% endif %}
+    <span class="muted">{% if e.event_types %}{{ e.event_types | join(", ") }}{% else %}every event{% endif %}
+        {% if e.disabled_reason %}· {{ e.disabled_reason }}{% endif %}</span>
+    <div>
+        <form method="POST" action="/portal/webhooks/{{ e.id }}/active" class="inline">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <input type="hidden" name="active" value="{% if e.active %}false{% else %}true{% endif %}">
+            <button type="submit" class="btn quiet">{% if e.active %}Pause{% else %}Resume{% endif %}</button>
+        </form>
+        <form method="POST" action="/portal/webhooks/{{ e.id }}/rotate" class="inline">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <button type="submit" class="btn quiet">Rotate secret</button>
+        </form>
+        <form method="POST" action="/portal/webhooks/{{ e.id }}/delete" class="inline">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <button type="submit" class="btn quiet">Remove</button>
+        </form>
+    </div>
+    <table style="margin-top:0.5rem">
+        <tr><th>Event</th><th>Type</th><th>State</th><th class="num">Attempts</th><th class="num">Last status</th></tr>
+        {% for d in deliveries[e.id] %}
+        <tr><td>{{ d.event_id }}</td><td>{{ d.event_type }}</td><td>{{ d.state }}</td>
+            <td class="num">{{ d.attempts }}</td><td class="num">{{ d.last_status or "" }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+{% if not hooks.endpoints %}<p class="muted">No endpoints yet.</p>{% endif %}
+<div class="card">
+    <h3>Register an endpoint</h3>
+    <form method="POST" action="/portal/webhooks">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>URL <input name="url" required placeholder="https://…"></label><p></p>
+        <label>Description <input name="description"></label><p></p>
+        <p class="muted">Events (none ticked: every one)</p>
+        {% for ev in hooks.events %}
+        <label style="display:inline-block;margin-right:1rem"><input type="checkbox" name="event_types" value="{{ ev.name }}" style="width:auto"> {{ ev.name }}</label>
+        {% endfor %}
+        <p></p>
+        <button type="submit" class="btn">Register</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+        <h1>Backfills</h1>
+        <p class="hint">Each backfill walks its DAG's ticks over a range, at most its max_active_runs live: the bar is the ticks walked, the counts its runs by state.</p>
+        <div hx-get="/api/backfills?format=html" hx-trigger="load, every 5s" hx-swap="innerHTML">
+            <div class="loading">Loading backfills...</div>
+        </div>
+{% endblock %}

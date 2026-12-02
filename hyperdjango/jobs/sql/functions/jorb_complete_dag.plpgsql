@@ -1,0 +1,19 @@
+BEGIN
+    IF NEW.dag_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    -- The settling of this run in progress made this transition itself, and
+    -- counts it when it settles the run's outcome: settling again from here
+    -- would nest one settling per node a skip reaches.
+    IF current_setting('jorb.settling_dag', true) = NEW.dag_id::text THEN
+        RETURN NEW;
+    END IF;
+
+    -- Settle the run: its gate (a finished job can complete a waiting job's
+    -- upstream set, a skip or a failure can decide a trigger rule, a job that
+    -- left the in-flight states frees a max_active_jobs slot) and its outcome.
+    -- jorb_release_dag locks the run row before it counts anything.
+    PERFORM jorb_release_dag(NEW.dag_id);
+    RETURN NEW;
+END;

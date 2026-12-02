@@ -1,0 +1,34 @@
+{# htmx target #dead-letters-table: terminal dead-lettered jobs (retries exhausted). #}
+{% if not jobs %}
+<p class="empty">No dead letters — no dead-lettered jobs.</p>
+{% else %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Queue</th>
+            <th>Job Class</th>
+            <th>Errors</th>
+            <th>Last Error</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+{% for job in jobs %}
+{% set error = job.get("error_message") or "" %}
+        <tr>
+            <td>{{ job["id"] | int }}</td>
+            <td>{{ job["queue"] }}</td>
+            <td>{{ job["job_name"] }}</td>
+            <td>{{ job["error_count"] | int }}</td>
+            <td><code>{{ error if error | length <= 120 else error[:120] ~ "…" }}</code></td>
+            <td>
+                <button class="btn btn-success"
+                        hx-post="/api/dead-letters/{{ job["id"] | int }}/retry?format=html"
+                        hx-target="#dead-letters-table" hx-swap="innerHTML">Retry</button>
+            </td>
+        </tr>
+{% endfor %}
+    </tbody>
+</table>
+{% endif %}

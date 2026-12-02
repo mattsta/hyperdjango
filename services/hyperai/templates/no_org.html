@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}No organization — HyperAI{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <h2>You belong to no organization yet</h2>
+    <p class="muted">
+        HyperAI bills, meters and isolates by organization: keys, conversations
+        and the monthly token allowance all belong to one. Ask a colleague to
+        invite you, or create your own with
+        <code>POST /api/orgs/</code>.
+    </p>
+    <p class="muted">
+        An invitation link ends at <code>POST /api/invites/accept</code>; both
+        routes are reachable from exactly this state.
+    </p>
+</div>
+{% endblock %}

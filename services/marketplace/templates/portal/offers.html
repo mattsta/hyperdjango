@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Offers{% endblock %}
+{% block content %}
+<h2>Offers — {{ provider.slug }}</h2>
+<p class="muted">An offer makes a listing buyable in one mode and tier for a span of time, priced
+   only by the rate cards attached to it. An offer is never edited: a new price is a new offer from
+   an instant, and closing one takes it off sale from now (what was sold keeps its frozen card).</p>
+
+{% for offer in provider.offers %}
+<div class="card" id="offer-{{ offer.id }}">
+    <strong>Offer #{{ offer.id }}</strong>
+    <span class="muted">listing {{ offer.listing_id }} · {{ offer.mode }} × {{ offer.tier }} ·
+        predicate {{ offer.predicate }}{% if offer.deployment_id %} · deployment {{ offer.deployment_id }}{% endif %}</span>
+    {% if offer.open %}<span class="pill">on sale</span>{% else %}<span class="pill">ended</span>{% endif %}
+    <p class="muted">from {{ offer.valid_from }}{% if offer.valid_until %} until {{ offer.valid_until }}{% endif %}
+        {% if offer.reason %} — {{ offer.reason }}{% endif %}</p>
+    {% for card in offer.cards %}
+    <table style="margin-top:0.4rem">
+        <tr><th colspan="8">Card “{{ card.name }}” · {{ card.currency }}{% if card.window %} · window {{ card.window }}{% endif %}</th></tr>
+        <tr><th>Metric</th><th>Party</th><th>Predicate</th><th>Phase</th><th class="num">Amount</th><th class="num">Per</th><th>Unit</th><th>Billed in</th></tr>
+        {% for p in card.prices %}
+        <tr><td>{{ p.dimension }}</td><td>{{ p.party }}</td><td>{{ p.predicate }}</td><td>{{ p.phase }}</td>
+            <td class="num">{{ p.amount }}</td><td class="num">{{ p.per }}</td><td>{{ p.unit }}</td>
+            <td>{% if p.granularity %}{{ p.granularity.increment }} {{ p.granularity.unit or p.unit }} steps, rounded {{ p.granularity.rounding }}{% if p.granularity.minimum != "0" %}, at least {{ p.granularity.minimum }}{% endif %}{% else %}as measured{% endif %}</td></tr>
+        {% endfor %}
+    </table>
+    {% endfor %}
+    {% if offer.access %}
+    <table style="margin-top:0.4rem">
+        <tr><th colspan="5">Access rules in force</th></tr>
+        <tr><th>Rule</th><th>Predicate</th><th>Effect</th><th>From</th><th></th></tr>
+        {% for rule in offer.access %}
+        <tr id="rule-{{ rule.id }}"><td>#{{ rule.id }}</td><td>{{ rule.predicate }}</td><td>{{ rule.effect }}</td><td>{{ rule.valid_from }}</td>
+            <td><form method="POST" action="/portal/provider/offers/{{ offer.id }}/access/{{ rule.id }}/close" class="inline">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input name="reason" placeholder="why (optional)" style="width:12rem">
+                <button type="submit" class="btn quiet">End rule</button>
+            </form></td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    {% if offer.open %}
+    <form method="POST" action="/portal/provider/offers/{{ offer.id }}/close" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <input name="reason" placeholder="why (optional)" style="width:14rem">
+        <button type="submit" class="btn quiet">Close now</button>
+    </form>
+    <form method="POST" action="/portal/provider/offers/{{ offer.id }}/access" class="inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <select name="predicate_id" style="width:auto">
+            {% for p in predicates %}<option value="{{ p.id }}">{{ p.code }} ({{ p.phase }})</option>{% endfor %}
+        </select>
+        <select name="effect" style="width:auto">{% for e in effects %}<option value="{{ e }}">{{ e }}</option>{% endfor %}</select>
+        <button type="submit" class="btn quiet">Add access rule</button>
+    </form>
+    {% endif %}
+</div>
+{% endfor %}
+{% if not provider.offers %}<p class="muted">No offers yet.</p>{% endif %}
+
+<div class="card">
+    <h3>Publish an offer</h3>
+    <p class="muted">One card priced every minute of the week, from now: a price per metric — input
+       tokens, reasoning tokens, seconds of audio, characters, request time — each per any unit of the
+       metric's dimension. Windowed card sets (peak / off-peak), price overrides under a predicate,
+       billing granularity and more metrics are published with <code>POST /api/provider/offers</code>;
+       the verb refuses what the rater could not settle either way (an unpriced instant, a provider
+       price above the customer's, a sum priced beside its parts).</p>
+    <form method="POST" action="/portal/provider/offers" class="grid">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <label>Listing
+            <select name="listing_id">{% for l in provider.listings %}<option value="{{ l.id }}">#{{ l.id }} {{ l.display_name }} ({{ l.state }})</option>{% endfor %}</select>
+        </label>
+        <label>Mode <select name="mode">{% for m in catalog.modes %}<option value="{{ m.code }}">{{ m.code }}</option>{% endfor %}</select></label>
+        <label>Tier <select name="tier">{% for t in catalog.tiers %}<option value="{{ t.code }}">{{ t.code }}</option>{% endfor %}</select></label>
+        <label>Predicate
+            <select name="predicate_id"><option value="">any</option>
+                {% for p in predicates %}{% if p.phase != "output" %}<option value="{{ p.id }}">{{ p.code }}</option>{% endif %}{% endfor %}</select>
+        </label>
+        <label>Deployment
+            <select name="deployment_id"><option value="">none</option>
+                {% for l in provider.listings %}{% for d in l.deployments %}<option value="{{ d.id }}">#{{ d.id }} {{ d.region }} (listing {{ l.id }})</option>{% endfor %}{% endfor %}</select>
+        </label>
+        <label>Card name <input name="card_name" value="standard"></label>
+        <label>Currency <input name="currency" value="USD" maxlength="3"></label>
+        {% for n in price_rows %}
+        <label>Metric {{ n }}
+            <select name="metric_{{ n }}"><option value="">—</option>
+                {% for m in metrics %}<option value="{{ m.code }}">{{ m.code }} ({{ m.canonical_unit }})</option>{% endfor %}</select>
+        </label>
+        <label>Amount <input name="amount_{{ n }}"></label>
+        <label>Per <input name="per_{{ n }}" placeholder="1"></label>
+        <label>Unit (blank: the metric's own) <input name="unit_{{ n }}" placeholder="M_tokens, min, K_characters"></label>
+        <label>Provider amount <input name="provider_amount_{{ n }}"></label>
+        {% endfor %}
+        <label>Seat-hour (reserved mode) <input name="seat_hour"></label>
+        <label>Provider seat-hour <input name="provider_seat_hour"></label>
+        <label>&nbsp;<button type="submit" class="btn">Publish</button></label>
+    </form>
+</div>
+{% endblock %}

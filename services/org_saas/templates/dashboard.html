@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ org.name }}{% endblock %}
+{% block content %}
+<h2>{{ org.name }} <span class="pill">{{ plan.name }}</span></h2>
+<p class="muted">
+    Acting as {{ user.username }}{% if roles %} — {{ roles | join(", ") }}{% endif %}.
+    Every row on this page belongs to <code>{{ org.slug }}</code>; nothing here filters by organization,
+    because the request is already scoped to it.
+</p>
+
+{% if can_switch and orgs | length > 1 %}
+<h3>Your organizations</h3>
+<div class="card">
+    <table>
+        <tr><th>Organization</th><th>Roles</th><th></th></tr>
+        {% for entry in orgs %}
+        <tr>
+            <td>{{ entry.name }} <span class="muted">{{ entry.slug }}</span></td>
+            <td class="muted">{{ entry.roles | join(", ") }}</td>
+            <td>
+                {% if entry.id == org.id %}
+                <span class="pill">active</span>
+                {% else %}
+                <form method="POST" action="/api/orgs/{{ entry.slug }}/switch">
+                    <button type="submit" class="btn">Switch</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<h3>Projects</h3>
+{% if projects %}
+{% for p in projects %}
+<div class="card">
+    <strong>{{ p.name }}</strong>
+    {% if p.summary %}<p class="muted">{{ p.summary }}</p>{% endif %}
+</div>
+{% endfor %}
+{% else %}
+<p class="muted">No projects yet. Create one with
+    <code>POST /api/projects</code>.</p>
+{% endif %}
+{% endblock %}

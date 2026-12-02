@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{#
+  The asset catalog: every declared asset with its partitions, last
+  materialization, freshness, staleness and check status
+  (AdminAPI.list_assets). An asset's page has its lineage, history, checks,
+  partition grid and the operator's materialize / backfill forms.
+#}
+{% block content %}
+        <h1>Assets</h1>
+        <p class="hint">The declared assets, as their queues last wrote them: a materialized one is produced by its asset:&lt;key&gt; job, an external one is observed. Stale: its code version changed, or an upstream it read has a newer version. Late: past its freshness policy.</p>
+        <div hx-get="/api/assets?format=html" hx-trigger="load, every 10s" hx-swap="innerHTML">
+            <div class="loading">Loading assets...</div>
+        </div>
+{% endblock %}

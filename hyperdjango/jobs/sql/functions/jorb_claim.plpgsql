@@ -1,0 +1,303 @@
+DECLARE
+    q jorb_queue%ROWTYPE;
+    -- Whether the limits above are counted per lane rather than per queue.
+    lane_limited BOOLEAN;
+    -- The lanes that may not be admitted from on this attempt, split because
+    -- SQL cannot put a NULL in an "= ANY(...)" set: NULL is a LANE here, not
+    -- a missing value, so it gets its own flag rather than an array entry
+    -- that would silently never match.
+    full_keys   TEXT[]  := '{}';
+    full_null   BOOLEAN := FALSE;
+    rated_keys  TEXT[]  := '{}';
+    rated_null  BOOLEAN := FALSE;
+    -- Initialised, not merely declared: a NULL array would make
+    -- `lane = ANY(blocked_keys)` NULL for every labelled row and
+    -- quietly render the whole queue unclaimable, which is the failure mode
+    -- this feature exists to prevent rather than to introduce.
+    blocked_keys TEXT[]  := '{}';
+    blocked_null BOOLEAN := FALSE;
+    -- The circuit-aware claim (see the branch below).
+    circuited      BOOLEAN;
+    picked_id      BIGINT;
+    picked_class   TEXT;
+    picked_circuit TEXT;
+BEGIN
+    SELECT * INTO q FROM jorb_queue WHERE name = p_queue;
+
+    IF COALESCE(q.paused, FALSE) THEN
+        RETURN;
+    END IF;
+
+    -- LANE LIMITS ARE NOT A THIRD TIER, and the AND is what says so. A queue
+    -- with lane_limits and no limit set has nothing to re-scope, so it
+    -- stays on the lock-free fast path exactly as it would with the flag off
+    -- -- the flag re-scopes limits, it never adds one.
+    lane_limited := COALESCE(q.lane_limits, FALSE)
+                   AND (q.max_active_jobs IS NOT NULL OR q.rate_limit IS NOT NULL);
+
+    IF q.max_active_jobs IS NOT NULL OR q.rate_limit IS NOT NULL THEN
+        -- Bounded on purpose (see jorb_claim_queue_lock): wait a little to be
+        -- served in order, but never longer than the timeout, so a claim held
+        -- open by a slow or stuck transaction can never freeze the queue.
+        --
+        -- THE CONDITION IS THE SAME ONE IT ALWAYS WAS, per-lane or not: the
+        -- lock is what makes a count taken before an uncommitted claim wrong,
+        -- and a per-lane count is no less blind to one than a per-queue count
+        -- is. So lane limits change WHAT is counted and nothing about WHO
+        -- serialises -- an unlimited queue still never arrives here.
+        IF NOT jorb_claim_queue_lock(p_queue) THEN
+            RETURN;
+        END IF;
+
+        IF NOT lane_limited THEN
+            IF q.max_active_jobs IS NOT NULL AND q.max_active_jobs <= (
+                   SELECT count(*) FROM jorb
+                   WHERE queue = p_queue AND state IN ('claimed', 'running')) THEN
+                RETURN;
+            END IF;
+
+            IF q.rate_limit IS NOT NULL AND q.rate_limit <= (
+                   SELECT count(*) FROM jorb
+                   WHERE queue = p_queue
+                     AND claimed_at > now()
+                         - make_interval(secs => q.rate_period_seconds)) THEN
+                RETURN;
+            END IF;
+        ELSE
+            -- Per lane, the same two counts GROUPED -- and the difference in
+            -- shape is the whole design. A queue-wide limit answers "is the
+            -- queue full?" and returns; a per-lane limit cannot, because the
+            -- answer is different for every lane and a lane with headroom
+            -- must still be served. So the counts do not decide whether to
+            -- claim, they produce the set of lanes this attempt may not
+            -- claim from, and the claim below skips exactly those.
+            --
+            -- BOUNDED BY THE SAME THING THE OLD COUNTS WERE. The saturated
+            -- set cannot be larger than what produced it: at most
+            -- (in-flight work / max_active_jobs) lanes can be at the
+            -- concurrency cap, and at most (admissions in the window /
+            -- rate_limit) can be at the rate limit. Both are bounded by the
+            -- fleet and the window, never by the backlog or by the number of
+            -- lanes that EXIST -- there is deliberately no scan over the
+            -- distinct values of lane anywhere in this function.
+            IF q.max_active_jobs IS NOT NULL THEN
+                SELECT COALESCE(array_agg(saturated.lane)
+                                    FILTER (WHERE saturated.lane IS NOT NULL),
+                                '{}'::text[]),
+                       COALESCE(bool_or(saturated.lane IS NULL), FALSE)
+                  INTO full_keys, full_null
+                  FROM (SELECT lane
+                          FROM jorb
+                         WHERE queue = p_queue
+                           AND state IN ('claimed', 'running')
+                         GROUP BY lane
+                        HAVING count(*) >= q.max_active_jobs) saturated;
+            END IF;
+
+            IF q.rate_limit IS NOT NULL THEN
+                SELECT COALESCE(array_agg(saturated.lane)
+                                    FILTER (WHERE saturated.lane IS NOT NULL),
+                                '{}'::text[]),
+                       COALESCE(bool_or(saturated.lane IS NULL), FALSE)
+                  INTO rated_keys, rated_null
+                  FROM (SELECT lane
+                          FROM jorb
+                         WHERE queue = p_queue
+                           AND claimed_at > now()
+                               - make_interval(secs => q.rate_period_seconds)
+                         GROUP BY lane
+                        HAVING count(*) >= q.rate_limit) saturated;
+            END IF;
+
+            blocked_keys := full_keys || rated_keys;
+            blocked_null := full_null OR rated_null;
+        END IF;
+    END IF;
+
+    -- THE CIRCUIT BREAKER IS A THIRD STATEMENT, by the standard the lane
+    -- branch below sets: a queue without one -- every queue, by default --
+    -- must reach a claim byte-identical to the one it always ran, so the
+    -- breaker's anti-join against jorb_circuit exists only in this branch,
+    -- and only a queue that set circuit_failure_threshold reads that table.
+    circuited := q.circuit_failure_threshold IS NOT NULL;
+
+    IF circuited THEN
+        -- The same claim, skipping the rows of a (queue, job_name) whose
+        -- circuit is OPEN within its recovery window, or HALF-OPEN with a live
+        -- probe lease. Those rows are HELD: never refused, never dead-
+        -- lettered, claimable again the moment the circuit allows. The lane
+        -- test is the lane branch's, trivially TRUE when the queue has no
+        -- lane limits (an empty blocked set).
+        --
+        -- WHY A LOOP, and why it is bounded. When the picked row's circuit is
+        -- not closed this claim must take the half-open probe as a LEASE on the
+        -- circuit row before it may claim the row; the UPDATE below re-checks
+        -- the lease on the circuit row's newest version once it holds its lock,
+        -- so of two claimers racing for one circuit exactly one takes it. The
+        -- loser has lost that row, not the queue: it picks again with a fresh
+        -- snapshot, in which the winner's committed lease hides the class, and
+        -- claims the next eligible row instead. Each pass leaves the row it
+        -- lost locked until this claim commits (microseconds), and three passes
+        -- are only needed if three probes are being raced for at once.
+        FOR attempt IN 1..3 LOOP
+            SELECT j.id, j.job_name, c.state
+              INTO picked_id, picked_class, picked_circuit
+              FROM jorb j
+              LEFT JOIN jorb_circuit c
+                ON c.queue = j.queue AND c.job_name = j.job_name
+             WHERE j.queue = p_queue
+               AND (j.capability = ANY(p_capabilities) OR j.capability IS NULL)
+               AND (j.app_version IS NULL OR j.app_version = p_app_version)
+               AND j.priority <= p_priority_ceiling
+               AND j.run_at <= now()
+               AND j.state = 'queued'
+               AND CASE WHEN j.lane IS NULL
+                        THEN NOT blocked_null
+                        ELSE NOT (j.lane = ANY(blocked_keys))
+                   END
+               AND (c.state IS NULL
+                    OR c.state = 'closed'
+                    OR ((c.probe_expires_at IS NULL OR c.probe_expires_at < now())
+                        AND (c.state = 'half_open'
+                             OR c.opened_at <= now() - make_interval(
+                                    secs => q.circuit_recovery_seconds))))
+             ORDER BY j.priority, j.run_at
+             LIMIT 1
+               FOR UPDATE OF j SKIP LOCKED;
+            IF NOT FOUND THEN
+                RETURN;
+            END IF;
+
+            IF picked_circuit IS NOT NULL AND picked_circuit <> 'closed' THEN
+                UPDATE jorb_circuit c
+                   SET state = 'half_open',
+                       probe_job_id = picked_id,
+                       probe_expires_at = now() + make_interval(
+                           secs => q.circuit_probe_lease_seconds),
+                       probes_taken = c.probes_taken + 1,
+                       updated_at = now()
+                 WHERE c.queue = p_queue
+                   AND c.job_name = picked_class
+                   AND c.state <> 'closed'
+                   AND (c.probe_expires_at IS NULL OR c.probe_expires_at < now())
+                   AND (c.state = 'half_open'
+                        OR c.opened_at <= now() - make_interval(
+                               secs => q.circuit_recovery_seconds));
+                -- Lost the probe to another claimer, or the circuit closed
+                -- under us: pick again (a closed circuit is then claimed
+                -- normally on the next pass).
+                CONTINUE WHEN NOT FOUND;
+            END IF;
+
+            RETURN QUERY
+            UPDATE jorb
+               SET state      = 'claimed',
+                   worker_pid = p_worker_pid,
+                   worker_host= p_worker_host,
+                   worker_id = p_worker_id,
+                   claimed_at = now(),
+                   attempts  = attempts + 1,
+                   run_epoch  = run_epoch + 1,
+                   circuit_guarded = TRUE,
+                   updated_at    = now()
+             WHERE id = picked_id
+            RETURNING *;
+            RETURN;
+        END LOOP;
+        RETURN;
+    END IF;
+
+    IF lane_limited THEN
+        -- The claim, restricted to lanes with headroom.
+        --
+        -- WHY THIS IS A SECOND STATEMENT and not a predicate bolted onto the
+        -- one below: a lane-unlimited queue -- every queue, by default --
+        -- must reach a claim that is byte-identical to the one it always ran,
+        -- with the same plan and the same cost. A single statement carrying a
+        -- lane test that is trivially true for them would still be a
+        -- different statement, and this is the hottest query in the platform.
+        --
+        -- WHY THE VERSION GATE IS NOT A THIRD STATEMENT, by the same standard.
+        -- It is a per-row filter of exactly capability's shape over rows
+        -- jorb_claim_idx already returned -- one comparison against a scalar
+        -- this process passed in -- so it costs what capability costs, and a
+        -- fleet with no versioned job anywhere has a predicate that is TRUE
+        -- for every row and a probe that still stops on the first index
+        -- entry. Lane limiting is different in kind: its test reads a set
+        -- computed under the queue lock, so a queue with no lanes would be
+        -- carrying a plan built for one. Forking the statement on the version
+        -- as well would give four claims to keep in step to buy nothing.
+        --
+        -- ORDER IS UNCHANGED: priority then run_at, the queue's own claim
+        -- order, served by jorb_claim_idx exactly as below. Lane limiting
+        -- decides WHICH rows are eligible, never which eligible row wins.
+        --
+        -- WHAT IT COSTS, honestly: the scan walks past queued rows whose lane
+        -- is saturated to reach the first one whose lane is not. When nothing
+        -- is saturated -- the caught-up case, and the common one -- the
+        -- blocked set is empty, `= ANY('{}')` is false for every row, and the
+        -- scan stops on the first index entry exactly as the lane-unlimited
+        -- claim does. The cost is therefore paid only where the feature is
+        -- doing work: it is proportional to the backlog of the lanes that are
+        -- currently AT their limit and sorting ahead of the winner, which is
+        -- the queued depth of the tenants being held back. `hyper jobs bench plans`
+        -- gates that shape (the `lane_claim` case) with seeded lanes.
+        --
+        -- THE NULL LANE IS A LANE. Its rows are refused only when the NULL
+        -- lane itself is saturated, and admitted like anyone else's the rest
+        -- of the time; `lane = ANY(blocked_keys)` would be NULL for
+        -- them, so the CASE spells the two apart rather than letting three-
+        -- valued logic quietly make every unlabelled job unclaimable forever.
+        RETURN QUERY
+        UPDATE jorb
+           SET state      = 'claimed',
+               worker_pid = p_worker_pid,
+               worker_host= p_worker_host,
+               worker_id = p_worker_id,
+               claimed_at = now(),
+               attempts  = attempts + 1,
+               run_epoch  = run_epoch + 1,
+               updated_at    = now()
+         WHERE id = (
+               SELECT j.id FROM jorb j
+                WHERE j.queue = p_queue
+                  AND (j.capability = ANY(p_capabilities) OR j.capability IS NULL)
+                  AND (j.app_version IS NULL
+                       OR j.app_version = p_app_version)
+                  AND j.priority <= p_priority_ceiling
+                  AND j.run_at <= now()
+                  AND j.state = 'queued'
+                  AND CASE WHEN j.lane IS NULL
+                           THEN NOT blocked_null
+                           ELSE NOT (j.lane = ANY(blocked_keys))
+                      END
+                ORDER BY j.priority, j.run_at
+                  FOR UPDATE OF j SKIP LOCKED
+                LIMIT 1)
+        RETURNING *;
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    UPDATE jorb
+       SET state      = 'claimed',
+           worker_pid = p_worker_pid,
+           worker_host= p_worker_host,
+           worker_id = p_worker_id,
+           claimed_at = now(),
+           attempts  = attempts + 1,
+           run_epoch  = run_epoch + 1,
+           updated_at    = now()
+     WHERE id = (
+           SELECT j.id FROM jorb j
+            WHERE j.queue = p_queue
+              AND (j.capability = ANY(p_capabilities) OR j.capability IS NULL)
+              AND (j.app_version IS NULL OR j.app_version = p_app_version)
+              AND j.priority <= p_priority_ceiling
+              AND j.run_at <= now()
+              AND j.state = 'queued'
+            ORDER BY j.priority, j.run_at
+              FOR UPDATE OF j SKIP LOCKED
+            LIMIT 1)
+    RETURNING *;
+END;

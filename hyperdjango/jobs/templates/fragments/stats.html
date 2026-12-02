@@ -1,0 +1,42 @@
+{#
+  htmx target: the "Recent Activity" card on the dashboard.
+
+  Throughput sits next to arrivals because the comparison is the signal:
+  either number alone says nothing about whether the fleet is keeping up.
+#}
+{% set backlog = stats["backlog"] %}
+{% set inflight = stats["inflight"] %}
+{% set storage = stats["storage"] %}
+<div class="stats-grid">
+    <div class="stat-item">
+        <span>Throughput</span><span>{{ "%.2f" | format(stats["throughput_per_second"]) }}/s</span>
+        <span>Arrivals</span><span>{{ "%.2f" | format(stats["arrival_rate_per_second"]) }}/s</span>
+        <span>Retry Pressure</span><span>{{ "%.2f" | format(stats["retry_rate_per_second"]) }}/s</span>
+        <span>Dead-lettered</span><span>{{ "%.4f" | format(stats["dead_lettered_per_second"]) }}/s</span>
+    </div>
+    <div class="stat-item">
+        <span>Finished</span><span class="badge finished">{{ stats["finished_count"] | int }}</span>
+    </div>
+    <div class="stat-item">
+        <span>Dead-lettered</span><span class="badge dead_lettered">{{ stats["dead_lettered_count"] | int }}</span>
+    </div>
+    <div class="stat-item">
+        <span>Skipped</span><span class="badge skipped">{{ stats["skipped_count"] | int }}</span>
+    </div>
+    <div class="stat-item">
+        <span>Avg Duration</span><span>{{ "%.2f" | format(stats["avg_duration_seconds"]) }}s</span>
+        <span>Avg Queue Wait</span><span>{{ "%.2f" | format(stats["avg_wait_seconds"]) }}s</span>
+        <span>Max Queue Wait</span><span>{{ "%.2f" | format(stats["max_wait_seconds"]) }}s</span>
+    </div>
+    <div class="stat-item">
+        <span>Backlog Depth</span><span>{{ backlog["backlog_depth"] }}</span>
+        <span>Oldest Ready</span><span>{{ "%.1f" | format(backlog["backlog_oldest_age_seconds"]) }}s</span>
+        <span>In Flight</span><span>{{ inflight["inflight"] }}</span>
+        <span>Stuck</span><span>{{ inflight["stuck"] }}</span>
+    </div>
+    <div class="stat-item">
+        <span>NOTIFY Queue</span><span>{{ "%.1f" | format(stats["notify_queue_usage"] * 100) }}%</span>
+        <span>Dead Tuples</span><span>{{ "%.1f" | format(storage["dead_tuple_ratio"] * 100) }}%</span>
+        <span>Storage</span><span>{{ "%.1f" | format(storage["total_bytes"] / (1024 * 1024)) }} MB</span>
+    </div>
+</div>

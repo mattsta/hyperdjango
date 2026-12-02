@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Credit{% endblock %}
+{% block content %}
+<h2>Credit</h2>
+<p class="muted">What the operator lets your organization owe, what it owes, and what is held for its FIRM bids.
+   {% if credit.limit is none %}Your organization is not credit-managed in {{ credit.currency }}: FIRM bids need a
+   limit — ask the operator.{% endif %}</p>
+<form method="GET" action="/portal/credit" class="inline">
+    <label>Currency <input name="currency" value="{{ credit.currency }}" size="4" maxlength="3"></label>
+    <button type="submit">Show</button>
+</form>
+<div class="card">
+    <table>
+        <tr><th>Currency</th><th class="num">Limit</th><th class="num">Owed</th><th class="num">Held</th>
+            <th class="num">Available</th></tr>
+        <tr><td>{{ credit.currency }}</td>
+            <td class="num" id="credit-limit">{% if credit.limit is none %}—{% else %}{{ credit.limit }}{% endif %}</td>
+            <td class="num">{{ credit.receivable }}</td><td class="num" id="credit-held">{{ credit.held }}</td>
+            <td class="num">{% if credit.available is none %}—{% else %}{{ credit.available }}{% endif %}</td></tr>
+    </table>
+</div>
+<div class="card">
+    <h3>Open holds</h3>
+    <table>
+        <tr><th>For</th><th class="num">Amount</th><th>Since</th></tr>
+        {% for h in credit.holds %}
+        <tr><td><code>{{ h.ref }}</code></td><td class="num">{{ h.amount }} {{ h.currency }}</td>
+            <td class="muted">{{ h.since }}</td></tr>
+        {% endfor %}
+    </table>
+    {% if not credit.holds %}<p class="muted">Nothing held.</p>{% endif %}
+</div>
+{% endblock %}

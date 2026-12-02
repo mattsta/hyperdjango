@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<div id="catalog" data-csrf="{{ csrf_token }}">
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Service</th><th scope="col">Team</th><th scope="col">Escalation policy</th></tr></thead>
+        <tbody>
+        {% for service in services %}
+        <tr><td><a href="/services/{{ service.id }}">{{ service.name }}</a></td><td>{% if service.team %}{{ service.team }}{% else %}<span class="muted">none</span>{% endif %}</td><td>{% if service.policy %}{{ service.policy }}{% else %}<span class="pill">none — pages nobody</span>{% endif %}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">No service yet: create one below, then an integration key on its page.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h2>New service</h2>
+<form id="new-service" class="card form-group">
+    <label>Name <input name="name" required maxlength="100"></label>
+    <label>Description <input name="description" maxlength="2000"></label>
+    <label>Team <select name="team_id"><option value="">none</option>{% for team in teams %}<option value="{{ team.id }}">{{ team.name }}</option>{% endfor %}</select></label>
+    <button type="submit" class="btn">Create service</button>
+</form>
+
+<h2>Teams</h2>
+<div class="card">
+    <table>
+        <thead><tr><th scope="col">Team</th><th scope="col">Members</th></tr></thead>
+        <tbody>
+        {% for team in teams %}
+        <tr><td>{{ team.name }}</td><td>{{ team.members }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" class="muted">No team yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<form id="new-team" class="card form-group">
+    <label>Team name <input name="name" required maxlength="100"></label>
+    <label>Description <input name="description" maxlength="2000"></label>
+    <button type="submit" class="btn">Create team</button>
+</form>
+<form id="add-member" class="card form-group">
+    <label>Team <select name="team_id" required>{% for team in teams %}<option value="{{ team.id }}">{{ team.name }}</option>{% endfor %}</select></label>
+    <label>Member (username) <input name="username" required maxlength="150"></label>
+    <label>Role <select name="role"><option value="member">member</option><option value="manager">manager</option></select></label>
+    <button type="submit" class="btn">Add to team</button>
+</form>
+<p id="catalog-status" class="muted" role="status" aria-live="polite"></p>
+</div>
+<script src="/static/catalog.js"></script>
+{% endblock %}
